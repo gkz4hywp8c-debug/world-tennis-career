@@ -1,4 +1,4 @@
-const CACHE = "world-tennis-career-v5-shell";
+const CACHE = "world-tennis-career-v6-shell";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting()));
