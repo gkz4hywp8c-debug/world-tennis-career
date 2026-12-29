@@ -1,0 +1,57 @@
+name: Publier WORLD TENNIS CAREER V10.5.5
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "archives/world-tennis-career/world-tennis-career-v10.5.5.zip"
+      - ".github/workflows/deploy-v10.5.5.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+
+      - name: Configurer GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Extraire la version V10.5.5
+        shell: bash
+        run: |
+          set -euo pipefail
+          ARCHIVE="archives/world-tennis-career/world-tennis-career-v10.5.5.zip"
+          test -f "$ARCHIVE"
+          mkdir -p _site
+          unzip -q "$ARCHIVE" -d _site
+          if [[ ! -f _site/index.html ]]; then
+            echo "::error::L'archive n'a pas index.html à sa racine ; publication interrompue."
+            find _site -maxdepth 3 -type f | head -80
+            exit 1
+          fi
+          test -f _site/manifest.webmanifest
+          test -f _site/sw.js
+          echo "Contenu V10.5.5 extrait et fichiers PWA vérifiés."
+
+      - name: Préparer l'artefact Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Publier sur GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
