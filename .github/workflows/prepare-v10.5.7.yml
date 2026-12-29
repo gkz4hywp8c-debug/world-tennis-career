@@ -1,0 +1,52 @@
+name: Build and test WORLD TENNIS CAREER V10.5.7
+
+on:
+  push:
+    branches:
+      - fix/v10.5.7-career-stability-audit
+    paths:
+      - scripts/prepare-v10.5.7.py
+      - .github/workflows/prepare-v10.5.7.yml
+      - docs/audits/PLAN-CORRECTIFS-V10.5.7.md
+
+permissions:
+  contents: write
+
+concurrency:
+  group: wtc-v1057-branch-build
+  cancel-in-progress: true
+
+jobs:
+  build-test-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout isolated V10.5.7 branch
+        uses: actions/checkout@v4
+        with:
+          ref: fix/v10.5.7-career-stability-audit
+      - name: Verify source package and build script
+        run: |
+          test -f archives/world-tennis-career/world-tennis-career-v10.5.6.zip
+          test -f scripts/prepare-v10.5.7.py
+      - name: Build candidate
+        run: python3 scripts/prepare-v10.5.7.py
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/wtc-v1057/world-tennis-career-v10.5.7"
+          npm ci --no-audit --no-fund
+          npm test
+          find src tests -type f \( -name '*.js' -o -name '*.mjs' \) -print0 | xargs -0 -n1 node --check
+          node --check sw.js
+      - name: Upload candidate archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: world-tennis-career-v10.5.7
+          path: archives/world-tennis-career/world-tennis-career-v10.5.7.zip
+          if-no-files-found: error
+          retention-days: 30
