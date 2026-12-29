@@ -11,6 +11,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: wtc-v1056-branch-build
+  cancel-in-progress: true
+
 jobs:
   build-test-package:
     runs-on: ubuntu-latest
@@ -112,9 +116,14 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          ARCHIVE="archives/world-tennis-career/world-tennis-career-v10.5.6.zip"
+          TEMP_ARCHIVE="$RUNNER_TEMP/world-tennis-career-v10.5.6.zip"
+          cp "$ARCHIVE" "$TEMP_ARCHIVE"
           git fetch origin fix/v10.5.6-persist-and-deterministic-test
-          git pull --rebase origin fix/v10.5.6-persist-and-deterministic-test
-          git add archives/world-tennis-career/world-tennis-career-v10.5.6.zip
+          git reset --hard FETCH_HEAD
+          mkdir -p "$(dirname "$ARCHIVE")"
+          cp "$TEMP_ARCHIVE" "$ARCHIVE"
+          git add "$ARCHIVE"
           if git diff --cached --quiet; then
             echo "Archive V10.5.6 déjà à jour sur la branche."
           else
