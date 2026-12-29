@@ -194,3 +194,5 @@ Correctifs ciblés de persist() et déterminisme du test d’adaptation adverse;
 
 if __name__ == "__main__":
     main()
+
+# Rebuild after correcting workflow working-directory handling.
