@@ -1,0 +1,74 @@
+name: Vérification de l'archive V10.5.5
+
+on:
+  push:
+    branches: [main, "chore/**"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-release:
+    name: Tests et syntaxe JavaScript (archive V10.5.5)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+
+      - name: Installer Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Installer Pillow pour les tests visuels PNG
+        run: python3 -m pip install --user Pillow
+
+      - name: Extraire l'archive V10.5.5
+        shell: bash
+        run: |
+          set -euo pipefail
+          ARCHIVE="archives/world-tennis-career/world-tennis-career-v10.5.5.zip"
+          test -f "$ARCHIVE" || { echo "::error::Archive V10.5.5 introuvable"; exit 1; }
+          mkdir -p "$RUNNER_TEMP/wtc-v1055"
+          unzip -q "$ARCHIVE" -d "$RUNNER_TEMP/wtc-v1055"
+          echo "WTC_SOURCE=$RUNNER_TEMP/wtc-v1055" >> "$GITHUB_ENV"
+
+      - name: Installer les dépendances et lancer les tests disponibles
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t manifests < <(find "$WTC_SOURCE" -name package.json -not -path '*/node_modules/*' -print)
+          if (("${#manifests[@]}" == 0)); then
+            echo "::warning::Aucun package.json trouvé dans l'archive ; les tests npm ne sont pas configurés."
+            exit 0
+          fi
+          PROJECT_DIR="$(dirname "${manifests[0]}")"
+          cd "$PROJECT_DIR"
+          if [[ -f package-lock.json ]]; then
+            npm ci
+          else
+            npm install --ignore-scripts
+          fi
+          if node -e "process.exit(require('./package.json').scripts?.test ? 0 : 1)"; then
+            npm test
+          else
+            echo "::warning::Aucun script npm 'test' trouvé ; vérification syntaxique exécutée à l'étape suivante."
+          fi
+
+      - name: Vérifier la syntaxe de tous les fichiers JavaScript
+        shell: bash
+        run: |
+          set -euo pipefail
+          count=0
+          while IFS= read -r -d '' file; do
+            node --check "$file"
+            count=$((count + 1))
+          done < <(find "$WTC_SOURCE" -type f -name '*.js' -not -path '*/node_modules/*' -print0)
+          if (( count == 0 )); then
+            echo "::error::Aucun fichier JavaScript trouvé dans l'archive."
+            exit 1
+          fi
+          echo "Syntaxe vérifiée pour $count fichier(s) JavaScript."
