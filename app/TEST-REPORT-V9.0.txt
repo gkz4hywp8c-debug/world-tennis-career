@@ -1,0 +1,33 @@
+WORLD TENNIS CAREER V9.0 — RAPPORT DE TESTS
+
+Commande : node --test
+Résultat exact :
+  tests 89
+  pass 89
+  fail 0
+  cancelled 0
+  skipped 0
+  todo 0
+  duration_ms 333.063633
+
+Vérifications de syntaxe :
+  node --check src/app.js           PASS
+  node --check src/engine.js        PASS
+  node --check src/career-memory.js PASS
+  node --check src/match-screen.js  PASS
+  node --check sw.js                PASS
+
+Tests V9.0 ajoutés : 10
+- migration d'une sauvegarde V8.9.3 sans doublon ;
+- fusion de l'historique ancien et des rivalités enregistrées sans doubler une rencontre ;
+- création d'un trophée et d'un moment uniques après rechargement ;
+- face-à-face victoire puis défaite ;
+- première victoire déclenchée une seule fois ;
+- états vides d'une nouvelle carrière ;
+- rival officiel à partir de trois rencontres ;
+- détection d'un franchissement de classement ;
+- ligne de face-à-face présente avant le premier point et absente ensuite ;
+- comparaison SHA-256 confirmant que src/match-screen.js est identique à V8.9.3 ;
+- vérification que le prochain match n'est créé que dans l'action « Continuer ».
+
+Les tests automatisés du rendu Match V8.9.3 restent également inclus, notamment le test de 20 points rapides. Cela ne remplace pas un essai tactile réel sur iPhone.

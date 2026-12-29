@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07111f">
+<meta name="description" content="Simulation de carrière de tennis professionnel.">
+<meta name="application-version" content="10.5.6">
+<meta property="og:title" content="World Tennis Career">
+<meta property="og:image" content="/og.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="icons/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png" sizes="180x180">
+<link rel="stylesheet" href="styles.css">
+<title>World Tennis Career V10.5.6</title>
+</head>
+<body>
+<div id="setup" class="setup-wrap">
+  <div class="setup-card">
+    <div class="brand setup-brand">
+      <picture>
+        <source srcset="icons/logo-home.webp" type="image/webp">
+        <img class="home-logo" src="icons/logo-home.png" width="512" height="512" alt="WORLD TENNIS CAREER">
+      </picture>
+    </div>
+    <div class="eyebrow">NOUVELLE CARRIÈRE</div>
+    <h1>Votre histoire commence maintenant.</h1>
+    <div class="form-grid setup-required">
+      <label class="wide-field">Nom du joueur<input id="playerName" autocomplete="name" value="Alex Martin" maxlength="49" placeholder="Prénom et nom" required></label>
+      <label>Nationalité<select id="country" required><option>France</option><option>Belgique</option><option>Suisse</option><option>Canada</option><option>Espagne</option><option>Italie</option><option>États-Unis</option><option>Australie</option><option>Royaume-Uni</option><option>Allemagne</option><option>Japon</option><option>Autre</option></select></label>
+      <label>Style de jeu<select id="style" required><option value="allround">Polyvalent</option><option value="baseline">Attaquant de fond de court</option><option value="counter">Défenseur / contreur</option><option value="server">Gros serveur</option><option value="servevolley">Serveur-volleyeur</option><option value="aggressive">Offensif agressif</option><option value="tactical">Tactique et régulier</option></select></label>
+    </div>
+    <details class="advanced-setup">
+      <summary>Personnalisation avancée <span>Facultatif</span></summary>
+      <div class="form-grid">
+        <label>Année de naissance<input id="birthYear" type="number" min="1990" max="2010" value="2005"></label>
+        <label>Main dominante<select id="hand"><option>Droitier</option><option>Gaucher</option></select></label>
+        <label>Revers<select id="backhand"><option>Deux mains</option><option>Une main</option></select></label>
+        <label>Taille (cm)<input id="height" type="number" value="180" min="150" max="215"></label>
+        <label>Poids (kg)<input id="weight" type="number" value="75" min="45" max="120"></label>
+      </div>
+    </details>
+    <button id="createCareer" class="primary full cta-play">Créer mon joueur et jouer</button>
+    <p class="setup-legal"><button type="button" id="setupLegal" class="linkish">Mentions légales</button></p>
+  </div>
+</div>
+
+<div id="app" hidden>
+  <header class="top-nav" aria-label="Navigation principale">
+    <div class="brand compact"><img class="brand-mark-img" src="icons/icon-192.png" width="42" height="42" alt=""><b>WORLD TENNIS</b><small>V10.5.6</small></div>
+    <nav class="primary-nav">
+      <button data-view="home" class="active"><span class="nav-icon" data-ico="home"></span>Accueil</button>
+      <button data-view="tournaments"><span class="nav-icon" data-ico="calendar"></span>Calendrier</button>
+      <button data-view="match"><span class="nav-icon" data-ico="match"></span>Match</button>
+      <button data-view="training"><span class="nav-icon" data-ico="training"></span>Entraînement</button>
+      <button data-view="team"><span class="nav-icon" data-ico="team"></span>Carrière</button>
+    </nav>
+    <div class="top-tools">
+      <span id="seasonLabel" class="season-chip">SAISON 1 · SEMAINE 1</span>
+      <small id="saveStatus" hidden>Sauvegardé</small>
+      <button id="moreBtn" class="icon-btn" aria-label="Plus" title="Plus"><span class="nav-icon" data-ico="more"></span></button>
+      <button id="tutorial" class="icon-btn" title="Tutoriel"><span class="nav-icon" data-ico="help"></span></button>
+    </div>
+  </header>
+
+  <main>
+    <div id="content" class="content"></div>
+  </main>
+
+  <div id="more" hidden>
+    <div class="sheet">
+      <div class="mobile-category">
+        <h3>Carrière</h3>
+        <div class="sheet-grid">
+          <button data-view="player"><span class="nav-icon" data-ico="player"></span><small>Joueur</small></button>
+          <button data-view="stats"><span class="nav-icon" data-ico="stats"></span><small>Statistiques</small></button>
+          <button data-view="history"><span class="nav-icon" data-ico="history"></span><small>Historique</small></button>
+          <button data-view="objectives"><span class="nav-icon" data-ico="objectives"></span><small>Objectifs</small></button>
+        </div>
+      </div>
+      <div class="mobile-category">
+        <h3>Compétition</h3>
+        <div class="sheet-grid">
+          <button data-view="ranking"><span class="nav-icon" data-ico="ranking"></span><small>Classement</small></button>
+          <button data-view="race"><span class="nav-icon" data-ico="race"></span><small>Race WTT</small></button>
+          <button data-view="honors"><span class="nav-icon" data-ico="honors"></span><small>Palmarès</small></button>
+          <button data-view="rivalries"><span class="nav-icon" data-ico="rivalries"></span><small>Rivalités</small></button>
+        </div>
+      </div>
+      <div class="mobile-category">
+        <h3>Médias</h3>
+        <div class="sheet-grid">
+          <button data-view="news"><span class="nav-icon" data-ico="news"></span><small>Actualités</small></button>
+        </div>
+      </div>
+      <div class="mobile-category">
+        <h3>Réglages</h3>
+        <div class="sheet-grid">
+          <button data-view="settings"><span class="nav-icon" data-ico="help"></span><small>Options</small></button>
+          <button data-view="legal"><span class="nav-icon" data-ico="help"></span><small>Mentions légales</small></button>
+        </div>
+      </div>
+      <div class="sheet-save">
+        <button type="button" id="exportSave" class="secondary"><span class="btn-ico" data-ico="export"></span>Exporter</button>
+        <label class="secondary side-import-label"><span class="btn-ico" data-ico="import"></span>Importer<input type="file" id="importFile" accept="application/json,.json" hidden></label>
+        <button type="button" class="secondary" data-restore-preimport title="Restaurer la carrière d’avant le dernier import">Restaurer avant-import</button>
+        <button type="button" id="newSave" class="secondary"><span class="btn-ico" data-ico="newCareer"></span>Nouvelle carrière</button>
+      </div>
+    </div>
+  </div>
+
+  <nav class="mobile-nav" aria-label="Navigation mobile">
+    <button class="active" data-view="home" aria-label="Accueil">
+      <span class="tab-3d tab-home" aria-hidden="true">
+        <svg viewBox="0 0 48 48" fill="none"><defs><linearGradient id="gHome" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#7ef0ff"/><stop offset="100%" stop-color="#2bb8ff"/></linearGradient></defs><path d="M8 22 L24 8 l16 14 v18 H28 V28 H20 v12 H8 Z" fill="url(#gHome)" stroke="#1490c8" stroke-width="2"/><rect x="21" y="30" width="6" height="10" rx="1.5" fill="#dff9ff"/><circle cx="16" cy="14" r="2.2" fill="#dff9ff" opacity=".9"/></svg>
+      </span>
+      <small>Accueil</small>
+    </button>
+    <button data-view="tournaments" aria-label="Calendrier">
+      <span class="tab-3d tab-cal" aria-hidden="true">
+        <svg viewBox="0 0 48 48" fill="none"><defs><linearGradient id="gCal" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#d8ff5a"/><stop offset="100%" stop-color="#7ecf30"/></linearGradient></defs><rect x="10" y="12" width="28" height="26" rx="5" fill="url(#gCal)" stroke="#4a9a20" stroke-width="2"/><path d="M10 20h28" stroke="#4a9a20" stroke-width="2"/><path d="M17 8v8M31 8v8" stroke="#4a9a20" stroke-width="3" stroke-linecap="round"/><circle cx="33" cy="33" r="7" fill="#2f7a18"/><path d="M30 33 l2.2 2.2 4-4" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      <small>Calendrier</small>
+    </button>
+    <button data-view="match" class="tab-match" aria-label="Match">
+      <span class="tab-match-disc" aria-hidden="true">
+        <svg viewBox="0 0 64 64" fill="none"><defs><linearGradient id="gDisc" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#7ef0ff"/><stop offset="100%" stop-color="#1ea0ff"/></linearGradient><linearGradient id="gRak" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f4fbff"/><stop offset="100%" stop-color="#9ad8ff"/></linearGradient></defs><circle cx="32" cy="32" r="28" fill="url(#gDisc)" stroke="#1280c8" stroke-width="3"/><ellipse cx="32" cy="24" rx="13" ry="16" stroke="url(#gRak)" stroke-width="4"/><path d="M32 40 v12" stroke="#dff6ff" stroke-width="5" stroke-linecap="round"/><path d="M24 20 h16 M32 12 v24 M22 28 h20" stroke="#bfe9ff" stroke-width="1.4" opacity=".85"/></svg>
+      </span>
+      <small>Match</small>
+    </button>
+    <button data-view="training" aria-label="Entraînement">
+      <span class="tab-3d tab-train" aria-hidden="true">
+        <svg viewBox="0 0 48 48" fill="none"><defs><linearGradient id="gTr" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#d8ff5a"/><stop offset="100%" stop-color="#6fbf2a"/></linearGradient></defs><rect x="8" y="18" width="8" height="12" rx="3" fill="url(#gTr)" stroke="#4a9a20" stroke-width="1.5"/><rect x="32" y="18" width="8" height="12" rx="3" fill="url(#gTr)" stroke="#4a9a20" stroke-width="1.5"/><rect x="16" y="21" width="16" height="6" rx="2" fill="#eaff9a" stroke="#4a9a20" stroke-width="1.2"/><rect x="5" y="20" width="4" height="8" rx="1.5" fill="#9ad63a"/><rect x="39" y="20" width="4" height="8" rx="1.5" fill="#9ad63a"/></svg>
+      </span>
+      <small>Entraînement</small>
+    </button>
+    <button data-view="team" aria-label="Carrière et finances">
+      <span class="tab-3d tab-career" aria-hidden="true">
+        <svg viewBox="0 0 48 48" fill="none"><defs><linearGradient id="gTrph" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffe27a"/><stop offset="55%" stop-color="#f0c14b"/><stop offset="100%" stop-color="#d49214"/></linearGradient><linearGradient id="gTrphHi" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff8d0"/><stop offset="100%" stop-color="#e8b020"/></linearGradient></defs><path d="M17 8.5h14v8c0 5-3.2 8.8-7 8.8s-7-3.8-7-8.8v-8Z" fill="url(#gTrph)" stroke="#b87a10" stroke-width="1.8" stroke-linejoin="round"/><path d="M19.2 10h9.6v3.4c0 2.2-2.1 3.8-4.8 3.8s-4.8-1.6-4.8-3.8V10Z" fill="url(#gTrphHi)" opacity=".5"/><path d="M17.2 11.2c-1.1 0-4.6.2-4.6 5.2 0 3.4 1.9 5.6 4.6 6.4v-2.1c-1.4-.6-2.3-2-2.3-4.2 0-2.6 1.4-3.1 2.3-3.2v-2.1Z" fill="url(#gTrph)" stroke="#b87a10" stroke-width="1.4" stroke-linejoin="round"/><path d="M30.8 11.2c1.1 0 4.6.2 4.6 5.2 0 3.4-1.9 5.6-4.6 6.4v-2.1c1.4-.6 2.3-2 2.3-4.2 0-2.6-1.4-3.1-2.3-3.2v-2.1Z" fill="url(#gTrph)" stroke="#b87a10" stroke-width="1.4" stroke-linejoin="round"/><rect x="22.2" y="25" width="3.6" height="8.2" rx="1.2" fill="url(#gTrph)" stroke="#b87a10" stroke-width="1.2"/><rect x="18.5" y="32.4" width="11" height="2.6" rx="1.1" fill="url(#gTrph)" stroke="#b87a10" stroke-width="1.2"/><path d="M16.8 41.2h14.4l-2-6.2H18.8Z" fill="url(#gTrph)" stroke="#b87a10" stroke-width="1.5" stroke-linejoin="round"/></svg>
+      </span>
+      <small>Carrière</small>
+    </button>
+  </nav>
+</div>
+
+<script type="module" src="src/app.js"></script>
+<script>if('serviceWorker'in navigator&&location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}</script>
+<script>document.addEventListener('click',e=>{const m=document.getElementById('more');if(!m)return;if(e.target.closest('#moreBtn'))m.hidden=!m.hidden;else if(e.target===m||e.target.closest('[data-view],#goTeam,.sheet-save'))m.hidden=true;});</script>
+</body>
+</html>

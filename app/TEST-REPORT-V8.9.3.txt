@@ -1,0 +1,26 @@
+WORLD TENNIS CAREER V8.9.3 — RAPPORT DE TESTS
+
+Vérifications de syntaxe :
+- node --check src/app.js : PASS
+- node --check src/engine.js : PASS
+- node --check sw.js : PASS
+
+Commande : node --test
+Résultat exact :
+- tests : 79
+- pass : 79
+- fail : 0
+- cancelled : 0
+- skipped : 0
+- todo : 0
+- durée : 239.327682 ms
+
+Le nouveau test `tests/match-cleanup-v893.test.mjs` vérifie notamment :
+- un seul score, une seule ligne de résultat et un seul bouton principal dans le gabarit ;
+- l’absence des éléments supprimés ;
+- l’exclusion mutuelle entre « Jouer le point » et « Point en cours » ;
+- 20 points rapides avec vérification d’unicité à chaque point ;
+- la désactivation des animations/transitions d’interface hors mouvement de balle ;
+- trois barres tactiques alignées et sans libellés latéraux.
+
+Note : ces tests automatisés ne remplacent pas un essai tactile réel sur iPhone.
