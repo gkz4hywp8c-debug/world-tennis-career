@@ -7,8 +7,8 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "archives/world-tennis-career/world-tennis-career-v10.5.5.zip"
 DEST = ROOT / "archives/world-tennis-career/world-tennis-career-v10.5.6.zip"
 
-PERSIST = """function persist(){
- if(!state)return false;
+PERSIST = """function persist(){if(!state)return false;
+
  state.liveMatch=match;state.liveOpponentId=currentOpponent?.id||null;state.liveTournamentId=currentTournament?.id||null;state.version=SAVE_VERSION;state.saveUpdatedAt=Math.max(Date.now(),(Number(state.saveUpdatedAt)||0)+1);
  for(const opponent of state.opponents||[]){if(Array.isArray(opponent.rankingHistory)&&opponent.rankingHistory.length>2)opponent.rankingHistory=opponent.rankingHistory.slice(-2);}
  let raw;
