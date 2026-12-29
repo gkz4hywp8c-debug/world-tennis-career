@@ -36,16 +36,21 @@ jobs:
           set -euo pipefail
           ARCHIVE="archives/world-tennis-career/world-tennis-career-v10.5.5.zip"
           test -f "$ARCHIVE"
-          mkdir -p _site
-          unzip -q "$ARCHIVE" -d _site
-          if [[ ! -f _site/index.html ]]; then
-            echo "::error::L'archive n'a pas index.html à sa racine ; publication interrompue."
-            find _site -maxdepth 3 -type f | head -80
+          mkdir -p "$RUNNER_TEMP/wtc-extracted" _site
+          unzip -q "$ARCHIVE" -d "$RUNNER_TEMP/wtc-extracted"
+          APP_ROOT="$RUNNER_TEMP/wtc-extracted/world-tennis-career-v10.5.5"
+          if [[ ! -f "$APP_ROOT/index.html" ]]; then
+            echo "::error::Point d'entrée V10.5.5 introuvable dans le dossier attendu."
+            find "$RUNNER_TEMP/wtc-extracted" -maxdepth 3 -type f | head -80
             exit 1
           fi
+          test -f "$APP_ROOT/manifest.webmanifest"
+          test -f "$APP_ROOT/sw.js"
+          cp -a "$APP_ROOT/." _site/
+          test -f _site/index.html
           test -f _site/manifest.webmanifest
           test -f _site/sw.js
-          echo "Contenu V10.5.5 extrait et fichiers PWA vérifiés."
+          echo "Application V10.5.5 extraite à la racine du site Pages et fichiers PWA vérifiés."
 
       - name: Préparer l'artefact Pages
         uses: actions/upload-pages-artifact@v3
