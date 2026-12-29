@@ -23,6 +23,9 @@ jobs:
         with:
           node-version: 22
 
+      - name: Installer Pillow pour les tests visuels PNG
+        run: python3 -m pip install --user Pillow
+
       - name: Extraire l'archive V10.5.5
         shell: bash
         run: |
