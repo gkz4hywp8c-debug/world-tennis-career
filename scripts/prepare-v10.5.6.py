@@ -92,6 +92,14 @@ def main():
             text = text.replace("10.5.5", "10.5.6").replace("10\\.5\\.5", "10\\.5\\.6").replace("v1055", "v1056")
             path.write_text(text, encoding="utf-8")
 
+        stability_path = app_root / "tests/v1051-stability.test.mjs"
+        stability = stability_path.read_text(encoding="utf-8")
+        stability = stability.replace(
+            r"assert.match(app, /function persist\\(\\)\\{if\\(!state\\)return false/);",
+            r"assert.match(app, /function persist\\(\\)\\{\\s*if\\(!state\\)return false/);"
+        )
+        stability_path.write_text(stability, encoding="utf-8")
+
         (app_root / "README.md").write_text("""# World Tennis Career V10.5.6
 
 Simulation de carrière de tennis professionnel (PWA, français).
