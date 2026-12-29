@@ -33,7 +33,7 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Extract and install dependencies
+      - name: Extract application and install visual-test dependency
         shell: bash
         run: |
           set -euo pipefail
@@ -42,29 +42,31 @@ jobs:
           echo "APP_ROOT=$RUNNER_TEMP/wtc-v1056/world-tennis-career-v10.5.6" >> "$GITHUB_ENV"
           python3 -m pip install --user Pillow
 
-      - name: Run focused corrective tests
-        working-directory: \${{ env.APP_ROOT }}
+      - name: Install npm packages and run focused corrective tests
+        shell: bash
         run: |
+          set -euo pipefail
+          cd "$APP_ROOT"
           npm ci --no-audit --no-fund
           npm run test:v1056
 
       - name: Run complete test suite
-        working-directory: \${{ env.APP_ROOT }}
         shell: bash
         run: |
           set -euo pipefail
+          cd "$APP_ROOT"
           npm test 2>&1 | tee "$RUNNER_TEMP/wtc-v1056-full-tests.log"
           grep -E '^# (tests|pass|fail|duration_ms)' "$RUNNER_TEMP/wtc-v1056-full-tests.log" | tee "$RUNNER_TEMP/wtc-v1056-test-summary.txt"
 
       - name: Verify JavaScript syntax
-        working-directory: \${{ env.APP_ROOT }}
         shell: bash
         run: |
           set -euo pipefail
+          cd "$APP_ROOT"
           find src tests -type f \( -name '*.js' -o -name '*.mjs' \) -print0 | xargs -0 -n1 node --check
           node --check sw.js
 
-      - name: Record test results in audit
+      - name: Record test results in audit and rebuild archive
         shell: bash
         run: |
           set -euo pipefail
@@ -92,7 +94,7 @@ jobs:
               for p in sorted(root.rglob("*")):
                   if p.is_file():
                       z.write(p, Path("world-tennis-career-v10.5.6") / p.relative_to(root))
-          print(f"Packaged audited V10.5.6: {dest.stat().st_size} bytes")
+          print("Packaged tested V10.5.6: " + str(dest.stat().st_size) + " bytes")
           PY
 
       - name: Upload audited V10.5.6 archive
@@ -103,7 +105,7 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      - name: Commit the tested V10.5.6 archive to the corrective branch
+      - name: Commit tested V10.5.6 archive to corrective branch
         shell: bash
         run: |
           set -euo pipefail
