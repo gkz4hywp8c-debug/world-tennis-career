@@ -1,5 +1,5 @@
 /**
- * V10.5.6 — staging preimport protection, new-career cleanup, long-run stability.
+ * V10.5.7 — staging preimport protection, new-career cleanup, long-run stability.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -22,11 +22,11 @@ const swSrc = readFileSync(join(root, 'sw.js'), 'utf8');
 const fixtureStripped = readFileSync(join(root, 'tests/fixtures/engine-logic-v1053.stripped.js'), 'utf8');
 const fixtureSha = readFileSync(join(root, 'tests/fixtures/engine-logic-v1053.sha256'), 'utf8').trim();
 
-test('version markers 10.5.6 / wtc-v1056', () => {
-  assert.match(appSrc, /SAVE_VERSION='10\.5\.6'/);
-  assert.match(engSrc, /migrated\.version='10\.5\.6'/);
-  assert.match(swSrc, /wtc-v1056-career-cache/);
-  assert.match(html, /application-version" content="10\.5\.6"/);
+test('version markers 10.5.7 / wtc-v1057', () => {
+  assert.match(appSrc, /SAVE_VERSION='10\.5\.7'/);
+  assert.match(engSrc, /migrated\.version='10\.5\.7'/);
+  assert.match(swSrc, /wtc-v1057-career-cache/);
+  assert.match(html, /application-version" content="10\.5\.7"/);
   assert.match(appSrc, /preImportStagingKey/);
   assert.match(appSrc, /preImportLegacyKey/);
 });
@@ -313,7 +313,7 @@ test('long-run: 3 seasons via engine week loop with mid-run save/reload, no data
   const store = new Map();
   const save = () => {
     state.saveUpdatedAt = (Number(state.saveUpdatedAt) || 0) + 1;
-    state.version = '10.5.6';
+    state.version = '10.5.7';
     store.set('career', JSON.stringify(state));
   };
   const load = () => {

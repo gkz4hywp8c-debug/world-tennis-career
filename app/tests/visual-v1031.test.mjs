@@ -15,20 +15,20 @@ const css = read('styles.css');
 const sw = read('sw.js');
 const manifest = read('manifest.webmanifest');
 
-test('V10.5.6 version bump (title, meta, header, SW cache)', () => {
-  assert.match(app, /SAVE_VERSION='10\.5\.6'/);
-  assert.match(html, /V10\.5\.6/);
-  assert.match(html, /application-version" content="10\.5\.6"/);
-  assert.match(html, /<small>V10\.5\.6<\/small>/);
-  assert.match(sw, /wtc-v1056-career-cache/);
-  assert.match(manifest, /"version"\s*:\s*"10\.5\.6"/);
-  assert.match(eng, /migrated\.version='10\.5\.6'/);
+test('V10.5.7 version bump (title, meta, header, SW cache)', () => {
+  assert.match(app, /SAVE_VERSION='10\.5\.7'/);
+  assert.match(html, /V10\.5\.7/);
+  assert.match(html, /application-version" content="10\.5\.7"/);
+  assert.match(html, /<small>V10\.5\.7<\/small>/);
+  assert.match(sw, /wtc-v1057-career-cache/);
+  assert.match(manifest, /"version"\s*:\s*"10\.5\.7"/);
+  assert.match(eng, /migrated\.version='10\.5\.7'/);
   const migrated = migrateSaveData({
     version: '10.3.0', season: 1, week: 1, dayIndex: 0,
     player: makePlayer(), opponents: [makeOpponent(0)],
     tournaments: [{id: 't', name: 'T'}], events: []
   });
-  assert.equal(migrated.version, '10.5.6');
+  assert.equal(migrated.version, '10.5.7');
 });
 
 test('SW offline: ignoreVary + URL cache keys + navigate-only HTML fallback', () => {
@@ -88,7 +88,7 @@ test('icons are full-bleed clay-orange (no dark frame corners)', () => {
 });
 
 test('Home logo stays on setup; Accueil no longer paints logo behind the name', () => {
-  // V10.5.6: remove watermark behind player name; setup logo image remains.
+  // V10.5.7: remove watermark behind player name; setup logo image remains.
   assert.doesNotMatch(app, /home-logo-bg/);
   assert.doesNotMatch(app, /home-logo-wrap|home-logo-inline/);
   assert.match(css, /\.home-logo-bg\{display:none/);

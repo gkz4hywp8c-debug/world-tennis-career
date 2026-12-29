@@ -10,15 +10,15 @@ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const css=readFileSync(new URL('../styles.css',import.meta.url),'utf8');
 const sw=readFileSync(new URL('../sw.js',import.meta.url),'utf8');
 
-test('V10.5.6 version et cache network-first',()=>{
-  assert.match(app,/SAVE_VERSION='10\.5\.6'/);
-  assert.match(html,/10\.5\.6/);
-  assert.match(sw,/wtc-v1056-career-cache/);
+test('V10.5.7 version et cache network-first',()=>{
+  assert.match(app,/SAVE_VERSION='10\.5\.7'/);
+  assert.match(html,/10\.5\.7/);
+  assert.match(sw,/wtc-v1057-career-cache/);
   assert.match(sw,/skipWaiting/);
   assert.match(sw,/clients\.claim/);
   assert.match(sw,/fetch\(e\.request\)\.then/);
   const migrated=migrateSaveData({version:'9.3.0',season:1,week:1,dayIndex:0,player:makePlayer(),opponents:[makeOpponent(0)],tournaments:[{id:'t',name:'T'}],events:[]});
-  assert.equal(migrated.version,'10.5.6');
+  assert.equal(migrated.version,'10.5.7');
 });
 
 test('scoreboard Match 2 lignes lisible sans stats',()=>{

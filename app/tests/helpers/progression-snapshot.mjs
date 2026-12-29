@@ -1,6 +1,6 @@
 /**
  * Shared fixed-seed career progression simulator (same logic as visual-v1032).
- * Used for V10.5.6 non-regression vs V10.5.2 snapshot.
+ * Used for V10.5.7 non-regression vs V10.5.2 snapshot.
  */
 import {
   migrateSaveData, makePlayer, makeOpponent, TOURNAMENTS,
@@ -28,7 +28,7 @@ function buildCareerState(attrLevel, seed) {
   p.points = rankingPoints(p, 0);
   const opponents = Array.from({length: 500}, (_, i) => makeOpponent(i));
   const state = migrateSaveData({
-    version: '10.5.6', season: 1, week: 1, dayIndex: 0, dayOfYear: 1, lastSimulatedDay: 0,
+    version: '10.5.7', season: 1, week: 1, dayIndex: 0, dayOfYear: 1, lastSimulatedDay: 0,
     player: p, opponents,
     tournaments: TOURNAMENTS.map(t => ({...t, status: 'À venir', worldMatches: 0, statusSeason: 1})),
     events: [], racePoints: 0

@@ -1,7 +1,8 @@
-const CACHE='wtc-v1056-career-cache';
+const CACHE='wtc-v1057-career-cache';
 const PRECACHE=[
   './','./index.html','./styles.css',
   './src/app.js','./src/engine.js','./src/career-memory.js','./src/match-screen.js','./src/point-animation.js','./src/icons.js',
+  './src/save-codec.js','./src/save-guard.js','./src/save-store.js','./src/rescue.js',
   './manifest.webmanifest','./og.jpg',
   './icons/icon.svg','./icons/icon-180.png','./icons/icon-192.png','./icons/icon-512.png','./icons/icon-512-maskable.png',
   './icons/favicon-32.png','./icons/favicon-48.png',

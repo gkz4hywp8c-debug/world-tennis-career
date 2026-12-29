@@ -1,5 +1,5 @@
 /**
- * V10.5.6 — no auto next-match, import protect under Safari quota, UI markers.
+ * V10.5.7 — no auto next-match, import protect under Safari quota, UI markers.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -7,6 +7,7 @@ import {readFileSync} from 'node:fs';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {dirname, join} from 'node:path';
 import {parseHTML} from 'linkedom';
+import {decodeSave} from '../src/save-codec.js';
 import {
   makePlayer, makeOpponent, migrateSaveData, validateSaveData, TOURNAMENTS,
   createMatch, createTournamentDraw, applyMatchResult, rankPlayers, createSeasonObjectives
@@ -19,11 +20,11 @@ const engSrc = readFileSync(join(root, 'src/engine.js'), 'utf8');
 const swSrc = readFileSync(join(root, 'sw.js'), 'utf8');
 const cssSrc = readFileSync(join(root, 'styles.css'), 'utf8');
 
-test('version markers 10.5.6 / wtc-v1056', () => {
-  assert.match(appSrc, /SAVE_VERSION='10\.5\.6'/);
-  assert.match(engSrc, /migrated\.version='10\.5\.6'/);
-  assert.match(swSrc, /wtc-v1056-career-cache/);
-  assert.match(html, /application-version" content="10\.5\.6"/);
+test('version markers 10.5.7 / wtc-v1057', () => {
+  assert.match(appSrc, /SAVE_VERSION='10\.5\.7'/);
+  assert.match(engSrc, /migrated\.version='10\.5\.7'/);
+  assert.match(swSrc, /wtc-v1057-career-cache/);
+  assert.match(html, /application-version" content="10\.5\.7"/);
 });
 
 test('engine game logic untouched aside from version stamp', () => {
@@ -106,7 +107,7 @@ function installDomShim({quotaBytes = 5 * 1024 * 1024} = {}) {
 async function loadApp(tag, opts = {}) {
   const shim = installDomShim(opts);
   shim.localStorage.clear();
-  const mod = await import(pathToFileURL(join(root, 'src/app.js')).href + `?v1056=${tag}-${Date.now()}-${Math.random()}`);
+  const mod = await import(pathToFileURL(join(root, 'src/app.js')).href + `?v1057=${tag}-${Date.now()}-${Math.random()}`);
   assert.ok(mod.__testApi);
   return {api: mod.__testApi, ...shim};
 }
@@ -181,13 +182,14 @@ test('CRITICAL: fresh full career import under Safari 5MB quota succeeds with ve
   api.state = current;
   assert.equal(api.persist(), true);
   api.persist(); // create :previous
-  const usedBefore = localStorage.__usedBytes();
-  assert.ok(usedBefore > 3 * 1024 * 1024, 'baseline store+backup+previous already large');
+  // V10.5.7 : trois copies complètes tiennent désormais dans ~2 Mio (V10.5.6 : > 3 Mio).
+  for (const key of [api.storeKey, api.backupKey, api.previousKey]) assert.ok(localStorage.getItem(key), key);
+  assert.ok(localStorage.__usedBytes() < 3 * 1024 * 1024);
   const imported = fullCareer('Bob', 'career-imported');
   const result = api.applyImportedCareer(imported, {reload: false});
   assert.equal(result.ok, true, result.reason);
   assert.equal(api.state.player.id, 'career-imported');
-  const pre = JSON.parse(localStorage.getItem(api.preImportKey));
+  const pre = decodeSave(localStorage.getItem(api.preImportKey));
   assert.equal(pre.player.firstName, 'Alex');
   assert.ok(validateSaveData(pre));
 });

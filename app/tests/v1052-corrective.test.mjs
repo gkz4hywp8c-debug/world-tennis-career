@@ -1,5 +1,5 @@
 /**
- * V10.5.6 corrective — functional tests (not text-presence only).
+ * V10.5.7 corrective — functional tests (not text-presence only).
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -48,11 +48,11 @@ function assertFullStats(stats, label = 'stats') {
   }
 }
 
-test('version markers are 10.5.6 / wtc-v1056', () => {
-  assert.match(appSrc, /SAVE_VERSION='10\.5\.6'/);
+test('version markers are 10.5.7 / wtc-v1057', () => {
+  assert.match(appSrc, /SAVE_VERSION='10\.5\.7'/);
   assert.match(appSrc, /preImportKey/);
-  assert.match(swSrc, /wtc-v1056-career-cache/);
-  assert.match(html, /application-version" content="10\.5\.6"/);
+  assert.match(swSrc, /wtc-v1057-career-cache/);
+  assert.match(html, /application-version" content="10\.5\.7"/);
 });
 
 test('migrate: stats missing / null / {} / partial recreate every field', () => {
@@ -63,7 +63,7 @@ test('migrate: stats missing / null / {} / partial recreate every field', () => 
     assert.equal(validateSaveData(raw), true, `validate ${JSON.stringify(stats)}`);
     const m = migrateSaveData(raw);
     assertFullStats(m.player.stats, JSON.stringify(stats));
-    assert.equal(m.version, '10.5.6');
+    assert.equal(m.version, '10.5.7');
     if (stats && typeof stats === 'object' && stats.played === 3) assert.equal(m.player.stats.played, 3);
     if (stats && stats.bySurface?.hard?.w === 1) assert.equal(m.player.stats.bySurface.hard.w, 1);
   }
@@ -130,7 +130,7 @@ test('progression snapshot unchanged vs V10.5.1 (race points + rank formula)', (
   const f25 = {level: 'WTT Futures 25', points: 25};
   const c50 = {level: 'WTT Contender 50', points: 50};
   const major = {level: 'Majeur', points: 2000};
-  // Frozen expected awards from V10.5.1 engine (no rebalance in 10.5.6)
+  // Frozen expected awards from V10.5.1 engine (no rebalance in 10.5.7)
   assert.equal(racePointsForFinish(f15, {won: true, roundReached: 1}), racePointsForFinish(f15, {won: true}));
   assert.equal(racePointsForFinish(major, {won: false, roundReached: 0}), 0);
   assert.ok(racePointsForFinish(f15, {won: true}) >= 12 && racePointsForFinish(f15, {won: true}) <= 18);
@@ -393,11 +393,11 @@ test('save + reload career survives via storeKey', async () => {
   const migrated = migrateSaveData(parsed);
   assert.equal(migrated.player.id, 'reload-id');
   assert.equal(migrated.player.money, 4242);
-  assert.equal(migrated.version, '10.5.6');
+  assert.equal(migrated.version, '10.5.7');
 });
 
 test('persist never writes preImportKey', () => {
-  assert.match(appSrc, /preImportKey=storeKey\+':preimport'/);
+  assert.match(readFileSync(join(root, 'src/save-store.js'), 'utf8'), /preImportKey = storeKey \+ ':preimport'/);
   assert.match(appSrc, /function savePreImportSnapshot/);
   assert.match(appSrc, /function restorePreImportCareer/);
   // persist body only writes store/backup/previous

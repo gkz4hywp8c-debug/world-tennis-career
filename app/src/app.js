@@ -2,16 +2,19 @@ import {renderMatchScreen,aimZoneToTactics,flashLabelForPoint,crowdReactionForPo
 import {ico,btnIcon,STAFF_ICON} from './icons.js';
 import {buildPointSequence,courtSideX,PointAnimationController} from './point-animation.js';
 import {ensureCareerMemory,recordCompletedMatch,recordRankingMilestones,addTournamentTrophy,headToHead,preMatchRivalryLine} from './career-memory.js';
+import {storeKey,backupKey,previousKey,preImportKey,preImportStagingKey,preImportLegacyKey,importJournalKey,openSave,commitSave,hasConflict,noteExternalChange,snapshotKeys,rollbackKeys,openJournal,closeJournal,readPreImport,protectCareer,clearAllCareerKeys,estimateCareerStorageBytes} from './save-store.js';
+import {decodeSave} from './save-codec.js';
+import {inspectSave} from './save-guard.js';
+import {showRescue,showConflict} from './rescue.js';
 import {makePlayer,makeOpponent,createMatch,playPoint,playPointResolved,simulateGame,applyMatchResult,rankPlayers,TOURNAMENTS,scoreText,clamp,advanceWorldDay,createTournamentDraw,tournamentPoints,racePointsForFinish,grantRacePoints,displayEventPoints,opponentProfile,weeklyTournamentOffers,skillUpgradeCost,spendSkillXP,advanceWorldWeek,seasonRacePoints,raceLeaderboard,createSeasonObjectives,validateSaveData,migrateSaveData,seasonObjectiveValue,settleSeasonObjectives,finishMatchSafely,balancedOpponentPool,winChance,staffBonus,pointSituation,isHighlightSituation,recommendedStrategy,travelDistanceBetween,resetTournamentStatuses,isServeFaultPending,roundLabel as engineRoundLabel,maybeOpponentStanceShift,planMatchupBonus,surfaceParams,processSponsorPayment} from './engine.js';
 const $=s=>document.querySelector(s);
-const storeKey='wtc-v60-career'; // Clé historique conservée pour compatibilité.
-const backupKey=storeKey+':backup', previousKey=storeKey+':previous', preImportKey=storeKey+':preimport', preImportStagingKey=storeKey+':preimport-staging', preImportLegacyKey=storeKey+':preimport-legacy';
-const SAVE_VERSION='10.5.6';
+// Clés, écriture vérifiée, quota, onglets et journal d'import : voir save-store.js.
+const SAVE_VERSION='10.5.7';
 function tournamentWeekLocked(){return !!state && state.lastTournamentSeason===state.season && state.lastTournamentWeek===state.week;}
 let tournamentFilter='all';
 const STYLE_LABELS={allround:'Polyvalent',baseline:'Attaquant de fond de court',counter:'Défenseur / contreur',server:'Gros serveur',servevolley:'Serveur-volleyeur',aggressive:'Offensif agressif',tactical:'Tactique et régulier'};
 const STRATEGY_LABELS={balanced:'Équilibré',aggressive:'Attaquer tôt',defensive:'Faire jouer',variation:'Varier le jeu',backhand:'Cibler le revers',net:'Monter au filet'};
-const pointAnimationController=new PointAnimationController(); let pointAnimating=false; let pointAnimationToken=0; let pointScoreSnapshot=null; let pointResultFlash=''; let pointFlashHoldTimer=0; let matchAutoTimer=0; let state=load(); let match=state?.liveMatch||null; let currentOpponent=state?.liveOpponentId?state.opponents?.find(o=>o.id===state.liveOpponentId)||null:null; let currentTournament=state?.liveTournamentId?state.tournaments?.find(t=>t.id===state.liveTournamentId)||null:null; // Causerie / pause must survive reload when coachTalk is on the saved match.
+const pointAnimationController=new PointAnimationController(); let pointAnimating=false; let pointAnimationToken=0; let pointScoreSnapshot=null; let pointResultFlash=''; let pointFlashHoldTimer=0; let matchAutoTimer=0; let booting=true, bootFailure=null, openedSave=null, saveStatus='none'; let state=load(); let match=state?.liveMatch||null; let currentOpponent=state?.liveOpponentId?state.opponents?.find(o=>o.id===state.liveOpponentId)||null:null; let currentTournament=state?.liveTournamentId?state.tournaments?.find(t=>t.id===state.liveTournamentId)||null:null; // Causerie / pause must survive reload when coachTalk is on the saved match.
 let matchPaused=!!(match?.coachTalk); let rankings=[]; let view='home';
 let pendingContinueArmed=false; // prevents double VICTOIRE modal / double Continuer
 let coachTalkAutoTimer=0;
@@ -96,37 +99,55 @@ const STAFF_CATALOG={coach:{title:'Entraîneur principal',icon:'coach',focus:'Ta
 const CONTRACT_LENGTHS=[4,8,12,24];
 function hydrateIcons(root=document){root.querySelectorAll('[data-ico]').forEach(el=>{const name=el.getAttribute('data-ico');if(!name)return;el.removeAttribute('data-ico');el.innerHTML=ico(name, el.classList.contains('btn-ico')?'btn-svg':'nav-svg');});}
 
+/**
+ * Lecture seule : ne remplace jamais une sauvegarde. Si la copie la plus récente est saine mais
+ * que le jeu ne sait pas l'ouvrir, c'est l'écran de secours qui propose un choix, pas un repli
+ * silencieux sur une copie plus ancienne.
+ */
 function load(){
- const candidates=[];
- for(const key of [storeKey,backupKey,previousKey]){try{const raw=localStorage.getItem(key);if(!raw)continue;const parsed=JSON.parse(raw);if(!validateSaveData(parsed))continue;candidates.push({key,raw,data:parsed,updated:Number(parsed.saveUpdatedAt)||0});}catch{}}
- if(!candidates.length)return null;
- candidates.sort((a,b)=>b.updated-a.updated);
- const selected=candidates[0];
- if(selected.key===storeKey && selected.data.version!==SAVE_VERSION){try{localStorage.setItem(backupKey,selected.raw);}catch{}}
- return migrateSaveData(selected.data);
-}
-function persist(){if(!state)return false;
-
- state.liveMatch=match;state.liveOpponentId=currentOpponent?.id||null;state.liveTournamentId=currentTournament?.id||null;state.version=SAVE_VERSION;state.saveUpdatedAt=Math.max(Date.now(),(Number(state.saveUpdatedAt)||0)+1);
- for(const opponent of state.opponents||[]){if(Array.isArray(opponent.rankingHistory)&&opponent.rankingHistory.length>2)opponent.rankingHistory=opponent.rankingHistory.slice(-2);}
- let raw;
- try{raw=JSON.stringify(state);}catch(error){console.error('Échec sérialisation sauvegarde locale',error);return false;}
- const write=(key,value)=>{try{localStorage.setItem(key,value);return true;}catch{return false;}};
- // localStorage.setItem is atomic: on quota/security failure the previous value for
- // that key remains. Never remove a known-good recovery copy to retry a failed write.
  try{
-  const current=localStorage.getItem(storeKey);
-  if(current){
-   try{if(validateSaveData(JSON.parse(current)))write(previousKey,current);}catch{}
-  }
- }catch{}
- // Backup first, primary second. A failed backup write must not invalidate :previous;
- // a failed primary write must leave the previous primary and every recovery key intact.
- write(backupKey,raw);
- const saved=write(storeKey,raw);
- if(!saved)console.error('Échec sauvegarde locale — copies de secours conservées');
- const status=$('#saveStatus');if(status){status.textContent=saved?'Sauvegardé':'Sauvegarde locale indisponible — exportez votre carrière';status.hidden=false;}
- return saved;
+  openedSave=openSave();
+  if(openedSave.status==='empty')return null;
+  if(openedSave.status!=='ok'){bootFailure={reason:openedSave.reason};return null;}
+  return prepareCareer(openedSave.candidates[0].data);
+ }catch(error){console.error('Ouverture de la sauvegarde impossible',error);bootFailure={reason:'startup',error};return null;}
+}
+/** Contrôle profond, migration, puis mémoire de carrière : lève une erreur si la carrière ne peut pas démarrer. */
+function prepareCareer(data){
+ const inspected=inspectSave(data);
+ if(!inspected.ok)throw Error('Structure invalide : '+inspected.errors.join(', '));
+ const migrated=migrateSaveData(inspected.data);
+ ensureCareerMemory(migrated);
+ if(!validateSaveData(migrated)||!inspectSave(migrated).ok)throw Error('Migration invalide');
+ return migrated;
+}
+const SAVE_MESSAGES={
+ primary:'Sauvegardé',
+ backup:'Copie de secours seule — exportez votre carrière',
+ failed:'Non sauvegardé — exportez votre carrière',
+ conflict:'Carrière ouverte dans un autre onglet'
+};
+/**
+ * Sauvegarde la carrière. true = sauvegarde principale écrite, relue et validée.
+ * Le détail (primary / backup / failed / conflict) est dans saveStatus et affiché au joueur.
+ */
+function persist(){if(!state)return false;
+ if(booting||bootFailure)return false; // Rien n'est écrit tant que le premier affichage n'a pas réussi.
+ state.liveMatch=match;state.liveOpponentId=currentOpponent?.id||null;state.liveTournamentId=currentTournament?.id||null;state.version=SAVE_VERSION;
+ for(const opponent of state.opponents||[]){if(Array.isArray(opponent.rankingHistory)&&opponent.rankingHistory.length>2)opponent.rankingHistory=opponent.rankingHistory.slice(-2);}
+ const result=commitSave(state);
+ reportSave(result);
+ return result.status==='primary';
+}
+function reportSave(result){
+ const before=saveStatus;saveStatus=result.status;
+ const el=$('#saveStatus');if(el){el.textContent=SAVE_MESSAGES[saveStatus];el.dataset.state=saveStatus;el.hidden=false;}
+ if(saveStatus==='primary'||saveStatus===before)return;
+ if(saveStatus==='conflict'){showConflict({onExport:exportSave});return;}
+ console.error('Échec sauvegarde locale',result.status,result.reason,result.errors||'',result.error||'');
+ alert(saveStatus==='backup'
+  ?'Sauvegarde principale refusée par le navigateur. Votre progression est bien enregistrée, mais uniquement sur la copie de secours. Exportez votre carrière (menu Plus) dès que possible.'
+  :'Votre progression récente n’est pas enregistrée : le navigateur refuse l’écriture. Vos anciennes sauvegardes sont intactes. Exportez votre carrière maintenant (menu Plus), avant de fermer le jeu.');
 }
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function player(){return state.player}
@@ -147,15 +168,18 @@ function bindSaveActions(){
    };
  });
 }
-function pressHistoryRows(){const rows=(state.pressHistory||player().pressHistory||[]).slice(0,8);return rows.map(x=>`<div class="staff-row"><span>${esc(x.answer||x.text||'Déclaration')}<small>S${x.season??'—'} · S${x.week??'—'}</small></span><b>${Number(x.delta)>0?'+':''}${Number(x.delta)||0} popularité</b></div>`).join('')||'<p class="muted">Aucune interview pour le moment.</p>';}
+function pressHistoryRows(){const rows=(state.pressHistory||player().pressHistory||[]).slice(0,8);return rows.map(x=>`<div class="staff-row"><span>${esc(x.answer||x.text||'Déclaration')}<small>S${esc(x.season??'—')} · S${esc(x.week??'—')}</small></span><b>${Number(x.delta)>0?'+':''}${Number(x.delta)||0} popularité</b></div>`).join('')||'<p class="muted">Aucune interview pour le moment.</p>';}
 function invitationCandidate(){const ranking=player().ranking;const list=(state.tournaments||[]).filter(t=>t.week===state.week&&t.category==='tour'&&(!t.status||t.status==='À venir'));const locked=list.filter(t=>ranking>(t.maxRank??9999)).sort((a,b)=>(b.maxRank||0)-(a.maxRank||0));return locked[0]||list.sort((a,b)=>Math.abs((a.maxRank||9999)-ranking)-Math.abs((b.maxRank||9999)-ranking))[0]||null;}
 function invitationPanel(){if(!state.invitationAvailable)return '';const offer=invitationCandidate();if(!offer)return `<section class="wildcard-banner"><b>Wild card proposée</b><span>Aucun tournoi compatible cette semaine</span><button class="secondary" id="declineInvitation">Décliner</button></section>`;state.invitationTournamentId=offer.id;return `<section class="wildcard-banner"><div><b>Wild card proposée</b><small>${esc(offer.name)} · ${label(offer.surface)}</small></div><div class="invitation-actions"><button class="primary" id="acceptInvitation">Accepter</button><button class="secondary" id="declineInvitation">Décliner</button></div></section>`;}
 function acceptInvitation(){const id=state.invitationTournamentId||invitationCandidate()?.id;if(!id){alert('Aucun tournoi n’est disponible pour cette invitation cette semaine.');return;}enterTournament(id,{invitation:true});}
 function declineInvitation(){state.invitationAvailable=false;state.invitationTournamentId=null;persist();renderView();}
-function sponsorPanel(){const p=player();const contract=p.sponsorContract;const offer=currentSponsorOffer();if(contract?.remainingWeeks>0){return `<div class="sponsor-grid"><section class="panel sponsor-panel"><h3>Sponsor</h3><b>${esc(contract.name)}</b><small>${money(contract.weekly||0)} / sem · ${contract.remainingWeeks} sem. restantes</small></section><section class="panel sponsor-panel muted-card"><h3>Offre sponsor</h3><p>Contrat en cours</p></section></div>`;}if(state.sponsorOfferWithdrawn){return `<div class="sponsor-grid"><section class="panel sponsor-panel"><h3>Sponsor</h3><p>Aucun contrat en cours</p></section><section class="panel sponsor-panel muted-card"><h3>Offre sponsor</h3><p>Offre retirée après négociation. Une nouvelle proposition pourra réapparaître plus tard.</p></section></div>`;}return `<div class="sponsor-grid"><section class="panel sponsor-panel"><h3>Sponsor</h3><p>Aucun contrat en cours</p></section><section class="panel sponsor-panel"><h3>Négociation express</h3><b>${money(offer.weekly)} / semaine</b><small>${esc(offer.name)} · 26 semaines · ${esc(offer.tier)}</small><div class="quick-actions sponsor-actions"><button class="primary" id="sponsorOffer" data-sponsor-action="accept">${btnIcon('sponsor')}Accepter · Signer un sponsor</button><button class="secondary" data-sponsor-action="negotiate">Négocier +15 %</button><button class="secondary" data-sponsor-action="refuse">Refuser</button></div></section></div>`;}
+function sponsorPanel(){const p=player();const contract=p.sponsorContract;const offer=currentSponsorOffer();if(contract?.remainingWeeks>0){return `<div class="sponsor-grid"><section class="panel sponsor-panel"><h3>Sponsor</h3><b>${esc(contract.name)}</b><small>${money(contract.weekly||0)} / sem · ${esc(contract.remainingWeeks)} sem. restantes</small></section><section class="panel sponsor-panel muted-card"><h3>Offre sponsor</h3><p>Contrat en cours</p></section></div>`;}if(state.sponsorOfferWithdrawn){return `<div class="sponsor-grid"><section class="panel sponsor-panel"><h3>Sponsor</h3><p>Aucun contrat en cours</p></section><section class="panel sponsor-panel muted-card"><h3>Offre sponsor</h3><p>Offre retirée après négociation. Une nouvelle proposition pourra réapparaître plus tard.</p></section></div>`;}return `<div class="sponsor-grid"><section class="panel sponsor-panel"><h3>Sponsor</h3><p>Aucun contrat en cours</p></section><section class="panel sponsor-panel"><h3>Négociation express</h3><b>${money(offer.weekly)} / semaine</b><small>${esc(offer.name)} · 26 semaines · ${esc(offer.tier)}</small><div class="quick-actions sponsor-actions"><button class="primary" id="sponsorOffer" data-sponsor-action="accept">${btnIcon('sponsor')}Accepter · Signer un sponsor</button><button class="secondary" data-sponsor-action="negotiate">Négocier +15 %</button><button class="secondary" data-sponsor-action="refuse">Refuser</button></div></section></div>`;}
 function applyTournamentTravel(tournament){const p=player();state.travel ||= {lastCountry:p.country||'France',consecutiveWeeksAway:0};state.financeLedger ||= [];const dest=tournament.country||p.country;if(dest!==state.travel.lastCountry){const distance=state.activeTournament?.travelDistance||travelDistanceBetween(state.travel.lastCountry,dest);const cost=travelCostTo({...tournament,country:dest});p.money-=cost;state.financeLedger.unshift({season:state.season,week:state.week,type:'Déplacement',amount:-cost,reason:`Voyage vers ${dest}`});state.travel.lastCountry=dest;}state.travel.consecutiveWeeksAway=dest===p.country?0:(state.travel.consecutiveWeeksAway||0)+1;}
 function init(){
  hydrateIcons();
+ // Export, import et restauration d'abord : ils doivent fonctionner même si l'affichage échoue ensuite.
+ bindSaveActions();
+ if(bootFailure){showRescue(bootFailure);return;}
  if(!state){$('#setup').hidden=false;$('#app').hidden=true;}else{$('#setup').hidden=true;$('#app').hidden=false;refresh();
   if(match?.coachTalk) matchPaused=true;
   settleFinishedMatchIfNeeded();
@@ -163,7 +187,6 @@ function init(){
  }
  $('#createCareer').onclick=createCareer;
  document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>navigate(b.dataset.view));
- bindSaveActions();
  $('#tutorial').onclick=()=>alert('Bienvenue ! Créez votre joueur, choisissez un tournoi, préparez-vous puis jouez les matchs. Les résultats alimentent votre classement, vos finances et votre historique.');
  $('#setupLegal')?.addEventListener('click',()=>{view='legal';$('#setup').hidden=true;$('#app').hidden=false;renderView();});
 }
@@ -241,16 +264,16 @@ function renderView(){
   return;
  }
  const p=player();let html='';
- if(view==='home') { const raceRank=raceLeaderboard(p,state.opponents,state.season).findIndex(x=>x.player)+1; const nextOffers=weeklyTournamentOffers(state.tournaments,state.week,p.ranking,raceRank); const next=nextOffers[0]; const fatigue=Math.round(p.fatigueLoad||0); const tier=circuitTier(p.ranking); const ladder=['Futures','Contender','WTT 250','WTT 500','WTT 1000','Majeur']; const ladderIdx=({itf:0,challenger:1,atp250:2,atp500:3,masters:4,slam:5})[tier.id]||0; const weekBusy=tournamentWeekLocked(); const awaitingNext=tournamentAwaitingNextMatch(); const cta=match&&!match.finished?`<button class="primary cta-play" data-view="match">Reprendre le match</button>`:awaitingNext?`<button class="primary cta-play" id="startNextMatch">Match suivant</button><button class="secondary" data-view="tournaments">Voir le tableau</button>`:next&&!weekBusy?`<button class="primary cta-play" data-enter="${next.id}">Prochain match</button><button class="secondary" id="advanceDay">${btnIcon('nextWeek')}Semaine suivante</button>`:`<button class="primary cta-play" id="advanceDay">Semaine suivante</button>`; html=`<section class="hero nextgen-hero"><div class="hero-main"><span class="season-pill">SAISON ${state.season} · SEMAINE ${state.week}/52</span><h1>${esc(playerName(p))}</h1><p class="hero-sub">${esc(p.country)} · ${p.age} ans · ${esc(STYLE_LABELS[p.style]||p.style)}</p><div class="hero-stats"><div><b>#${p.ranking}</b><small>Classement</small></div><div><b>${Math.round(p.form)}/100</b><small>Forme</small></div><div><b>${fatigue}%</b><small>Fatigue</small></div><div><b>${money(p.money)}</b><small>Solde</small></div></div><div class="hero-cta">${cta}</div></div><div class="court-mark" aria-hidden="true"><span>W</span></div></section>
+ if(view==='home') { const raceRank=raceLeaderboard(p,state.opponents,state.season).findIndex(x=>x.player)+1; const nextOffers=weeklyTournamentOffers(state.tournaments,state.week,p.ranking,raceRank); const next=nextOffers[0]; const fatigue=Math.round(p.fatigueLoad||0); const tier=circuitTier(p.ranking); const ladder=['Futures','Contender','WTT 250','WTT 500','WTT 1000','Majeur']; const ladderIdx=({itf:0,challenger:1,atp250:2,atp500:3,masters:4,slam:5})[tier.id]||0; const weekBusy=tournamentWeekLocked(); const awaitingNext=tournamentAwaitingNextMatch(); const cta=match&&!match.finished?`<button class="primary cta-play" data-view="match">Reprendre le match</button>`:awaitingNext?`<button class="primary cta-play" id="startNextMatch">Match suivant</button><button class="secondary" data-view="tournaments">Voir le tableau</button>`:next&&!weekBusy?`<button class="primary cta-play" data-enter="${esc(next.id)}">Prochain match</button><button class="secondary" id="advanceDay">${btnIcon('nextWeek')}Semaine suivante</button>`:`<button class="primary cta-play" id="advanceDay">Semaine suivante</button>`; html=`<section class="hero nextgen-hero"><div class="hero-main"><span class="season-pill">SAISON ${state.season} · SEMAINE ${state.week}/52</span><h1>${esc(playerName(p))}</h1><p class="hero-sub">${esc(p.country)} · ${p.age} ans · ${esc(STYLE_LABELS[p.style]||p.style)}</p><div class="hero-stats"><div><b>#${p.ranking}</b><small>Classement</small></div><div><b>${Math.round(p.form)}/100</b><small>Forme</small></div><div><b>${fatigue}%</b><small>Fatigue</small></div><div><b>${money(p.money)}</b><small>Solde</small></div></div><div class="hero-cta">${cta}</div></div><div class="court-mark" aria-hidden="true"><span>W</span></div></section>
 <section class="panel circuit-ladder">
  <div class="section-title"><h3>Montée de circuit</h3><span class="tag gold">${esc(tier.label)}</span></div>
  <div class="ladder-track" aria-label="Progression Futures à Majeur">${ladder.map((name,i)=>`<span class="ladder-step ${i<=ladderIdx?'on':''} ${i===ladderIdx?'current':''}">${name}</span>`).join('<span class="ladder-sep">→</span>')}</div>
  <div class="ladder-bar"><span style="width:${Math.round(tier.progress*100)}%"></span></div>
  <p class="muted">${tier.next?`Prochain palier : ${esc(tier.next)}`:'Sommet du circuit atteint.'}</p>
 </section><div class="grid two home-secondary"><section class="panel compact"><div class="section-title"><h3>Prochain tournoi</h3><span class="tag gold">${ico('trophy','tag-svg')}</span></div>${next?`<b>${esc(next.name)}</b><small>${label(next.surface)} · ${displayEventPoints(next)} points</small>`:'<p class="muted">Aucun tournoi accessible</p>'}</section><section class="panel compact"><div class="section-title"><h3>Derniers résultats</h3><span class="tag gold">${ico('trophy','tag-svg')}</span></div>${p.history.slice(0,3).map(h=>`<div class="history-line"><b class="${h.win?'win':'loss'}">${h.win?'V':'D'}</b><span>${esc(h.opponent)}<small>${esc(h.tournament)}</small></span></div>`).join('')||'<p class="muted">Aucun match disputé pour le moment</p>'}</section></div><section class="panel tech-progress desktop-only"><h3>Progression technique</h3><div class="tech-bars">${[['serve','Service','cyan'],['forehand','Coup droit','violet'],['backhand','Revers','lime'],['speed','Vitesse','blue'],['mental','Mental','sky']].map(([k,n,c])=>`<div class="tech-bar ${c}"><span>${n}</span><div class="meter"><i style="width:${Math.min(100,p.attrs[k]+(staffBonus(p)[k]||0))}%"></i></div><b>${Math.round(p.attrs[k])}</b></div>`).join('')}</div></section>`; }
- else if(view==='tournaments') { const raceRank=raceLeaderboard(p,state.opponents,state.season).findIndex(x=>x.player)+1; const weekBusy=tournamentWeekLocked(); let offers=weeklyTournamentOffers(state.tournaments,state.week,p.ranking,raceRank); if(tournamentFilter==='clay')offers=offers.filter(t=>t.surface==='clay'); else if(tournamentFilter==='hard')offers=offers.filter(t=>t.surface==='hard'); else if(tournamentFilter==='grass')offers=offers.filter(t=>t.surface==='grass'); else if(tournamentFilter==='itf')offers=offers.filter(t=>/Futures/.test(t.level||'')); else if(tournamentFilter==='challenger')offers=offers.filter(t=>/Contender/.test(t.level||'')); else if(tournamentFilter==='atp')offers=offers.filter(t=>/WTT 250|WTT 500|WTT 1000|Majeur|WTT Finals/.test(t.level||'')); const filters=[['all','Toutes'],['clay','Terre battue'],['hard','Dur'],['grass','Gazon'],['itf','Futures'],['challenger','Contender'],['atp','WTT']]; const prepKey=`${state.season}-${state.week}`,prepUsed=state.preMatchPrep?.key===prepKey; html=`<header class="page-head lean"><h1>Calendrier & tournois</h1></header><div class="week-bar"><b>Semaine ${state.week}</b><button type="button" id="weekNext" aria-label="Semaine suivante">›</button></div><div class="filter-pills">${filters.map(([v,n])=>`<button type="button" data-filter="${v}" class="${tournamentFilter===v?'on':''}">${n}</button>`).join('')}</div>${invitationPanel()}<div class="calendar-layout"><section class="panel tournament-panel"><div class="tournament-list">${offers.map(t=>`<div class="tournament"><div class="t-main"><b>${esc(t.name)}</b><small><span class="surface-tag">${label(t.surface)}</span> · Dotation totale ${money(t.prize)} · ${displayEventPoints(t)} pts</small></div><button class="primary small-btn" data-enter="${t.id}" ${weekBusy || p.energy<20 || p.injury || travelCostTo(t)>p.money || t.status!=='À venir' || state.activeTournament?.id===t.id?'disabled':''} ${weekBusy?'title="Déjà un tournoi cette semaine"':''}>${state.activeTournament?.id===t.id?'En cours':t.status==='Champion'?'Champion':/Éliminé|Terminé/.test(t.status||'')?'Terminé':weekBusy?'Déjà un tournoi cette semaine':p.injury?'Blessé':travelCostTo(t)>p.money?'Déplacement trop cher':p.energy<20?'Énergie min. 20 %':`${btnIcon('register')}S'inscrire`}</button></div>`).join('')||'<p class="muted">Aucun tournoi pour ce filtre.</p>'}</div></section>${state.activeTournament?bracketPanel():'<section class="panel bracket-empty desktop-only"><h3>Tableau du tournoi</h3><p class="muted">Inscrivez-vous pour afficher le tableau.</p></section>'}</div><section class="panel compact prep-mini"><div class="section-title"><h3>Préparation</h3><span class="tag ${prepUsed?'':'green'}">${prepUsed?'FAIT':'1×'}</span></div><div class="prep-grid mini"><button class="prep-card" data-prep="rest" ${prepUsed?'disabled':''}><b>Repos</b></button><button class="prep-card" data-prep="training" ${prepUsed?'disabled':''}><b>Entraînement</b></button><div class="prep-card prep-strategy"><select id="prepStrategy" ${prepUsed?'disabled':''}><option value="auto">Adapter au profil adverse</option><option value="balanced">Équilibré</option><option value="aggressive">Attaquer tôt</option><option value="defensive">Faire jouer</option><option value="variation">Varier le jeu</option><option value="backhand">Cibler le revers</option></select><button class="small-btn" data-prep="strategy" ${prepUsed?'disabled':''}>Préparer le plan</button></div></div>${prepUsed?`<p class="prep-confirm">${esc(state.preMatchPrep.label)}</p>`:''}</section>`; }
+ else if(view==='tournaments') { const raceRank=raceLeaderboard(p,state.opponents,state.season).findIndex(x=>x.player)+1; const weekBusy=tournamentWeekLocked(); let offers=weeklyTournamentOffers(state.tournaments,state.week,p.ranking,raceRank); if(tournamentFilter==='clay')offers=offers.filter(t=>t.surface==='clay'); else if(tournamentFilter==='hard')offers=offers.filter(t=>t.surface==='hard'); else if(tournamentFilter==='grass')offers=offers.filter(t=>t.surface==='grass'); else if(tournamentFilter==='itf')offers=offers.filter(t=>/Futures/.test(t.level||'')); else if(tournamentFilter==='challenger')offers=offers.filter(t=>/Contender/.test(t.level||'')); else if(tournamentFilter==='atp')offers=offers.filter(t=>/WTT 250|WTT 500|WTT 1000|Majeur|WTT Finals/.test(t.level||'')); const filters=[['all','Toutes'],['clay','Terre battue'],['hard','Dur'],['grass','Gazon'],['itf','Futures'],['challenger','Contender'],['atp','WTT']]; const prepKey=`${state.season}-${state.week}`,prepUsed=state.preMatchPrep?.key===prepKey; html=`<header class="page-head lean"><h1>Calendrier & tournois</h1></header><div class="week-bar"><b>Semaine ${state.week}</b><button type="button" id="weekNext" aria-label="Semaine suivante">›</button></div><div class="filter-pills">${filters.map(([v,n])=>`<button type="button" data-filter="${v}" class="${tournamentFilter===v?'on':''}">${n}</button>`).join('')}</div>${invitationPanel()}<div class="calendar-layout"><section class="panel tournament-panel"><div class="tournament-list">${offers.map(t=>`<div class="tournament"><div class="t-main"><b>${esc(t.name)}</b><small><span class="surface-tag">${label(t.surface)}</span> · Dotation totale ${money(t.prize)} · ${displayEventPoints(t)} pts</small></div><button class="primary small-btn" data-enter="${esc(t.id)}" ${weekBusy || p.energy<20 || p.injury || travelCostTo(t)>p.money || t.status!=='À venir' || state.activeTournament?.id===t.id?'disabled':''} ${weekBusy?'title="Déjà un tournoi cette semaine"':''}>${state.activeTournament?.id===t.id?'En cours':t.status==='Champion'?'Champion':/Éliminé|Terminé/.test(t.status||'')?'Terminé':weekBusy?'Déjà un tournoi cette semaine':p.injury?'Blessé':travelCostTo(t)>p.money?'Déplacement trop cher':p.energy<20?'Énergie min. 20 %':`${btnIcon('register')}S'inscrire`}</button></div>`).join('')||'<p class="muted">Aucun tournoi pour ce filtre.</p>'}</div></section>${state.activeTournament?bracketPanel():'<section class="panel bracket-empty desktop-only"><h3>Tableau du tournoi</h3><p class="muted">Inscrivez-vous pour afficher le tableau.</p></section>'}</div><section class="panel compact prep-mini"><div class="section-title"><h3>Préparation</h3><span class="tag ${prepUsed?'':'green'}">${prepUsed?'FAIT':'1×'}</span></div><div class="prep-grid mini"><button class="prep-card" data-prep="rest" ${prepUsed?'disabled':''}><b>Repos</b></button><button class="prep-card" data-prep="training" ${prepUsed?'disabled':''}><b>Entraînement</b></button><div class="prep-card prep-strategy"><select id="prepStrategy" ${prepUsed?'disabled':''}><option value="auto">Adapter au profil adverse</option><option value="balanced">Équilibré</option><option value="aggressive">Attaquer tôt</option><option value="defensive">Faire jouer</option><option value="variation">Varier le jeu</option><option value="backhand">Cibler le revers</option></select><button class="small-btn" data-prep="strategy" ${prepUsed?'disabled':''}>Préparer le plan</button></div></div>${prepUsed?`<p class="prep-confirm">${esc(state.preMatchPrep.label)}</p>`:''}</section>`; }
  else if(view==='match') html=match?matchPanel():(tournamentAwaitingNextMatch()?`<section class="panel empty compact-empty"><div class="empty-icon">${ico('ball','empty-svg')}</div><h2>Tournoi en cours</h2><p>${esc(currentTournament?.name||'Tournoi')} — lancez le prochain match quand vous êtes prêt.</p><button class="primary" id="startNextMatch">Match suivant</button><button class="secondary" data-view="home">Retour à l’accueil</button></section>`:`<section class="panel empty compact-empty"><div class="empty-icon">${ico('ball','empty-svg')}</div><h2>Aucun match en cours</h2><p>Inscrivez-vous à un tournoi pour lancer votre prochain match.</p><button class="primary" data-view="tournaments">Voir le calendrier</button></section>`);
- else if(view==='player') html=shell('Fiche joueur','Votre profil, vos attributs et vos points de progression.',`<section class="panel profile profile-fiche"><div><div class="avatar">${esc((p.firstName||'J')[0])}${esc((p.lastName||p.firstName||'')[0])}</div><h2>${esc(playerName(p))}</h2><p>${esc(p.country)} · ${p.age} ans · ${esc(p.hand)} · ${esc(p.backhandType)}</p></div><div class="profile-numbers"><b>#${p.ranking}<small>Classement actuel</small></b><b>#${p.bestRanking}<small>Meilleur classement</small></b><b>${p.stats.titles}<small>Titres</small></b></div></section><section class="panel xp-panel"><div class="section-title"><h3>Points de progression</h3><span class="tag green">XP</span></div><div class="xp-balance"><strong>${p.xp||0} XP</strong><span>Gagnés : ${p.xpEarned||0} · Dépensés : ${p.xpSpent||0}</span></div></section><section class="panel"><div class="section-title"><h3>Améliorer mes qualités</h3><span class="muted">+1 niveau par achat</span></div><div class="attributes">${Object.entries(p.attrs).map(([k,v])=>{const cost=skillUpgradeCost(v);return `<div class="attribute upgrade-attribute"><span>${label(k)}</span><div class="meter"><i style="width:${Math.min(100,v+(staffBonus(p)[k]||0))}%"></i></div><b>${Math.round(v)}${staffBonus(p)[k]?` +${staffBonus(p)[k]}`:''}</b><button class="small-btn" data-upgrade="${k}" ${v>=100||(p.xp||0)<cost?'disabled':''}>+1 · ${cost} XP</button></div>`;}).join('')}</div></section><section class="panel"><h3>Forme et historique WTT</h3><p>Forme ${Math.round(p.form)}/100 · Charge de fatigue ${Math.round(p.fatigueLoad||0)}/100</p>${p.injury?`<p class="tag">${esc(p.injury.type)} · ${daysLabel(p.injury.days)} restant${p.injury.days>1?'s':''}</p>`:'<p class="muted">Aucune blessure active.</p>'}<div class="history-line"><b>#${p.ranking}</b><span>Dernière position simulée<small>${p.rankingHistory?.length||0} relevés hebdomadaires enregistrés</small></span></div></section>`);
+ else if(view==='player') html=shell('Fiche joueur','Votre profil, vos attributs et vos points de progression.',`<section class="panel profile profile-fiche"><div><div class="avatar">${esc((p.firstName||'J')[0])}${esc((p.lastName||p.firstName||'')[0])}</div><h2>${esc(playerName(p))}</h2><p>${esc(p.country)} · ${p.age} ans · ${esc(p.hand)} · ${esc(p.backhandType)}</p></div><div class="profile-numbers"><b>#${p.ranking}<small>Classement actuel</small></b><b>#${p.bestRanking}<small>Meilleur classement</small></b><b>${p.stats.titles}<small>Titres</small></b></div></section><section class="panel xp-panel"><div class="section-title"><h3>Points de progression</h3><span class="tag green">XP</span></div><div class="xp-balance"><strong>${p.xp||0} XP</strong><span>Gagnés : ${p.xpEarned||0} · Dépensés : ${p.xpSpent||0}</span></div></section><section class="panel"><div class="section-title"><h3>Améliorer mes qualités</h3><span class="muted">+1 niveau par achat</span></div><div class="attributes">${Object.entries(p.attrs).map(([k,v])=>{const cost=skillUpgradeCost(v);return `<div class="attribute upgrade-attribute"><span>${label(k)}</span><div class="meter"><i style="width:${Math.min(100,v+(staffBonus(p)[k]||0))}%"></i></div><b>${Math.round(v)}${staffBonus(p)[k]?` +${staffBonus(p)[k]}`:''}</b><button class="small-btn" data-upgrade="${esc(k)}" ${v>=100||(p.xp||0)<cost?'disabled':''}>+1 · ${cost} XP</button></div>`;}).join('')}</div></section><section class="panel"><h3>Forme et historique WTT</h3><p>Forme ${Math.round(p.form)}/100 · Charge de fatigue ${Math.round(p.fatigueLoad||0)}/100</p>${p.injury?`<p class="tag">${esc(p.injury.type)} · ${daysLabel(p.injury.days)} restant${p.injury.days>1?'s':''}</p>`:'<p class="muted">Aucune blessure active.</p>'}<div class="history-line"><b>#${p.ranking}</b><span>Dernière position simulée<small>${p.rankingHistory?.length||0} relevés hebdomadaires enregistrés</small></span></div></section>`);
  else if(view==='training') {
   const attrs=[['serve','Service'],['forehand','Coup droit'],['backhand','Revers'],['speed','Physique'],['tactics','Tactique'],['mental','Mental']];
   const injured=!!p.injury;
@@ -271,7 +294,7 @@ function renderView(){
   const restWhy=(p.energy>=100&&(p.fatigueLoad||0)<=0)?'Énergie déjà maximale':'';
   html=`<header class="page-head lean"><h1>Entraînement</h1></header>
 <section class="panel travel-compact"><div class="section-title"><h3>Récupération & déplacements</h3><span class="tag green">S${state.week}</span></div>
-<div class="grid three"><div><small>DESTINATION</small><b>${esc(state.travel?.lastCountry||p.country)}</b></div><div><small>SEMAINES À L’ÉTRANGER</small><b>${state.travel?.consecutiveWeeksAway||0}</b></div><div><small>ÉNERGIE</small><b>${Math.round(p.energy)}%</b></div></div>
+<div class="grid three"><div><small>DESTINATION</small><b>${esc(state.travel?.lastCountry||p.country)}</b></div><div><small>SEMAINES À L’ÉTRANGER</small><b>${esc(state.travel?.consecutiveWeeksAway||0)}</b></div><div><small>ÉNERGIE</small><b>${Math.round(p.energy)}%</b></div></div>
 <div class="quick-actions"><button class="secondary" data-rest="1" ${restWhy?'disabled':''} title="${esc(restWhy||'Repos 1 jour')}"><span class="train-name">Repos · 1 jour</span><span class="train-meta">+16% énergie · −12 fatigue</span>${restWhy?`<span class="train-lock">${esc(restWhy)}</span>`:''}</button>
 <button class="secondary" data-rest="3" ${restWhy?'disabled':''} title="${esc(restWhy||'Repos 3 jours')}"><span class="train-name">Repos · 3 jours</span><span class="train-meta">+36% énergie · −39 fatigue</span>${restWhy?`<span class="train-lock">${esc(restWhy)}</span>`:''}</button></div></section>
 <div class="status-trio"><div class="status-card cyan"><small>Énergie</small><b>${Math.round(p.energy)}%</b></div><div class="status-card magenta"><small>Fatigue</small><b>${Math.round(p.fatigueLoad||0)}%</b></div><div class="status-card gold"><small>XP</small><b>${p.xp||0}</b></div></div>
@@ -283,18 +306,18 @@ function renderView(){
  }
  else if(view==='ranking') html=shell('Classement','',rankingBody());
  else if(view==='finance') { navigate('team'); return; }
- else if(view==='stats') html=shell('Statistiques','Le bilan de vos performances, match après match.',`<section class="grid three">${[['Matchs',p.stats.played],['Victoires',p.stats.wins],['Défaites',p.stats.losses],['% victoires',p.stats.played?Math.round(p.stats.wins/p.stats.played*100)+'%':'—'],['Titres',p.stats.titles],['Série actuelle',p.stats.streak]].map(x=>`<div class="panel metric"><small>${x[0]}</small><b>${x[1]}</b></div>`).join('')}</section><section class="panel"><h3>Résultats par surface</h3>${Object.entries(p.stats.bySurface).map(([k,v])=>`<div class="staff-row"><span>${label(k)}</span><b>${v.w} V · ${v.l} D</b></div>`).join('')}</section><section class="panel"><h3>Historique</h3>${p.history.map(h=>`<div class="history-line"><b class="${h.win?'win':'loss'}">${h.win?'V':'D'}</b><span>${esc(h.opponent)}<small>${esc(h.tournament)} · ${esc(h.roundLabel||roundLabel(h.round||0))} · ${h.score} · +${h.points} pts · ${money(h.prize)}</small></span></div>`).join('')||'<p class="muted">Aucun match.</p>'}</section>`);
+ else if(view==='stats') html=shell('Statistiques','Le bilan de vos performances, match après match.',`<section class="grid three">${[['Matchs',p.stats.played],['Victoires',p.stats.wins],['Défaites',p.stats.losses],['% victoires',p.stats.played?Math.round(p.stats.wins/p.stats.played*100)+'%':'—'],['Titres',p.stats.titles],['Série actuelle',p.stats.streak]].map(x=>`<div class="panel metric"><small>${x[0]}</small><b>${x[1]}</b></div>`).join('')}</section><section class="panel"><h3>Résultats par surface</h3>${Object.entries(p.stats.bySurface).map(([k,v])=>`<div class="staff-row"><span>${label(k)}</span><b>${v.w} V · ${v.l} D</b></div>`).join('')}</section><section class="panel"><h3>Historique</h3>${p.history.map(h=>`<div class="history-line"><b class="${h.win?'win':'loss'}">${h.win?'V':'D'}</b><span>${esc(h.opponent)}<small>${esc(h.tournament)} · ${esc(h.roundLabel||roundLabel(h.round||0))} · ${esc(h.score)} · +${esc(h.points)} pts · ${money(h.prize)}</small></span></div>`).join('')||'<p class="muted">Aucun match.</p>'}</section>`);
  else if(view==='race') { const ranked=raceLeaderboard(p,state.opponents,state.season); const own=ranked.findIndex(x=>x.player)+1; const qualified=ranked.slice(0,8); html=shell('Race WTT','La course annuelle vers les WTT Finals.',`<section class="grid three"><div class="panel metric"><small>VOTRE RACE</small><b>#${own}</b><small>Saison ${state.season}</small></div><div class="panel metric"><small>POINTS RACE</small><b>${ranked[own-1]?.points||0}</b><small>Points gagnés cette saison</small></div><div class="panel metric"><small>QUALIFICATION</small><b>${own<=8?'Dans le Top 8':'Hors Top 8'}</b><small>Huit places disponibles</small></div></section><section class="panel"><h3>Les 8 qualifiés potentiels</h3>${qualified.map((r,i)=>`<div class="rank-line ${r.player?'you':''}"><b>${i+1}</b><span>${esc(r.name)}${r.player?'<small>VOUS</small>':''}</span><strong>${r.points} pts</strong></div>`).join('')}</section><section class="panel"><h3>Classement complet de la Race · ${ranked.length} joueurs</h3>${ranked.map((r,i)=>`<div class="rank-line ${r.player?'you':''}"><b>${i+1}</b><span>${esc(r.name)}${r.player?'<small>VOUS</small>':''}${i<8?'<small>QUALIFIÉ POTENTIEL</small>':''}</span><strong>${r.points} pts</strong></div>`).join('')}</section>`); }
  else if(view==='news') { const pressRep=Math.round(p.pressReputation??50); const lastPress=(state.pressHistory||p.pressHistory||[])[0]; const pressTone=pressRep>=75?'Très bonne presse':pressRep>=55?'Presse favorable':pressRep>=40?'Image neutre':'Presse critique'; html=shell('Actualités & médias','La vie du circuit et votre relation avec le public.',`<section class="grid two"><div class="panel metric"><small>POPULARITÉ</small><b>${Math.round(p.popularity||50)}/100</b><div class="meter"><i style="width:${Math.min(100,p.popularity||50)}%"></i></div></div><div class="panel metric"><small>IMAGE PUBLIQUE</small><b>${pressTone} · ${pressRep}/100</b><small>${lastPress?`Dernière déclaration : ${esc(lastPress.answer||lastPress.text||'Interview')}`:'Aucune déclaration récente — vos interviews apparaissent ici.'}</small></div></section><section class="panel"><h3>Interview express · 1 tap</h3><div class="quick-actions press-taps"><button class="primary" data-press-tap="humble">Humble</button><button class="secondary" data-press-tap="ambitious">Ambitieux</button><button class="secondary" data-press-tap="rival">Revanche</button></div><p class="muted">Chaque réponse influence moral et image publique.</p></section><section class="panel"><h3>Journal du circuit</h3>${(state.events||[]).slice(0,15).map(e=>`<div class="history-line"><b>•</b><span>${esc(e.text)}<small>${esc(e.date)}</small></span></div>`).join('')||'<p class="muted">Les nouvelles du circuit apparaîtront ici au fil de la saison.</p>'}</section><section class="panel"><h3>Vos déclarations précédentes</h3>${pressHistoryRows()}</section>`); }
- else if(view==='honors') { const wins=p.stats.wins||0, played=p.stats.played||0; const records=[['Victoires en carrière',wins],['Titres remportés',p.stats.titles||0],['Meilleur classement',`#${p.bestRanking||p.ranking}`],['Meilleure série',p.stats.bestStreak||0],['Matchs disputés',played],['Finales',p.stats.finals||0]]; const levels=[...new Set(TOURNAMENTS.map(t=>t.level).filter(Boolean))]; const trophies=p.trophyHistory||[]; html=shell('Palmarès & records','Tous vos titres, records et archives réunis au même endroit.',`<section class="grid three">${records.map(x=>`<div class="panel metric"><small>${x[0]}</small><b>${x[1]}</b></div>`).join('')}</section><section class="panel"><h3>Collection de trophées</h3>${levels.map(level=>{const list=trophies.filter(h=>(h.level||TOURNAMENTS.find(t=>t.name===h.tournament)?.level||'Tournoi')===level);return `<div class="trophy-level"><h4>${esc(level)}</h4>${list.length?list.map(h=>`<div class="history-line"><span><b>${esc(h.tournament)}</b><small>Saison ${h.season||'—'} · ${label(h.surface||'')}</small>${h.opponent||h.score?`<small>Finale contre ${esc(h.opponent||'—')} · ${esc(h.score||'')}</small>`:''}</span></div>`).join(''):'<div class="trophy-empty">À conquérir</div>'}</div>`;}).join('')}</section><section class="panel"><h3>Records personnels</h3><div class="staff-row"><span>Pourcentage de victoires</span><b>${played?Math.round(wins/played*100):0}%</b></div><div class="staff-row"><span>Victoires sur dur</span><b>${p.stats.bySurface?.hard?.w||0}</b></div><div class="staff-row"><span>Victoires sur terre battue</span><b>${p.stats.bySurface?.clay?.w||0}</b></div><div class="staff-row"><span>Victoires sur gazon</span><b>${p.stats.bySurface?.grass?.w||0}</b></div></section><section class="panel"><h3>Archives de carrière</h3>${(state.seasonArchive||[]).map(a=>`<div class="staff-row"><span>Saison ${a.season}<small>Rang #${a.ranking} · ${a.wins}-${a.losses}</small></span><b>${a.titles} titres</b></div>`).join('')||'<p class="muted">Les saisons terminées seront archivées ici.</p>'}</section>`); }
+ else if(view==='honors') { const wins=p.stats.wins||0, played=p.stats.played||0; const records=[['Victoires en carrière',wins],['Titres remportés',p.stats.titles||0],['Meilleur classement',`#${p.bestRanking||p.ranking}`],['Meilleure série',p.stats.bestStreak||0],['Matchs disputés',played],['Finales',p.stats.finals||0]]; const levels=[...new Set(TOURNAMENTS.map(t=>t.level).filter(Boolean))]; const trophies=p.trophyHistory||[]; html=shell('Palmarès & records','Tous vos titres, records et archives réunis au même endroit.',`<section class="grid three">${records.map(x=>`<div class="panel metric"><small>${x[0]}</small><b>${x[1]}</b></div>`).join('')}</section><section class="panel"><h3>Collection de trophées</h3>${levels.map(level=>{const list=trophies.filter(h=>(h.level||TOURNAMENTS.find(t=>t.name===h.tournament)?.level||'Tournoi')===level);return `<div class="trophy-level"><h4>${esc(level)}</h4>${list.length?list.map(h=>`<div class="history-line"><span><b>${esc(h.tournament)}</b><small>Saison ${esc(h.season||'—')} · ${label(h.surface||'')}</small>${h.opponent||h.score?`<small>Finale contre ${esc(h.opponent||'—')} · ${esc(h.score||'')}</small>`:''}</span></div>`).join(''):'<div class="trophy-empty">À conquérir</div>'}</div>`;}).join('')}</section><section class="panel"><h3>Records personnels</h3><div class="staff-row"><span>Pourcentage de victoires</span><b>${played?Math.round(wins/played*100):0}%</b></div><div class="staff-row"><span>Victoires sur dur</span><b>${p.stats.bySurface?.hard?.w||0}</b></div><div class="staff-row"><span>Victoires sur terre battue</span><b>${p.stats.bySurface?.clay?.w||0}</b></div><div class="staff-row"><span>Victoires sur gazon</span><b>${p.stats.bySurface?.grass?.w||0}</b></div></section><section class="panel"><h3>Archives de carrière</h3>${(state.seasonArchive||[]).map(a=>`<div class="staff-row"><span>Saison ${esc(a.season)}<small>Rang #${esc(a.ranking)} · ${esc(a.wins)}-${esc(a.losses)}</small></span><b>${esc(a.titles)} titres</b></div>`).join('')||'<p class="muted">Les saisons terminées seront archivées ici.</p>'}</section>`); }
  else if(view==='rivalries') { const list=Object.entries(state.rivalries||{}).map(([id,r])=>({id,r,stats:headToHead(r)})).filter(x=>x.stats?.played).sort((a,b)=>Number(b.stats.official)-Number(a.stats.official)||b.stats.played-a.stats.played||a.r.name.localeCompare(b.r.name)); html=shell('Rivalités','',`<section class="panel rivalry-list">${list.length?list.map(({r,stats})=>`<div class="rivalry-row"><div><b>${esc(r.name)}</b><small>${stats.official?'Rival officiel':'Rencontres'} · ${stats.played} match${stats.played>1?'s':''}</small><small>Dernier match : ${esc(stats.last?.score||'—')} · ${label(stats.last?.surface||'')}</small><small>Série : ${esc(stats.streak)}</small></div><strong>${stats.wins} – ${stats.losses}</strong></div>`).join(''):'<p class="muted">Aucune rivalité pour le moment.</p>'}</section>`); }
- else if(view==='team') { const staff=p.staff||{}; const payroll=Object.values(staff).reduce((n,c)=>n+(c?.weeklyCost||0),0); const income=p.sponsorContract?.remainingWeeks>0?(p.sponsorContract.weekly||0):0; const focusRoles=[['coach','Entraîneur'],['fitness','Préparateur physique'],['agent','Agent sportif']]; html=`<header class="page-head lean"><h1>Carrière & finances</h1></header><div class="finance-strip"><div><small>Solde</small><b>${money(p.money)}</b></div><div><small>Revenus / sem</small><b>${money(income)}</b></div><div><small>Dépenses / sem</small><b>${money(payroll)}</b></div></div>${sponsorPanel()}<section class="staff-compact">${focusRoles.map(([role,title])=>{const c=staff[role]&&typeof staff[role]==='object'?staff[role]:null;const cfg=STAFF_CATALOG[role];return `<article class="panel staff-mini"><h3>${title}</h3>${c?`<p>Sous contrat · ${c.remainingWeeks} sem.</p><button class="secondary" data-end-contract="${role}">Terminer</button>`:`<p>Poste à pourvoir</p><button class="primary" data-hire-toggle="${role}">Recruter</button><div class="hire-inline" hidden data-hire="${role}"><fieldset class="pick"><legend>Choisir</legend>${cfg.offers.map((o,i)=>`<label><input type="radio" name="offer-${role}" data-staff-offer="${role}" value="${i}" ${i===0?'checked':''}><span><b>${o[1]}</b><small>${money(o[3])}/sem</small></span></label>`).join('')}</fieldset><fieldset class="pick weeks"><legend>Durée</legend>${CONTRACT_LENGTHS.map(n=>`<label><input type="radio" name="weeks-${role}" data-staff-duration="${role}" value="${n}" ${n===8?'checked':''}><span>${n}</span></label>`).join('')}</fieldset><button class="primary" data-sign-contract="${role}">Proposer le contrat</button></div>`}</article>`;}).join('')}</section><section class="panel team-full"><details><summary>Toute l’équipe (${Object.keys(STAFF_CATALOG).length} postes)</summary><div class="team-grid">${Object.entries(STAFF_CATALOG).map(([role,cfg])=>{const c=staff[role]&&typeof staff[role]==='object'?staff[role]:null;return `<article class="panel staff-card ${c?'staff-active':''}"><div class="staff-card-top"><span class="staff-icon">${ico(STAFF_ICON[role]||cfg.icon||'staff')}</span><span class="tag ${c?'green':''}">${c?(c.suspended?'SUSPENDU':'SOUS CONTRAT'):'POSTE À POURVOIR'}</span></div><h3>${cfg.title}</h3>${c?`<div class="staff-person"><div><b>${esc(c.name)}</b><small>${esc(c.level)} · ${c.remainingWeeks} sem.</small></div><b class="staff-salary">${money(c.weeklyCost)}</b></div><p class="staff-effect"><strong>${role==='agent'?'Offres sponsor +18 %':Object.entries(staffBonus({staff:{[role]:c}})).map(([k,v])=>`${label(k)} +${v}`).join(' · ')}</strong></p><button class="secondary" data-end-contract="${role}">Terminer le contrat</button>`:`<fieldset class="pick"><legend>Choisir</legend>${cfg.offers.map((o,i)=>`<label><input type="radio" name="offer-full-${role}" data-staff-offer="${role}" value="${i}" ${i===0?'checked':''}><span><b>${o[1]}</b><small>${o[0]}</small></span><em>${money(o[3])}</em></label>`).join('')}</fieldset><fieldset class="pick weeks"><legend>Durée</legend>${CONTRACT_LENGTHS.map(n=>`<label><input type="radio" name="weeks-full-${role}" data-staff-duration="${role}" value="${n}" ${n===8?'checked':''}><span>${n}</span></label>`).join('')}</fieldset><button class="primary" data-sign-contract="${role}">Proposer le contrat</button>`}</article>`;}).join('')}</div></details></section><section class="panel"><h3>Journal financier</h3>${(state.financeLedger||[]).slice(0,8).map(x=>`<div class="staff-row"><span>${esc(x.type)} · ${esc(x.reason)}<small>S${x.season} · S${x.week}</small></span><b>${money(x.amount)}</b></div>`).join('')||'<p class="muted">Les opérations apparaîtront ici.</p>'}</section><section class="panel save-career"><h3>Sauvegarde & Carrière</h3><div class="save-actions side-save"><button type="button" id="exportSaveDesktop">${btnIcon('export')}Exporter</button><label class="side-import">${btnIcon('import')}Importer<input type="file" id="importFileDesktop" accept="application/json,.json" hidden></label><button type="button" id="newSaveDesktop">${btnIcon('newCareer')}Nouvelle carrière</button></div></section>`; }
+ else if(view==='team') { const staff=p.staff||{}; const payroll=Object.values(staff).reduce((n,c)=>n+(c?.weeklyCost||0),0); const income=p.sponsorContract?.remainingWeeks>0?(p.sponsorContract.weekly||0):0; const focusRoles=[['coach','Entraîneur'],['fitness','Préparateur physique'],['agent','Agent sportif']]; html=`<header class="page-head lean"><h1>Carrière & finances</h1></header><div class="finance-strip"><div><small>Solde</small><b>${money(p.money)}</b></div><div><small>Revenus / sem</small><b>${money(income)}</b></div><div><small>Dépenses / sem</small><b>${money(payroll)}</b></div></div>${sponsorPanel()}<section class="staff-compact">${focusRoles.map(([role,title])=>{const c=staff[role]&&typeof staff[role]==='object'?staff[role]:null;const cfg=STAFF_CATALOG[role];return `<article class="panel staff-mini"><h3>${title}</h3>${c?`<p>Sous contrat · ${esc(c.remainingWeeks)} sem.</p><button class="secondary" data-end-contract="${role}">Terminer</button>`:`<p>Poste à pourvoir</p><button class="primary" data-hire-toggle="${role}">Recruter</button><div class="hire-inline" hidden data-hire="${role}"><fieldset class="pick"><legend>Choisir</legend>${cfg.offers.map((o,i)=>`<label><input type="radio" name="offer-${role}" data-staff-offer="${role}" value="${i}" ${i===0?'checked':''}><span><b>${o[1]}</b><small>${money(o[3])}/sem</small></span></label>`).join('')}</fieldset><fieldset class="pick weeks"><legend>Durée</legend>${CONTRACT_LENGTHS.map(n=>`<label><input type="radio" name="weeks-${role}" data-staff-duration="${role}" value="${n}" ${n===8?'checked':''}><span>${n}</span></label>`).join('')}</fieldset><button class="primary" data-sign-contract="${role}">Proposer le contrat</button></div>`}</article>`;}).join('')}</section><section class="panel team-full"><details><summary>Toute l’équipe (${Object.keys(STAFF_CATALOG).length} postes)</summary><div class="team-grid">${Object.entries(STAFF_CATALOG).map(([role,cfg])=>{const c=staff[role]&&typeof staff[role]==='object'?staff[role]:null;return `<article class="panel staff-card ${c?'staff-active':''}"><div class="staff-card-top"><span class="staff-icon">${ico(STAFF_ICON[role]||cfg.icon||'staff')}</span><span class="tag ${c?'green':''}">${c?(c.suspended?'SUSPENDU':'SOUS CONTRAT'):'POSTE À POURVOIR'}</span></div><h3>${cfg.title}</h3>${c?`<div class="staff-person"><div><b>${esc(c.name)}</b><small>${esc(c.level)} · ${esc(c.remainingWeeks)} sem.</small></div><b class="staff-salary">${money(c.weeklyCost)}</b></div><p class="staff-effect"><strong>${role==='agent'?'Offres sponsor +18 %':Object.entries(staffBonus({staff:{[role]:c}})).map(([k,v])=>`${label(k)} +${v}`).join(' · ')}</strong></p><button class="secondary" data-end-contract="${role}">Terminer le contrat</button>`:`<fieldset class="pick"><legend>Choisir</legend>${cfg.offers.map((o,i)=>`<label><input type="radio" name="offer-full-${role}" data-staff-offer="${role}" value="${i}" ${i===0?'checked':''}><span><b>${o[1]}</b><small>${o[0]}</small></span><em>${money(o[3])}</em></label>`).join('')}</fieldset><fieldset class="pick weeks"><legend>Durée</legend>${CONTRACT_LENGTHS.map(n=>`<label><input type="radio" name="weeks-full-${role}" data-staff-duration="${role}" value="${n}" ${n===8?'checked':''}><span>${n}</span></label>`).join('')}</fieldset><button class="primary" data-sign-contract="${role}">Proposer le contrat</button>`}</article>`;}).join('')}</div></details></section><section class="panel"><h3>Journal financier</h3>${(state.financeLedger||[]).slice(0,8).map(x=>`<div class="staff-row"><span>${esc(x.type)} · ${esc(x.reason)}<small>S${esc(x.season)} · S${esc(x.week)}</small></span><b>${money(x.amount)}</b></div>`).join('')||'<p class="muted">Les opérations apparaîtront ici.</p>'}</section><section class="panel save-career"><h3>Sauvegarde & Carrière</h3><div class="save-actions side-save"><button type="button" id="exportSaveDesktop">${btnIcon('export')}Exporter</button><label class="side-import">${btnIcon('import')}Importer<input type="file" id="importFileDesktop" accept="application/json,.json" hidden></label><button type="button" id="newSaveDesktop">${btnIcon('newCareer')}Nouvelle carrière</button></div></section>`; }
  else if(view==='legacy') { navigate('honors'); return; }
  else if(view==='travel') { navigate('training'); return; }
- else if(view==='objectives') { const goals=state.seasonObjectives?.goals||[]; const career=state.careerObjectives||[]; const trophies=p.trophyHistory||[]; html=shell('Objectifs','Des ambitions adaptées à votre progression.',`<section class="panel"><h3>Objectifs de saison ${state.season}</h3>${goals.map(g=>{const val=seasonObjectiveValue(p,g.id);const done=val>=g.target;return `<div class="staff-row"><span>${esc(g.label)}<small>Récompense : ${money(g.reward||0)}</small></span><b>${g.claimed?'✓ Récompensé':done?'Atteint':val+' / '+g.target}</b></div>`}).join('')}</section><section class="panel"><h3>Objectifs de carrière</h3>${career.map(g=>{const done=g.id==='top100'?p.ranking<=100:g.id==='top10'?p.ranking<=10:g.id==='challenger'?trophies.some(h=>/Contender|Challenger/i.test(h.level||h.tournament||'')):g.id==='slam'?trophies.some(h=>/Majeur|Grand Chelem/i.test(h.level||h.tournament||'')):false;return `<div class="staff-row"><span>${esc(g.label)}</span><b>${done?'✓ Accompli':'À accomplir'}</b></div>`}).join('')}</section>`); }
+ else if(view==='objectives') { const goals=state.seasonObjectives?.goals||[]; const career=state.careerObjectives||[]; const trophies=p.trophyHistory||[]; html=shell('Objectifs','Des ambitions adaptées à votre progression.',`<section class="panel"><h3>Objectifs de saison ${state.season}</h3>${goals.map(g=>{const val=seasonObjectiveValue(p,g.id);const done=val>=g.target;return `<div class="staff-row"><span>${esc(g.label)}<small>Récompense : ${money(g.reward||0)}</small></span><b>${g.claimed?'✓ Récompensé':done?'Atteint':val+' / '+esc(g.target)}</b></div>`}).join('')}</section><section class="panel"><h3>Objectifs de carrière</h3>${career.map(g=>{const done=g.id==='top100'?p.ranking<=100:g.id==='top10'?p.ranking<=10:g.id==='challenger'?trophies.some(h=>/Contender|Challenger/i.test(h.level||h.tournament||'')):g.id==='slam'?trophies.some(h=>/Majeur|Grand Chelem/i.test(h.level||h.tournament||'')):false;return `<div class="staff-row"><span>${esc(g.label)}</span><b>${done?'✓ Accompli':'À accomplir'}</b></div>`}).join('')}</section>`); }
  else if(view==='settings') { const s=state.settings||{}; html=shell('Options','Réglages de match et d’accessibilité.',`<section class="panel legal-block"><h3>Préférences de match</h3><div class="feedback-settings"><button type="button" data-feedback-setting="sound" aria-pressed="${s.sound!==false}">Son ${s.sound===false?'off':'on'}</button><button type="button" data-feedback-setting="haptics" aria-pressed="${s.haptics!==false}">Vibration ${s.haptics===false?'off':'on'}</button><button type="button" data-feedback-setting="coachTalk" aria-pressed="${s.coachTalk!==false}">Causerie ${s.coachTalk===false?'off':'on'}</button><button type="button" data-feedback-setting="highlightsOnly" aria-pressed="${s.highlightsOnly!==false}">Moments forts ${s.highlightsOnly===false?'off':'on'}</button></div><p class="muted">Causerie off : le match enchaîne automatiquement entre les sets. Moments forts accélère les points ordinaires.</p></section>`); }
  else if(view==='legal') { html=shell('Mentions légales','Informations légales, confidentialité et conditions.',legalBlocks()); }
- else html=shell('Historique','Archives de votre carrière.',`<section class="panel"><h3>Moments marquants</h3>${(state.careerMoments||[]).length?(state.careerMoments||[]).map(m=>`<div class="history-line career-moment"><span><b>${esc(m.title)}</b><small>${esc(m.context||'')}</small></span></div>`).join(''):'<p class="muted">Vos moments marquants apparaîtront ici.</p>'}</section><section class="panel"><h3>Historique des saisons</h3>${(state.seasonArchive||[]).map(a=>`<div class="staff-row"><span>Saison ${a.season}<small>Classement #${a.ranking} · ${a.wins}-${a.losses} · ${a.titles} titres</small></span><b>${money(a.money)}</b></div>`).join('')||'<p class="muted">Les saisons terminées seront archivées ici.</p>'}${(state.weeklyHistory||[]).length?`<h3>Historique hebdomadaire récent</h3>${(state.weeklyHistory||[]).slice(0,10).map(w=>`<div class="staff-row"><span>S${w.season} · S${w.week}<small>Rang #${w.ranking} · ${w.points} pts${w.event?' · Imprévu : '+esc(w.event):''}</small></span><b>${money(w.money)}</b></div>`).join('')}`:'<p class="muted">Pas encore d’historique hebdomadaire.</p>'}</section><section class="panel"><h3>Journal de carrière</h3><p class="muted">Saison ${state.season} · Semaine ${state.week}</p>${state.events.map(e=>`<div class="history-line"><b>•</b><span>${esc(e.text)}<small>${esc(e.date)}</small></span></div>`).join('')||'<p class="muted">Votre histoire reste à écrire.</p>'}</section>`);
+ else html=shell('Historique','Archives de votre carrière.',`<section class="panel"><h3>Moments marquants</h3>${(state.careerMoments||[]).length?(state.careerMoments||[]).map(m=>`<div class="history-line career-moment"><span><b>${esc(m.title)}</b><small>${esc(m.context||'')}</small></span></div>`).join(''):'<p class="muted">Vos moments marquants apparaîtront ici.</p>'}</section><section class="panel"><h3>Historique des saisons</h3>${(state.seasonArchive||[]).map(a=>`<div class="staff-row"><span>Saison ${esc(a.season)}<small>Classement #${esc(a.ranking)} · ${esc(a.wins)}-${esc(a.losses)} · ${esc(a.titles)} titres</small></span><b>${money(a.money)}</b></div>`).join('')||'<p class="muted">Les saisons terminées seront archivées ici.</p>'}${(state.weeklyHistory||[]).length?`<h3>Historique hebdomadaire récent</h3>${(state.weeklyHistory||[]).slice(0,10).map(w=>`<div class="staff-row"><span>S${esc(w.season)} · S${esc(w.week)}<small>Rang #${esc(w.ranking)} · ${esc(w.points)} pts${w.event?' · Imprévu : '+esc(w.event):''}</small></span><b>${money(w.money)}</b></div>`).join('')}`:'<p class="muted">Pas encore d’historique hebdomadaire.</p>'}</section><section class="panel"><h3>Journal de carrière</h3><p class="muted">Saison ${state.season} · Semaine ${state.week}</p>${state.events.map(e=>`<div class="history-line"><b>•</b><span>${esc(e.text)}<small>${esc(e.date)}</small></span></div>`).join('')||'<p class="muted">Votre histoire reste à écrire.</p>'}</section>`);
  if(state.lastMatchCelebration&&view!=='match'){const v=state.lastMatchCelebration;html=`<section class="match-celebration victory-toast" role="status">${ico('trophy','celebrate-svg')}<div><b>VICTOIRE · ${esc(v.tournament||'Match')}</b><p>Vous avez battu ${esc(v.opponent||'votre adversaire')} · ${esc(v.score||'')}</p></div><button id="dismissVictory" aria-label="Fermer la célébration">${ico('close','tool-svg')}</button></section>`+html;}
  if(match?.coachTalk) matchPaused=true;
  clearCoachTalkAuto();
@@ -410,7 +433,7 @@ function rankRows(){
   :rankFilter==='movers'?all.filter(r=>r.player||(state.rankPrev?.[r.id]??r.rank)>r.rank).sort((a,b)=>((state.rankPrev?.[b.id]??b.rank)-b.rank)-((state.rankPrev?.[a.id]??a.rank)-a.rank)).slice(0,20)
   :all.slice(Math.max(0,mine-6),mine+7);
  const max=Math.max(1,...list.map(r=>r.points));
- return list.map((r,i)=>`<div class="rk ${r.player?'you':''} ${r.rank<=3?'podium p'+r.rank:''}" style="animation-delay:${Math.min(i,12)*25}ms"><b>${r.rank}</b>${moveOf(r.id,r.rank)}<span>${esc(r.name)}<u style="width:${r.points/max*100}%"></u></span><strong>${r.points}<small>pts</small></strong></div>`).join('')||'<p class="muted">Aucun joueur trouvé.</p>';
+ return list.map((r,i)=>`<div class="rk ${r.player?'you':''} ${r.rank<=3?'podium p'+r.rank:''}" style="animation-delay:${Math.min(i,12)*25}ms"><b>${r.rank}</b>${moveOf(r.id,r.rank)}<span>${esc(r.name)}<u style="width:${r.points/max*100}%"></u></span><strong>${esc(r.points)}<small>pts</small></strong></div>`).join('')||'<p class="muted">Aucun joueur trouvé.</p>';
 }
 function rankingBody(){
  const p=player(),i=rankings.findIndex(r=>r.player),above=rankings[i-1];
@@ -708,62 +731,10 @@ async function endStaffContract(role){const cfg=STAFF_CATALOG[role],contract=pla
 function processStaffContracts(){const staff=player().staff||{};for(const [role,cfg] of Object.entries(STAFF_CATALOG)){const c=staff[role];if(!c||typeof c!=='object')continue;const due=c.prepaid>0?0:c.weeklyCost;if(player().money<due){c.suspended=true;state.events.unshift({date:todayLabel(),text:`Contrat de ${c.name} suspendu : solde insuffisant pour le salaire. Aucun effet cette semaine, la durée restante est conservée.`});continue;}c.suspended=false;player().money-=due;if(c.prepaid>0)c.prepaid--;c.remainingWeeks=Math.max(0,(c.remainingWeeks||1)-1);state.financeLedger.unshift({season:state.season,week:state.week,type:'Salaire équipe',amount:-due,reason:`${cfg.title} · ${c.name}`});if(role==='physio'){player().energy=clamp(player().energy+3,0,100);if(player().injury)player().injury.days=Math.max(0,player().injury.days-1);}else if(role==='fitness'){player().fatigueLoad=clamp((player().fatigueLoad||0)-4,0,100);player().energy=clamp(player().energy+2,0,100);}else if(role==='mental'){player().stress=clamp((player().stress||0)-4,0,100);player().confidence=clamp((player().confidence||50)+1,0,100);}else if(role==='nutrition'){player().energy=clamp(player().energy+2,0,100);}else if(role==='coach'){player().attrs.tactics=clamp((player().attrs.tactics||50)+.08*(c.rating||1),1,100);}if(c.remainingWeeks<=0){staff[role]=null;state.events.unshift({date:todayLabel(),text:`Le contrat de ${c.name} (${cfg.title}) est arrivé à son terme. Vous pouvez recruter un nouveau spécialiste.`});}}state.financeLedger=state.financeLedger.slice(0,100);}
 function restDays(days){const p=player();const d=Math.max(1,Number(days)||1);if(p.energy>=100&&(p.fatigueLoad||0)<=0){alert('Énergie déjà maximale et fatigue nulle.');return;}const energyGain=d===1?16:d*12;const fatigueDrop=d===1?12:d*13;p.energy=clamp(p.energy+energyGain,0,100);p.fatigueLoad=clamp((p.fatigueLoad||0)-fatigueDrop,0,100);p.stress=clamp((p.stress||20)-d*9,0,100);for(let i=0;i<d;i++){const weekBefore=state.week,seasonBefore=state.season;advanceWorldDay(state);if(state.week!==weekBefore||state.season!==seasonBefore){processSponsorPayment(state,weekBefore);processStaffContracts();}}persist();refresh();alert(`${daysLabel(d)} de récupération appliqué${d>1?'s':''} (+${energyGain}% énergie).`);}
 function money(n){const v=Math.round(Number(n));return (Number.isFinite(v)?v:0).toLocaleString('fr-FR')+' €';}
-function label(k){return ({hard:'Dur',indoor:'Indoor',clay:'Terre battue',grass:'Gazon',serve:'Service',firstServe:'Première balle',secondServe:'Deuxième balle',forehand:'Coup droit',backhand:'Revers',volley:'Volée',smash:'Smash',return:'Retour',precision:'Précision',power:'Puissance',touch:'Toucher',net:'Jeu au filet',speed:'Vitesse',acceleration:'Accélération',endurance:'Endurance',explosiveness:'Explosivité',agility:'Agilité',recovery:'Récupération',durability:'Résistance',concentration:'Concentration',confidence:'Confiance',pressure:'Pression',mental:'Mental',consistency:'Régularité',tactics:'Tactique',stress:'Résistance au stress'})[k]||k;}
+function label(k){return ({hard:'Dur',indoor:'Indoor',clay:'Terre battue',grass:'Gazon',serve:'Service',firstServe:'Première balle',secondServe:'Deuxième balle',forehand:'Coup droit',backhand:'Revers',volley:'Volée',smash:'Smash',return:'Retour',precision:'Précision',power:'Puissance',touch:'Toucher',net:'Jeu au filet',speed:'Vitesse',acceleration:'Accélération',endurance:'Endurance',explosiveness:'Explosivité',agility:'Agilité',recovery:'Récupération',durability:'Résistance',concentration:'Concentration',confidence:'Confiance',pressure:'Pression',mental:'Mental',consistency:'Régularité',tactics:'Tactique',stress:'Résistance au stress'})[k]||esc(k);}
 function exportSave(){if(!state)return;const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`world-tennis-career-V${SAVE_VERSION}-saison-${state.season}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);}
-const CAREER_STORAGE_KEYS=[storeKey,backupKey,previousKey,preImportKey,preImportStagingKey,preImportLegacyKey];
 /** Snapshot career localStorage keys (for tests / rollback checks). */
-function snapshotCareerKeys(){
-  const out={};
-  for(const k of CAREER_STORAGE_KEYS){try{out[k]=localStorage.getItem(k);}catch{out[k]=null;}}
-  return out;
-}
-/** Delete all career keys. Returns {ok, failed[]} — never claims success when a key remains. */
-function clearAllCareerKeys(){
-  const failed=[];
-  for(const k of CAREER_STORAGE_KEYS){
-    try{
-      localStorage.removeItem(k);
-      let still;
-      try{still=localStorage.getItem(k);}catch{still='?';}
-      if(still!=null) failed.push(k);
-    }catch{
-      failed.push(k);
-    }
-  }
-  return {ok:failed.length===0, failed};
-}
-function removeKeyBestEffort(key){
-  try{localStorage.removeItem(key);}catch{}
-}
-/** Write raw to key, read back, require exact match + valid save shape when parse=true. */
-function writeAndVerifyRaw(key, raw, {requireValidSave=true}={}){
-  try{localStorage.setItem(key, raw);}catch{return {ok:false, reason:'write'};}
-  let readBack;
-  try{readBack=localStorage.getItem(key);}catch{readBack=null;}
-  if(readBack==null || readBack!==raw){
-    removeKeyBestEffort(key);
-    return {ok:false, reason:'verify-mismatch'};
-  }
-  if(!requireValidSave) return {ok:true, raw:readBack};
-  let parsed;
-  try{parsed=JSON.parse(readBack);}catch{
-    removeKeyBestEffort(key);
-    return {ok:false, reason:'verify-json'};
-  }
-  if(!validateSaveData(parsed)){
-    removeKeyBestEffort(key);
-    return {ok:false, reason:'verify-invalid'};
-  }
-  return {ok:true, raw:readBack, parsed};
-}
-function storageKeyBytes(key){
-  try{const v=localStorage.getItem(key);return v?v.length*2:0;}catch{return 0;}
-}
-function estimateCareerStorageBytes(){
-  let total=0;
-  for(const k of CAREER_STORAGE_KEYS) total+=storageKeyBytes(k);
-  return total;
-}
+function snapshotCareerKeys(){return snapshotKeys([storeKey,backupKey,previousKey,preImportKey,preImportStagingKey,preImportLegacyKey]);}
 function formatStorageKb(bytes){return `${Math.round((Number(bytes)||0)/1024)} Ko`;}
 function importProtectMessage(reason, extras={}){
   const size=extras.bytes!=null?formatStorageKb(extras.bytes):null;
@@ -784,171 +755,62 @@ function importProtectMessage(reason, extras={}){
   };
   return map[reason]||(`Import annulé : impossible de sécuriser une copie de restauration (${reason||'inconnu'}). Votre carrière n’a pas été modifiée.`);
 }
-/**
- * Build a restore snapshot that still validates but drops bulky opponent histories
- * so Safari's ~5 MiB localStorage can hold store+backup + one verified :preimport.
- * Never mutates the live career object.
- */
-function buildPreImportRaw(career){
-  let raw;
-  try{raw=JSON.stringify(career);}catch{return {ok:false, reason:'serialize'};}
-  let parsed;
-  try{parsed=JSON.parse(raw);}catch{return {ok:false, reason:'serialize'};}
-  for(const o of parsed.opponents||[]){
-    if(Array.isArray(o.pointHistory)&&o.pointHistory.length>1) o.pointHistory=o.pointHistory.slice(-1);
-    if(Array.isArray(o.racePointHistory)&&o.racePointHistory.length>1) o.racePointHistory=o.racePointHistory.slice(-1);
-    if(Array.isArray(o.rankingHistory)&&o.rankingHistory.length>2) o.rankingHistory=o.rankingHistory.slice(-2);
-  }
-  if(Array.isArray(parsed.events)&&parsed.events.length>40) parsed.events=parsed.events.slice(0,40);
-  if(Array.isArray(parsed.financeLedger)&&parsed.financeLedger.length>40) parsed.financeLedger=parsed.financeLedger.slice(0,40);
-  if(Array.isArray(parsed.worldResults)&&parsed.worldResults.length>20) parsed.worldResults=parsed.worldResults.slice(0,20);
-  if(!validateSaveData(parsed)) return {ok:false, reason:'verify-invalid'};
-  if(parsed?.player?.id!==career?.player?.id) return {ok:false, reason:'verify-identity'};
-  try{raw=JSON.stringify(parsed);}catch{return {ok:false, reason:'serialize'};}
-  if(raw.length>2_500_000) return {ok:false, reason:'too-large', bytes:raw.length*2};
-  return {ok:true, raw, parsed, bytes:raw.length*2};
-}
-/**
- * Protect current career before import.
- *
- * Root cause (V10.5.4): staging was kept on disk while promoting to :preimport, so a
- * normal career (~750k chars ≈ 1.46 MiB UTF-16) needed four simultaneous copies
- * (store+backup+staging+preimport ≈ 5.9 MiB) and Safari's ~5 MiB quota rejected the
- * write — even on a fresh origin. The generic "libérez de l'espace" message was wrong.
- *
- * Fix: compact restore snapshot; verify via staging then free staging before promote;
- * hold any prior :preimport in memory (no mandatory legacy disk park); temporarily
- * evacuate :previous only if a write hits quota, then best-effort put it back.
- * Never deletes store/backup. Never continues without a verified :preimport.
- */
-function saveAndVerifyPreImportSnapshot(career){
-  if(!career) return {ok:false, reason:'empty-career'};
-  try{const t='__wtc_probe__';localStorage.setItem(t,'1');localStorage.removeItem(t);}catch{return {ok:false, reason:'unavailable'};}
-  removeKeyBestEffort(preImportStagingKey);
-  removeKeyBestEffort(preImportLegacyKey);
-  let previousPreRaw=null;
-  try{previousPreRaw=localStorage.getItem(preImportKey);}catch{previousPreRaw=null;}
-  const built=buildPreImportRaw(career);
-  if(!built.ok) return built;
-  const {raw}=built;
-  let evacuatedPrevious=null;
-  const restoreEvacuated=()=>{
-    if(evacuatedPrevious==null) return;
-    try{localStorage.setItem(previousKey, evacuatedPrevious);}catch{}
-    evacuatedPrevious=null;
-  };
-  const restorePriorPre=()=>{
-    if(previousPreRaw==null) return;
-    try{localStorage.setItem(preImportKey, previousPreRaw);}catch{}
-    // If :preimport setItem is truncated/broken, keep a full copy on legacy for readPreImportRaw.
-    try{
-      const cur=localStorage.getItem(preImportKey);
-      if(cur!==previousPreRaw) localStorage.setItem(preImportLegacyKey, previousPreRaw);
-    }catch{
-      try{localStorage.setItem(preImportLegacyKey, previousPreRaw);}catch{}
-    }
-  };
-  const attemptWrite=(key)=>{
-    let result=writeAndVerifyRaw(key, raw, {requireValidSave:true});
-    if(result.ok && result.parsed?.player?.id===career?.player?.id) return result;
-    if(result.ok) { removeKeyBestEffort(key); return {ok:false, reason:'verify-identity'}; }
-    // Quota path: evacuate tertiary :previous (keep in memory), never store/backup.
-    if(result.reason==='write' && evacuatedPrevious==null){
-      try{evacuatedPrevious=localStorage.getItem(previousKey);}catch{evacuatedPrevious=null;}
-      if(evacuatedPrevious!=null){
-        removeKeyBestEffort(previousKey);
-        result=writeAndVerifyRaw(key, raw, {requireValidSave:true});
-        if(result.ok && result.parsed?.player?.id===career?.player?.id) return result;
-        if(result.ok){ removeKeyBestEffort(key); result={ok:false, reason:'verify-identity'}; }
-      }
-    }
-    return {ok:false, reason:result.reason||'write', bytes:built.bytes};
-  };
-  // Keep existing :preimport untouched until staging is verified (so a staging
-  // failure leaves every restore key exactly as before).
-  const staged=attemptWrite(preImportStagingKey);
-  if(!staged.ok){
-    removeKeyBestEffort(preImportStagingKey);
-    restoreEvacuated();
-    return {ok:false, reason:staged.reason==='write'?'staging':staged.reason, bytes:built.bytes};
-  }
-  // Staging verified — free staging AND old :preimport before promote (peak fix).
-  removeKeyBestEffort(preImportStagingKey);
-  if(previousPreRaw!=null) removeKeyBestEffort(preImportKey);
-  const promoted=attemptWrite(preImportKey);
-  if(!promoted.ok){
-    removeKeyBestEffort(preImportKey);
-    restorePriorPre();
-    restoreEvacuated();
-    return {ok:false, reason:promoted.reason==='write'?'promote':promoted.reason, bytes:built.bytes};
-  }
-  restoreEvacuated();
-  return {ok:true, bytes:built.bytes};
-}
 function savePreImportSnapshot(career){
-  return saveAndVerifyPreImportSnapshot(career).ok;
-}
-/** Prefer :preimport, then legacy (parked previous), then staging. */
-function readPreImportRaw(){
-  for(const key of [preImportKey, preImportLegacyKey, preImportStagingKey]){
-    let raw;
-    try{raw=localStorage.getItem(key);}catch{raw=null;}
-    if(!raw) continue;
-    try{
-      const parsed=JSON.parse(raw);
-      if(validateSaveData(parsed)) return {raw, parsed, key};
-    }catch{}
-  }
-  return null;
+  return protectCareer(career).ok;
 }
 /**
- * Apply an already-parsed save object (shared by importSave + tests).
- * Never replaces the current career unless :preimport is written AND verified.
+ * Remplace la carrière en cours, ou ne change rien.
+ * Toute la validation précède la première écriture. Ensuite chaque écriture est relue ; au moindre
+ * échec les clés reprennent leur valeur exacte d'avant, et une coupure est rattrapée au prochain
+ * lancement grâce au journal.
  */
-function applyImportedCareer(parsed,{reload=true}={}){
-  const previousState=state;const previousMatch=match;const previousOpp=currentOpponent;const previousTourn=currentTournament;
-  const keysBefore=snapshotCareerKeys();
+function replaceCareer(data,{protect}){
+  const memory=[state,match,currentOpponent,currentTournament];
+  let keysBefore=null;
   try{
-    if(!validateSaveData(parsed)) throw Error('Structure invalide');
-    const migrated=migrateSaveData(parsed);
-    if(!validateSaveData(migrated)) throw Error('Migration invalide');
-    // Must protect the career being replaced before any switch.
-    if(previousState){
-      const guard=saveAndVerifyPreImportSnapshot(previousState);
-      if(!guard.ok){
-        throw Error(importProtectMessage(guard.reason, guard));
-      }
+    const next=prepareCareer(structuredClone(data));
+    if(hasConflict()) throw Error('Import annulé : cette carrière a été modifiée dans un autre onglet. Rechargez la page avant de réessayer.');
+    // Un horodatage venu d'un fichier ne doit jamais masquer les sauvegardes suivantes.
+    next.saveUpdatedAt=0;
+    const before=snapshotKeys();
+    keysBefore=before;
+    let protectedRaw=null;
+    if(protect&&state){
+      const guard=protectCareer(state);
+      if(!guard.ok) throw Error(importProtectMessage(guard.reason,guard));
+      protectedRaw=guard.raw;
     }
-    state=migrated;
-    match=state.liveMatch||null;
-    currentOpponent=state.liveOpponentId?state.opponents.find(o=>o.id===state.liveOpponentId)||null:null;
-    currentTournament=state.liveTournamentId?state.tournaments.find(t=>t.id===state.liveTournamentId)||null:null;
-    const ok=persist();
-    if(!ok){
-      state=previousState;match=previousMatch;currentOpponent=previousOpp;currentTournament=previousTourn;
-      throw Error('Quota localStorage — import annulé, carrière actuelle conservée.');
-    }
-    // :preimport must still hold the OLD career (persist never writes that key).
-    try{
-      const preRaw=localStorage.getItem(preImportKey);
-      if(previousState){
-        if(!preRaw) throw Error('Import annulé : copie de restauration disparue.');
-        const pre=JSON.parse(preRaw);
-        if(pre?.player?.id!==previousState.player?.id){
-          throw Error('Import annulé : copie de restauration corrompue.');
-        }
-      }
-    }catch(err){
-      // Roll memory back; storage may already have imported storeKey — caller sees failure.
-      state=previousState;match=previousMatch;currentOpponent=previousOpp;currentTournament=previousTourn;
-      throw err;
-    }
-    if(reload) location.reload();
+    if(!openJournal().ok) throw Error('Quota localStorage — import annulé, carrière actuelle conservée.');
+    [state,match]=[next,next.liveMatch||null];
+    currentOpponent=next.liveOpponentId?next.opponents.find(o=>o.id===next.liveOpponentId)||null:null;
+    currentTournament=next.liveTournamentId?next.tournaments.find(t=>t.id===next.liveTournamentId)||null:null;
+    next.liveMatch=match;next.liveOpponentId=currentOpponent?.id||null;next.liveTournamentId=currentTournament?.id||null;next.version=SAVE_VERSION;
+    const saved=commitSave(next);
+    if(saved.status!=='primary') throw Error('Quota localStorage — import annulé, carrière actuelle conservée.');
+    if(!saved.backup) throw Error('Quota localStorage — import annulé : pas assez de place pour la copie de secours. Carrière actuelle conservée.');
+    if(protectedRaw!==null&&localStorage.getItem(preImportKey)!==protectedRaw) throw Error('Import annulé : copie de restauration corrompue.');
+    // Restauration : la carrière remplacée doit rester récupérable dans :previous.
+    if(!protect&&memory[0]&&saved.droppedPrevious) throw Error('Quota localStorage — restauration annulée, carrière actuelle conservée.');
+    if(localStorage.getItem(storeKey)!==saved.raw) throw Error('Import annulé : la sauvegarde écrite ne correspond pas.');
+    if(!closeJournal()) throw Error('Import annulé : écriture impossible à finaliser.');
+    saveStatus='primary';
     return {ok:true};
   }catch(error){
-    state=previousState;match=previousMatch;currentOpponent=previousOpp;currentTournament=previousTourn;
-    return {ok:false, reason:String(error?.message||error), keysBefore};
+    [state,match,currentOpponent,currentTournament]=memory;
+    let reason=String(error?.message||error);
+    if(keysBefore){
+      const incomplete=rollbackKeys(keysBefore);
+      openSave(); // Réaligne le suivi des versions sur ce qui est réellement stocké.
+      if(incomplete.length) reason+=' Attention : une copie n’a pas pu être remise en place ; exportez votre carrière maintenant.';
+    }
+    return {ok:false, reason, keysBefore};
   }
+}
+/** Apply an already-parsed save object (shared by importSave + tests). */
+function applyImportedCareer(parsed,{reload=true}={}){
+  const result=replaceCareer(parsed,{protect:true});
+  if(result.ok&&reload) location.reload();
+  return result;
 }
 function importSave(e){
   const f=e.target.files?.[0];if(!f)return;
@@ -956,7 +818,7 @@ function importSave(e){
   const r=new FileReader();
   r.onload=()=>{
     let parsed;
-    try{parsed=JSON.parse(r.result);}catch{alert('Fichier de sauvegarde invalide ou incomplet. Votre carrière actuelle n’a pas été modifiée.');e.target.value='';return;}
+    try{parsed=decodeSave(r.result);}catch{alert('Fichier de sauvegarde invalide ou incomplet. Votre carrière actuelle n’a pas été modifiée.');e.target.value='';return;}
     const result=applyImportedCareer(parsed,{reload:true});
     if(!result.ok){
       console.error(result.reason);
@@ -967,6 +829,7 @@ function importSave(e){
     }
     e.target.value='';
   };
+  r.onerror=()=>{alert('Lecture du fichier impossible. Votre carrière actuelle n’a pas été modifiée.');e.target.value='';};
   r.readAsText(f);
 }
 /** Nouvelle carrière — deletes all career keys only after confirmation. */
@@ -988,36 +851,37 @@ async function requestNewCareer({reload=true, confirmed}={}){
 }
 /** Restore the career saved before the last import (:preimport, else legacy). */
 function restorePreImportCareer({reload=true}={}){
-  const found=readPreImportRaw();
+  const found=readPreImport();
   if(!found){alert('Aucune carrière précédente à restaurer.');return {ok:false,reason:'empty'};}
-  const previousState=state;const previousMatch=match;const previousOpp=currentOpponent;const previousTourn=currentTournament;
-  try{
-    const migrated=migrateSaveData(found.parsed);
-    if(!validateSaveData(migrated)) throw Error('Migration invalide');
-    state=migrated;
-    match=state.liveMatch||null;
-    currentOpponent=state.liveOpponentId?state.opponents.find(o=>o.id===state.liveOpponentId)||null:null;
-    currentTournament=state.liveTournamentId?state.tournaments.find(t=>t.id===state.liveTournamentId)||null:null;
-    const ok=persist();
-    if(!ok){
-      state=previousState;match=previousMatch;currentOpponent=previousOpp;currentTournament=previousTourn;
-      throw Error('Quota localStorage — restauration annulée.');
-    }
-    if(reload) location.reload();
-    return {ok:true, key:found.key};
-  }catch(error){
-    state=previousState;match=previousMatch;currentOpponent=previousOpp;currentTournament=previousTourn;
-    alert('Impossible de restaurer la carrière précédente.');
-    return {ok:false,reason:String(error?.message||error)};
-  }
+  const result=replaceCareer(found.parsed,{protect:false});
+  if(!result.ok){alert('Impossible de restaurer la carrière précédente. '+result.reason);return {ok:false,reason:result.reason};}
+  if(reload) location.reload();
+  return {ok:true, key:found.key};
 }
-init();
+try{
+  init();
+  booting=false;
+  if(!bootFailure){
+    persist();
+    // Import interrompu : la carrière d'origine est réécrite en place, le journal peut partir.
+    if(openedSave?.interruptedImport&&saveStatus==='primary'){closeJournal();showToast('Un import interrompu a été annulé : votre carrière est intacte.',5000);}
+    else if(openedSave?.skipped) alert('Votre sauvegarde principale était illisible. Le jeu a repris la copie valide la plus récente.');
+    document.documentElement.dataset.wtcReady='1';
+  }
+}catch(error){
+  // Plus aucune écriture à partir d'ici : les copies restent telles quelles pour l'écran de secours.
+  console.error('Démarrage impossible',error);
+  bootFailure={reason:'startup',error};
+  showRescue(bootFailure);
+}
 
 // Persist unfinished match / career when the tab is backgrounded or closed (iOS Safari / PWA).
-function persistOnBackground(){ try{ if(state) persist(); }catch{} }
+function persistOnBackground(){ try{ if(state&&saveStatus!=='conflict') persist(); }catch{} }
 document.addEventListener('visibilitychange',()=>{ if(document.hidden) persistOnBackground(); });
 window.addEventListener('pagehide', persistOnBackground);
 window.addEventListener('freeze', persistOnBackground);
+// Un autre onglet a sauvegardé : on prévient tout de suite, sans attendre la prochaine action.
+window.addEventListener('storage',e=>{if(!state||bootFailure||(e.key!==null&&!String(e.key).startsWith(storeKey)))return;if(noteExternalChange(e))reportSave({status:'conflict'});});
 
 /** Test-only surface for Node e2e (DOM shim). Not used by the live UI. */
 export const __testApi = {
@@ -1030,10 +894,11 @@ export const __testApi = {
   get currentTournament(){ return currentTournament; },
   set currentTournament(v){ currentTournament = v; },
   player, persist, completeMatch, finishMatch, settleFinishedMatchIfNeeded,
-  applyImportedCareer, restorePreImportCareer, savePreImportSnapshot, saveAndVerifyPreImportSnapshot,
-  requestNewCareer, clearAllCareerKeys, snapshotCareerKeys, readPreImportRaw, writeAndVerifyRaw,
+  applyImportedCareer, restorePreImportCareer, savePreImportSnapshot,
+  requestNewCareer, clearAllCareerKeys, snapshotCareerKeys, readPreImportRaw: readPreImport,
+  navigate, advanceWeek, refresh, get saveStatus(){ return saveStatus; }, get bootFailure(){ return bootFailure; },
   startNextTournamentMatch, tournamentAwaitingNextMatch, importProtectMessage, estimateCareerStorageBytes,
   clearAutoPoint, stopPointAnimation,
   get notices(){ return notices; },
-  showNotice, SAVE_VERSION, storeKey, backupKey, previousKey, preImportKey, preImportStagingKey, preImportLegacyKey
+  showNotice, SAVE_VERSION, storeKey, backupKey, previousKey, preImportKey, preImportStagingKey, preImportLegacyKey, importJournalKey
 };

@@ -10,12 +10,12 @@ const css=readFileSync(new URL('../styles.css',import.meta.url),'utf8');
 const sw=readFileSync(new URL('../sw.js',import.meta.url),'utf8');
 const screen=readFileSync(new URL('../src/match-screen.js',import.meta.url),'utf8');
 
-test('version V10.5.6 harmonisée',()=>{
-  assert.match(app,/SAVE_VERSION='10\.5\.6'/);
-  assert.match(html,/10\.5\.6/);
-  assert.match(sw,/wtc-v1056-career-cache/);
+test('version V10.5.7 harmonisée',()=>{
+  assert.match(app,/SAVE_VERSION='10\.5\.7'/);
+  assert.match(html,/10\.5\.7/);
+  assert.match(sw,/wtc-v1057-career-cache/);
   const migrated=migrateSaveData({version:'9.1.0',season:1,week:1,dayIndex:0,player:makePlayer(),opponents:[makeOpponent(0)],tournaments:[{id:'t',name:'Test'}],events:[]});
-  assert.equal(migrated.version,'10.5.6');
+  assert.equal(migrated.version,'10.5.7');
   assert.equal(migrated.settings.matchSpeed,1);
 });
 

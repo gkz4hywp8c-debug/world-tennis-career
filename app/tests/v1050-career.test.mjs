@@ -17,14 +17,14 @@ const css = read('styles.css');
 const sw = read('sw.js');
 const manifest = read('manifest.webmanifest');
 
-test('V10.5.6 version, cache wtc-v1056, save key wtc-v60', () => {
-  assert.match(app, /SAVE_VERSION='10\.5\.6'/);
-  assert.match(app, /storeKey='wtc-v60-career'/);
-  assert.match(html, /V10\.5\.6/);
-  assert.match(html, /application-version" content="10\.5\.6"/);
-  assert.match(sw, /wtc-v1056-career-cache/);
-  assert.match(manifest, /"version"\s*:\s*"10\.5\.6"/);
-  assert.match(eng, /migrated\.version='10\.5\.6'/);
+test('V10.5.7 version, cache wtc-v1057, save key wtc-v60', () => {
+  assert.match(app, /SAVE_VERSION='10\.5\.7'/);
+  assert.match(readFileSync(new URL('../src/save-store.js',import.meta.url),'utf8'),/storeKey = 'wtc-v60-career'/);
+  assert.match(html, /V10\.5\.7/);
+  assert.match(html, /application-version" content="10\.5\.7"/);
+  assert.match(sw, /wtc-v1057-career-cache/);
+  assert.match(manifest, /"version"\s*:\s*"10\.5\.7"/);
+  assert.match(eng, /migrated\.version='10\.5\.7'/);
 });
 
 test('V10.5 Moments forts forced once on migration from older saves', () => {
@@ -34,7 +34,7 @@ test('V10.5 Moments forts forced once on migration from older saves', () => {
     tournaments: [{id: 't', name: 'T'}], events: [],
     settings: {highlightsOnly: false, coachTalk: true}
   });
-  assert.equal(migrated.version, '10.5.6');
+  assert.equal(migrated.version, '10.5.7');
   assert.equal(migrated.settings.highlightsOnly, true);
   assert.equal(migrated.settings.highlightsMigratedV105, true);
   // Second migrate keeps true without re-toggling user preference later

@@ -1888,3 +1888,14 @@ body.view-match .match-scoreboard .icon-btn:not(.match-back){
 
 /* V10.5.1 */
 .train-sep{white-space:pre}
+
+/* V10.5.7 — écran de secours et carrière ouverte dans un autre onglet */
+.rescue{position:fixed;inset:0;z-index:10000;overflow:auto;padding:max(20px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom));background:#07111f}
+.rescue-card{max-width:560px;margin:0 auto;display:grid;gap:12px}
+.rescue-card h1{font-size:1.5rem;margin:0}
+.rescue-list{display:grid;gap:10px}
+.rescue-copy{display:grid;gap:4px;padding:12px;border:1px solid #ffffff26;border-radius:12px}
+.rescue-actions{display:flex;flex-wrap:wrap;gap:8px}
+.rescue-card button,.rescue-import{min-height:44px}
+.rescue-import input{display:block;margin-top:6px;max-width:100%}
+#saveStatus[data-state="backup"],#saveStatus[data-state="failed"],#saveStatus[data-state="conflict"]{color:#ffb4a8}

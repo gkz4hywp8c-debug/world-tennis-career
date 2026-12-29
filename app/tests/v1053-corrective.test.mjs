@@ -1,5 +1,5 @@
 /**
- * V10.5.6 corrective — functional import protection + new-career key wipe.
+ * V10.5.7 corrective — functional import protection + new-career key wipe.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -18,11 +18,11 @@ const appSrc = readFileSync(join(root, 'src/app.js'), 'utf8');
 const engSrc = readFileSync(join(root, 'src/engine.js'), 'utf8');
 const swSrc = readFileSync(join(root, 'sw.js'), 'utf8');
 
-test('version markers 10.5.6 / wtc-v1056', () => {
-  assert.match(appSrc, /SAVE_VERSION='10\.5\.6'/);
-  assert.match(engSrc, /migrated\.version='10\.5\.6'/);
-  assert.match(swSrc, /wtc-v1056-career-cache/);
-  assert.match(html, /application-version" content="10\.5\.6"/);
+test('version markers 10.5.7 / wtc-v1057', () => {
+  assert.match(appSrc, /SAVE_VERSION='10\.5\.7'/);
+  assert.match(engSrc, /migrated\.version='10\.5\.7'/);
+  assert.match(swSrc, /wtc-v1057-career-cache/);
+  assert.match(html, /application-version" content="10\.5\.7"/);
 });
 
 function installDomShim() {

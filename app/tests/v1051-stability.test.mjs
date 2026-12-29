@@ -1,5 +1,5 @@
 /**
- * V10.5.6 stability: saves validation/import/persist, SW await/waitUntil, visual separators.
+ * V10.5.7 stability: saves validation/import/persist, SW await/waitUntil, visual separators.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -30,11 +30,11 @@ function baseSave(overrides = {}) {
   };
 }
 
-test('V10.5.6 version markers in app/html/manifest/sw', () => {
-  assert.match(app, /SAVE_VERSION='10\.5\.6'/);
-  assert.match(html, /application-version" content="10\.5\.6"/);
-  assert.match(manifest, /"version":"10\.5\.6"/);
-  assert.match(sw, /wtc-v1056-career-cache/);
+test('V10.5.7 version markers in app/html/manifest/sw', () => {
+  assert.match(app, /SAVE_VERSION='10\.5\.7'/);
+  assert.match(html, /application-version" content="10\.5\.7"/);
+  assert.match(manifest, /"version":"10\.5\.7"/);
+  assert.match(sw, /wtc-v1057-career-cache/);
 });
 
 test('validateSaveData rejects empty/incomplete/corrupt payloads', () => {
@@ -63,12 +63,12 @@ test('validateSaveData rejects empty/incomplete/corrupt payloads', () => {
   assert.equal(validateSaveData(liveBad), false);
 });
 
-test('migrateSaveData fills empty stats and bumps to 10.5.6', () => {
+test('migrateSaveData fills empty stats and bumps to 10.5.7', () => {
   const raw = baseSave();
   raw.player.stats = {};
   raw.version = '10.5.0';
   const m = migrateSaveData(raw);
-  assert.equal(m.version, '10.5.6');
+  assert.equal(m.version, '10.5.7');
   assert.equal(typeof m.player.stats, 'object');
   assert.equal(Number(m.player.stats.played), 0);
   assert.equal(Number(m.player.stats.bestStreak), 0);
@@ -80,30 +80,32 @@ test('migrateSaveData fills empty stats and bumps to 10.5.6', () => {
   assert.equal(validateSaveData(m), true);
 });
 
+// V10.5.7 : la logique vit dans save-store.js / replaceCareer(). Le comportement (quota, échec sur
+// chaque clé, coupure à chaque étape) est exécuté dans v1057-*.test.mjs ; ici, seul l'ordre est vérifié.
+const store = readFileSync(join(root, 'src/save-store.js'), 'utf8');
+
 test('importSave never overwrites before validate + rolls back on persist failure', () => {
   assert.match(app, /if\(f\.size>8_000_000\)/);
-  assert.match(app, /if\(!validateSaveData\(parsed\)\) throw Error/);
-  assert.match(app, /if\(!validateSaveData\(migrated\)\) throw Error/);
-  assert.match(app, /const previousState=state/);
+  const body = app.slice(app.indexOf('function replaceCareer('), app.indexOf('function applyImportedCareer('));
+  const order = ['prepareCareer(', 'hasConflict()', 'snapshotKeys()', 'protectCareer(', 'openJournal()', 'commitSave(', 'closeJournal()', 'rollbackKeys('].map(s => body.indexOf(s));
+  assert.ok(order.every(i => i > 0), String(order));
+  assert.deepEqual(order, [...order].sort((a, b) => a - b));
   assert.match(app, /Quota localStorage — import annulé/);
-  assert.match(app, /state=previousState;match=previousMatch/);
-  assert.match(app, /preImportKey/);
   assert.match(app, /savePreImportSnapshot/);
 });
 
-test('persist writes backup/previous and returns false on total failure', () => {
-  assert.match(app, /function persist\(\)\{\s*if\(!state\)return false/);
-  assert.match(app, /write\(backupKey,raw\)/);
-  assert.match(app, /write\(previousKey,current\)/);
-  assert.match(app, /return saved;/);
+test('persist reports primary success only and never removes a career copy itself', () => {
+  const body = app.slice(app.indexOf('function persist('), app.indexOf('function reportSave('));
+  assert.match(body, /function persist\(\)\{\s*if\(!state\)return false/);
+  assert.match(body, /return result\.status==='primary'/);
+  assert.doesNotMatch(body, /removeItem/);
   assert.match(app, /Échec sauvegarde locale/);
 });
 
 test('load prefers newest valid candidate among store/backup/previous', () => {
-  assert.match(app, /for\(const key of \[storeKey,backupKey,previousKey\]\)/);
-  assert.match(app, /if\(!validateSaveData\(parsed\)\)continue/);
-  assert.match(app, /candidates\.sort\(\(a,b\)=>b\.updated-a\.updated\)/);
-  assert.match(app, /migrateSaveData\(selected\.data\)/);
+  assert.match(store, /\[storeKey, backupKey, previousKey\]\.map/);
+  assert.match(store, /\.sort\(\(a, b\) => b\.stamp - a\.stamp\)/);
+  assert.match(app, /prepareCareer\(openedSave\.candidates\[0\]\.data\)/);
 });
 
 test('service worker awaits cache writes and keeps ignoreVary navigate-only fallback', () => {
