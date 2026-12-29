@@ -1,0 +1,95 @@
+MISSION CORRECTIVE FINALE — WORLD TENNIS CAREER V10.5.3
+
+La V10.5.2 améliore nettement la stabilité, mais deux problèmes ont été identifiés lors d’un audit indépendant. Prépare une V10.5.3 corrective, sans nouvelle fonctionnalité et sans modifier le moteur sportif.
+
+IMPORTANT
+- Conserver intégralement l’archive V10.5.2 originale.
+- Travailler sur une branche séparée.
+- Ne pas publier ni remplacer la version actuellement en ligne sans mon accord explicite.
+- Limiter les changements aux deux problèmes ci-dessous et aux tests/documentations associés.
+
+1. PROTECTION DE L’IMPORT SI LA SAUVEGARDE ÉCHOUE
+
+Dans src/app.js, si l’écriture de la sauvegarde de restauration :preimport échoue, l’application affiche actuellement un avertissement mais continue l’import.
+
+Comportement obligatoire :
+- Avant tout import, créer et vérifier une sauvegarde de restauration de la carrière actuelle.
+- Si l’écriture ou la vérification de cette sauvegarde échoue (quota localStorage, erreur d’écriture, données invalides ou autre), ANNULER l’import.
+- Ne jamais remplacer la carrière actuelle si la sauvegarde de restauration n’est pas garantie.
+- Afficher un message clair indiquant que l’import a été annulé pour protéger la carrière existante.
+- Ne pas écraser une sauvegarde de restauration valide avec des données partielles ou invalides.
+
+Tests obligatoires :
+- Import valide avec sauvegarde de restauration réussie.
+- Import lorsque localStorage refuse l’écriture de :preimport.
+- Import lorsque la vérification de la sauvegarde échoue.
+- Vérifier que la carrière initiale reste strictement identique après chaque échec.
+- Vérifier qu’aucune donnée importée n’a été appliquée si la protection préalable échoue.
+- Vérifier qu’une sauvegarde de restauration valide reste utilisable après rechargement réel de l’application.
+
+2. SUPPRESSION DE LA SAUVEGARDE :preimport LORS D’UNE NOUVELLE CARRIÈRE
+
+Dans src/app.js, l’action « Nouvelle carrière » supprime actuellement :
+- wtc-v60-career
+- wtc-v60-career:backup
+- wtc-v60-career:previous
+
+Elle doit également supprimer :
+- wtc-v60-career:preimport
+
+Comportement obligatoire :
+- Lorsqu’une nouvelle carrière est créée et confirmée, supprimer toutes les anciennes sauvegardes liées à la carrière, y compris :preimport.
+- Vérifier que l’interface ne propose plus de restauration provenant de l’ancienne carrière.
+- Vérifier qu’une ancienne carrière ne peut pas réapparaître après rechargement via l’action « Restaurer avant-import ».
+- Ne supprimer aucune donnée avant la confirmation effective de création de la nouvelle carrière.
+
+Tests obligatoires :
+- Préparer les quatre clés avec des données différentes.
+- Déclencher « Nouvelle carrière » et vérifier la suppression des quatre clés.
+- Vérifier qu’aucune ancienne sauvegarde n’est restaurable après rechargement.
+- Vérifier que l’annulation de la création d’une nouvelle carrière ne supprime aucune sauvegarde.
+
+3. QUALITÉ DES TESTS
+
+- Ajouter des tests fonctionnels qui exécutent réellement les parcours concernés.
+- Ne pas se limiter à rechercher des chaînes de caractères dans les fichiers source.
+- Tester les échecs d’écriture localStorage et les états partiels.
+- Si un test nécessite linkedom ou une autre dépendance, fournir une procédure reproductible pour l’installer et l’exécuter.
+- Exécuter la suite complète plusieurs fois et communiquer les résultats exacts, sans annoncer comme réussi un test qui n’a pas démarré.
+- Fournir les commandes exactes, le nombre de tests exécutés, réussis, échoués et ignorés.
+- Signaler tout test non exécuté et sa raison.
+
+4. CONTRÔLES DE NON-RÉGRESSION
+
+Confirmer qu’aucun changement n’a été apporté à :
+- probabilités et équilibrage du moteur de tennis ;
+- classements ;
+- points WTT ;
+- progression de carrière ;
+- règles sportives ;
+- fonctionnalités existantes sans rapport avec ces deux corrections.
+
+Ne pas refondre le code et ne pas ajouter de fonctionnalité.
+
+5. LIVRABLES
+
+Fournir :
+1. world-tennis-career-v10.5.3.zip — archive complète.
+2. CHANGELOG-V10.5.3.md.
+3. AUDIT-V10.5.3.md.
+4. Rapport final avec la liste exacte des fichiers modifiés.
+5. Commandes de test et résultats détaillés.
+6. Confirmation explicite que V10.5.2 originale a été conservée intacte.
+7. État des tests sur iPhone physique : réalisés ou non réalisés.
+
+CRITÈRE DE VALIDATION
+
+La V10.5.3 ne sera considérée comme prête que si :
+- un import est automatiquement annulé lorsque la sauvegarde :preimport ne peut pas être garantie ;
+- la carrière actuelle reste intacte après cet échec ;
+- « Nouvelle carrière » supprime aussi :preimport après confirmation ;
+- aucune ancienne carrière ne peut être restaurée après création d’une nouvelle carrière ;
+- tous les tests fonctionnels concernés passent réellement ;
+- aucune régression n’est détectée sur le gameplay, les classements, les points ou la progression.
+
+Ne publie pas la V10.5.3 et ne remplace aucune version en ligne sans mon autorisation explicite.

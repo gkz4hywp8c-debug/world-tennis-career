@@ -1,0 +1,200 @@
+MISSION TECHNIQUE — WORLD TENNIS CAREER V10.5.4
+OBJECTIF : STABILITÉ ET JOUABILITÉ DURABLE
+
+CONTEXTE
+WORLD TENNIS CAREER est un jeu de carrière de tennis en PWA. L’objectif immédiat n’est PAS la commercialisation. Le jeu doit d’abord être complet, stable, agréable à jouer et fiable sur la durée, notamment sur iPhone.
+
+La V10.5.3 contient encore deux problèmes identifiés lors d’un audit :
+1. Si l’écriture de la sauvegarde de restauration :preimport échoue ou est partielle, l’import peut continuer malgré tout.
+2. L’action « Nouvelle carrière » ne supprime pas la clé wtc-v60-career:preimport.
+
+Prépare une V10.5.4 corrective en partant de la V10.5.3.
+
+RÈGLES ABSOLUES
+- Conserver une copie intacte de l’archive V10.5.3.
+- Travailler sur une branche séparée.
+- Ne pas publier, déployer ou remplacer une version en ligne sans mon autorisation explicite.
+- Ne pas repartir de zéro : conserver le projet, son architecture et toutes ses fonctionnalités.
+- Ne pas ajouter de nouvelles fonctionnalités dans cette version.
+- Ne pas modifier le moteur sportif, les probabilités, l’équilibrage, les classements, les points WTT ou les règles de progression.
+- Effectuer uniquement les corrections nécessaires à la stabilité et à la fiabilité.
+- Ne jamais déclarer un test réussi s’il n’a pas réellement été exécuté.
+
+1. CORRECTION CRITIQUE — PROTECTION DE L’IMPORT
+
+Dans src/app.js, avant d’importer une carrière :
+- Créer une sauvegarde complète de la carrière actuelle dans la clé :preimport.
+- Vérifier que l’écriture a réussi.
+- Relire la sauvegarde écrite et vérifier son intégrité et son contenu.
+- Vérifier que la sauvegarde correspond bien à la carrière actuelle et qu’elle peut être relue/parséе.
+
+Si l’écriture, la relecture ou la vérification échoue :
+- Annuler immédiatement l’import.
+- Ne modifier aucune donnée de la carrière actuelle.
+- Ne pas appliquer les données importées.
+- Afficher un message clair indiquant que l’import a été annulé pour protéger la carrière existante.
+- Ne jamais remplacer une sauvegarde :preimport valide par une sauvegarde partielle ou invalide.
+
+Attention aux écritures localStorage qui peuvent échouer à cause du quota, d’une exception ou d’un stockage indisponible. Ne pas considérer une écriture comme réussie sans relecture et vérification.
+
+TESTS OBLIGATOIRES :
+- Import valide avec sauvegarde préalable réussie.
+- Échec d’écriture de :preimport.
+- Écriture partielle ou contenu corrompu.
+- Échec de relecture ou de vérification.
+- localStorage indisponible ou quota dépassé.
+- Dans tous les cas d’échec, vérifier que la carrière initiale reste strictement identique et que l’import n’est pas appliqué.
+- Vérifier qu’une sauvegarde préalable valide reste restaurable après rechargement réel de l’application.
+
+2. CORRECTION — NOUVELLE CARRIÈRE ET NETTOYAGE DES SAUVEGARDES
+
+Lorsqu’un joueur confirme la création d’une nouvelle carrière, supprimer les anciennes sauvegardes liées à la carrière, notamment :
+- wtc-v60-career
+- wtc-v60-career:backup
+- wtc-v60-career:previous
+- wtc-v60-career:preimport
+
+Exigences :
+- Ajouter explicitement :preimport au nettoyage.
+- Effectuer le nettoyage uniquement après confirmation réelle de la création de la nouvelle carrière.
+- Vérifier que l’interface ne propose plus de restauration provenant de l’ancienne carrière.
+- Vérifier qu’une ancienne carrière ne peut pas réapparaître après rechargement.
+- Si le nettoyage rencontre une erreur, gérer l’état de manière sûre et informer le joueur ; ne pas prétendre que les anciennes données ont été supprimées si ce n’est pas le cas.
+
+TESTS OBLIGATOIRES :
+- Préparer les quatre clés avec des contenus distincts.
+- Confirmer « Nouvelle carrière » et vérifier le nettoyage des quatre clés.
+- Recharger l’application et vérifier qu’aucune ancienne sauvegarde n’est restaurable.
+- Annuler la création et vérifier qu’aucune sauvegarde n’a été supprimée.
+- Simuler un échec de suppression et vérifier le comportement de l’application.
+
+3. AUDIT GLOBAL DE STABILITÉ — SANS AJOUT DE FONCTIONNALITÉS
+
+Vérifier les parcours existants et corriger uniquement les bugs confirmés qui empêchent de jouer ou risquent de faire perdre une carrière.
+
+A. Carrière et progression
+- Création d’une carrière.
+- Chargement et reprise d’une carrière existante.
+- Passage d’une saison à la suivante.
+- Progression du calendrier et des jours.
+- Inscription et participation aux tournois.
+- Qualifications et tableau principal.
+- Victoires, défaites, abandons si cette fonctionnalité existe.
+- Finalisation d’un match une seule fois.
+- Progression après chaque match et tournoi.
+- Classements et points cohérents avec les règles déjà présentes.
+
+B. Matchs
+- Lancement, déroulement et fin d’un match.
+- Victoire et défaite.
+- Formats de match déjà pris en charge.
+- Statistiques individuelles et par surface.
+- Absence de crash ou d’écran bloqué.
+- Aucun double enregistrement d’un résultat.
+- Vérifier que les résultats sont bien enregistrés dans la carrière.
+
+C. Sauvegardes
+- Sauvegarde automatique et manuelle si disponible.
+- Rechargement de la page.
+- Fermeture puis réouverture de l’application.
+- Export et import.
+- Restauration d’une sauvegarde.
+- Sauvegardes anciennes et migration.
+- Données manquantes, nulles, partielles ou corrompues.
+- Quota localStorage et échec d’écriture.
+- Ne jamais écraser une sauvegarde saine par des données invalides.
+
+D. PWA et fonctionnement hors ligne
+- Vérifier le service worker et la mise en cache.
+- Vérifier le démarrage hors ligne après une première installation en ligne.
+- Vérifier les mises à jour du cache et l’absence de fichiers incompatibles entre versions.
+- Vérifier qu’une mise à jour ne détruit pas la carrière locale.
+- Vérifier le comportement après fermeture et relance.
+
+E. Interface et expérience mobile
+- Vérifier les écrans sur petits écrans.
+- Vérifier les boutons, menus, modales et zones tactiles.
+- Vérifier l’absence de texte coupé, superposé ou illisible.
+- Vérifier les écrans de victoire et de défaite.
+- Vérifier les cartes de repos et d’entraînement.
+- Vérifier la lisibilité et la fluidité sur iPhone.
+- Ne pas modifier le style général sans raison fonctionnelle.
+
+4. TESTS ET PREUVES
+
+Les tests doivent exécuter réellement les parcours du jeu. Ne pas se limiter à rechercher des chaînes dans le code ou à vérifier la présence d’une fonction.
+
+- Installer toutes les dépendances nécessaires de manière reproductible.
+- Fournir les commandes exactes d’installation et de test.
+- Exécuter la suite complète depuis une extraction propre du ZIP livré.
+- Exécuter la suite complète au moins trois fois pour détecter les tests instables.
+- Fournir le nombre exact de tests lancés, réussis, échoués, ignorés et non exécutés.
+- Corriger les tests dépendant d’un dépôt Git si le ZIP livré n’en contient pas, ou documenter clairement cette dépendance.
+- Ajouter des tests de régression pour chacun des deux problèmes de sauvegarde.
+- Si un test ne démarre pas, le signaler comme non exécuté, jamais comme réussi.
+- Conserver les journaux ou sorties de tests utiles dans le rapport.
+
+5. TESTS SUR APPAREILS RÉELS
+
+Si possible, tester :
+- iPhone avec Safari.
+- PWA installée sur l’écran d’accueil iOS.
+- Android avec Chrome.
+- Ordinateur avec un navigateur récent.
+
+Pour chaque appareil, indiquer précisément :
+- appareil et système utilisés ;
+- navigateur et version ;
+- scénarios testés ;
+- résultats ;
+- problèmes rencontrés.
+
+Ne jamais prétendre avoir testé un appareil physique si cela n’a pas été fait. Si aucun appareil réel n’est disponible, le dire clairement et fournir une checklist de test manuel.
+
+6. NON-RÉGRESSION SPORTIVE
+
+Comparer la V10.5.4 à la V10.5.3 et confirmer qu’aucune modification non nécessaire n’a été apportée à :
+- probabilités des points et des matchs ;
+- caractéristiques et statistiques sportives ;
+- équilibrage des surfaces ;
+- classements ;
+- points WTT ;
+- calendrier et progression ;
+- règles des tournois ;
+- logique de carrière.
+
+Toute modification de ce type doit être justifiée par un bug bloquant confirmé et soumise à validation avant d’être conservée. La priorité est la stabilité, pas le rééquilibrage.
+
+7. LIVRABLES OBLIGATOIRES
+
+Fournir :
+1. world-tennis-career-v10.5.4.zip — archive complète, autonome et testable.
+2. CHANGELOG-V10.5.4.md.
+3. AUDIT-V10.5.4.md.
+4. Rapport final détaillant chaque bug corrigé.
+5. Liste exacte des fichiers modifiés et raison de chaque modification.
+6. Commandes d’installation et de test.
+7. Résultats détaillés des trois exécutions de la suite complète.
+8. Liste des tests non exécutés et explication.
+9. Résultats des tests sur appareils réels, ou mention explicite qu’ils n’ont pas été réalisés.
+10. Confirmation que l’archive V10.5.3 originale a été conservée intacte.
+
+8. CRITÈRES D’ACCEPTATION DE LA V10.5.4
+
+La V10.5.4 ne sera considérée comme stable que si :
+- un import est annulé lorsque la sauvegarde :preimport ne peut pas être écrite et vérifiée ;
+- la carrière actuelle reste intacte après tout échec d’import ;
+- « Nouvelle carrière » supprime bien les quatre anciennes clés après confirmation ;
+- aucune ancienne carrière ne peut réapparaître après rechargement ;
+- les parcours principaux de carrière, tournoi, match et sauvegarde fonctionnent ;
+- les tests sont reproductibles depuis le ZIP livré ;
+- les trois exécutions complètes ne présentent aucun échec inexpliqué ;
+- aucune régression sportive ou de progression n’est détectée.
+
+OBJECTIF FINAL
+
+Je veux pouvoir jouer à WORLD TENNIS CAREER durablement : créer une carrière, jouer de nombreux matchs et tournois, progresser sur plusieurs saisons, fermer le jeu et revenir plus tard sans perdre ma progression.
+
+La priorité absolue est un jeu fiable, stable et agréable à jouer. La commercialisation n’est pas l’objectif de cette version.
+
+Ne publie, ne déploie et ne remplace aucune version en ligne sans mon autorisation explicite.

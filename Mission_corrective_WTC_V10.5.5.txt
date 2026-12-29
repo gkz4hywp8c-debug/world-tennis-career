@@ -1,0 +1,151 @@
+MISSION CORRECTIVE — WORLD TENNIS CAREER V10.5.5
+OBJECTIF : CORRECTION DES BUGS DE GAMEPLAY ET AMÉLIORATION DE L’INTERFACE MOBILE
+
+À partir de la V10.5.4, prépare une V10.5.5 corrective.
+
+RÈGLES ABSOLUES
+- Conserver une copie intacte de la V10.5.4.
+- Travailler sur une branche séparée.
+- Ne supprimer aucune fonctionnalité.
+- Ne pas repartir de zéro.
+- Ne modifier ni les probabilités, ni les classements, ni les points WTT, ni l’équilibrage du moteur sportif.
+- Ne pas ajouter de nouvelles fonctionnalités.
+- Ne publier aucune version sans mon autorisation explicite.
+
+1. BUG PRIORITAIRE — LANCEMENT AUTOMATIQUE DU MATCH SUIVANT
+
+PROBLÈME :
+Quand je gagne un match, le jeu relance automatiquement un autre match.
+
+COMPORTEMENT SOUHAITÉ :
+- Après chaque victoire ou défaite, afficher normalement l’écran de résultat.
+- Ne jamais lancer automatiquement le match suivant.
+- Laisser le joueur revenir à l’accueil, consulter ses statistiques, son calendrier ou sa carrière.
+- Le joueur doit décider lui-même quand commencer le prochain match.
+- Si un bouton « Match suivant » existe, il doit être déclenché volontairement.
+- Ne pas bloquer la progression du calendrier ou des tournois.
+- Ne jamais enregistrer deux fois le même résultat.
+
+TESTS :
+- Gagner un match.
+- Perdre un match.
+- Terminer un match de tournoi.
+- Vérifier qu’aucun autre match ne démarre automatiquement.
+- Vérifier que le joueur peut reprendre le prochain match manuellement.
+
+2. INTERFACE — ESPACEMENT DES CARTES ÉNERGIE, FATIGUE ET XP
+
+PROBLÈME :
+Les trois cartes Énergie, Fatigue et XP sont trop proches du grand bloc situé au-dessus.
+
+CORRECTION :
+- Ajouter un espace vertical régulier entre le grand bloc et les trois cartes.
+- Harmoniser les marges.
+- Conserver les couleurs, les bordures et le style actuel.
+- Vérifier l’affichage sur iPhone.
+
+3. INTERFACE — ESPACE VIDE EXCESSIF
+
+PROBLÈME :
+Un grand espace vide apparaît dans l’interface.
+
+CORRECTION :
+- Identifier précisément le conteneur responsable.
+- Réduire uniquement l’espace inutile.
+- Réorganiser les éléments pour obtenir une interface plus compacte.
+- Ne pas supprimer de contenu utile.
+- Vérifier les différentes tailles d’écran.
+
+4. INTERFACE — BOUTON ÉCRASÉ ET COLLÉ AU TEXTE
+
+PROBLÈME :
+Un bouton est écrasé et trop proche du texte situé à côté ou en dessous.
+
+CORRECTION :
+- Corriger sa hauteur et ses dimensions.
+- Empêcher sa compression par le conteneur parent.
+- Ajouter une marge suffisante entre le bouton et le texte.
+- Vérifier que le texte ne chevauche jamais le bouton.
+- Conserver une zone tactile confortable.
+
+5. INTERFACE — BOUTONS TROP PROCHES DES TEXTES
+
+PROBLÈME :
+Sur l’écran de match, les boutons Retour, 2D, Son et Pause sont trop proches des textes SETS, JEUX et POINTS situés en dessous.
+
+CORRECTION :
+- Revoir la disposition verticale.
+- Ajouter un espacement clair entre les boutons et les libellés.
+- Éviter tout chevauchement.
+- Garder les boutons accessibles sur iPhone.
+- Vérifier les affichages portrait et paysage si ces modes sont pris en charge.
+
+6. ERREUR — IMPORT ANNULÉ
+
+MESSAGE OBSERVÉ :
+« Import annulé : impossible de sécuriser une copie de restauration de votre carrière actuelle. Réessayez après avoir libéré de l'espace de stockage. »
+
+PROBLÈME :
+Je ne sais pas pourquoi ce message apparaît.
+
+CORRECTION ET INVESTIGATION :
+- Identifier la cause exacte de l’échec de sauvegarde.
+- Vérifier le quota localStorage, la taille des données, les erreurs d’écriture et les éventuelles clés corrompues.
+- Vérifier si plusieurs sauvegardes inutiles occupent trop d’espace.
+- Vérifier le fonctionnement de :preimport.
+- Proposer une gestion sûre du stockage si nécessaire.
+- Ne jamais supprimer automatiquement une sauvegarde valide pour libérer de l’espace.
+- Ne jamais continuer un import si la sauvegarde de restauration n’est pas garantie.
+- Afficher un message plus précis selon la cause réelle de l’erreur.
+
+TESTS :
+- Import avec stockage disponible.
+- Import avec stockage presque plein.
+- Import avec quota dépassé.
+- Import avec sauvegarde existante volumineuse.
+- Vérifier que la carrière actuelle n’est jamais perdue.
+
+7. INTERFACE — SUPPRESSION DE L’IMAGE DERRIÈRE LE NOM DU JOUEUR
+
+PROBLÈME :
+Une image ou un filigrane WORLD TENNIS CAREER apparaît derrière le nom du joueur sur sa fiche.
+
+CORRECTION :
+- Supprimer cette image d’arrière-plan à côté et derrière le nom.
+- Garder le nom du joueur parfaitement lisible.
+- Conserver les autres éléments de la fiche.
+- Ne pas supprimer le logo de l’application ailleurs.
+
+8. TESTS GÉNÉRAUX ET NON-RÉGRESSION
+
+Tester :
+- Création et reprise d’une carrière.
+- Victoire et défaite.
+- Fin de match et passage au match suivant manuel.
+- Tournois et progression.
+- Statistiques, énergie, fatigue et XP.
+- Import, export et restauration.
+- Affichage mobile sur iPhone.
+- Navigation entre les cinq onglets.
+- Sauvegarde après fermeture et réouverture.
+
+Les tests doivent exécuter réellement les parcours concernés, pas seulement rechercher des textes dans le code.
+
+Exécuter la suite complète trois fois depuis une extraction propre du ZIP et fournir les résultats exacts.
+
+9. LIVRABLES
+
+Fournir :
+1. world-tennis-career-v10.5.5.zip
+2. CHANGELOG-V10.5.5.md
+3. AUDIT-V10.5.5.md
+4. Liste des fichiers modifiés.
+5. Résultats détaillés des tests.
+6. Captures avant/après des corrections visuelles.
+7. Liste des problèmes non résolus.
+
+CRITÈRE FINAL
+
+La V10.5.5 doit être plus propre visuellement, ne plus lancer de match automatiquement après une victoire, et permettre un import fiable sans risque de perte de carrière.
+
+Ne touche pas au moteur sportif et ne publie rien sans mon accord explicite.

@@ -1,0 +1,128 @@
+MISSION PRIORITAIRE — WORLD TENNIS CAREER V10.5.1 — STABILITY FIX
+
+RÔLE Tu es Nova, responsable de l’audit technique indépendant et de la
+coordination du développement. Utilise Grok Build pour coder les
+corrections. Le projet existant doit être conservé : aucune
+reconstruction depuis zéro.
+
+PROJET - Version source : V10.5.0 - Version cible : V10.5.1 - Jeu :
+WORLD TENNIS CAREER - Type : simulation et gestion de carrière de
+tennis - Plateforme prioritaire : iPhone / Safari iOS - Technologie :
+JavaScript, HTML, CSS, PWA, fonctionnement hors connexion
+
+RÈGLES ABSOLUES 1. Ne pas repartir de zéro. 2. Conserver une copie
+intégrale et intacte de V10.5.0. 3. Travailler sur une branche séparée.
+4. Ne supprimer aucune fonctionnalité existante. 5. Ne pas modifier
+inutilement le moteur de simulation, les probabilités, les classements
+ou les points ATP. 6. Préserver la compatibilité avec les anciennes
+sauvegardes. 7. Ne jamais prétendre qu’un test a réussi sans l’avoir
+réellement exécuté. 8. Ne pas masquer un bug pour faire passer un test.
+9. Ne fusionner aucune modification sans rapport de validation. 10. En
+cas d’incertitude, documenter le risque au lieu d’inventer une
+conclusion.
+
+1 — BUG CRITIQUE : FINALISATION DES MATCHS Dans completeMatch(), le code
+calcule playedRound, mais utilise activeRound dans l’appel à
+recordCompletedMatch(). activeRound semble ne pas être déclarée et peut
+provoquer : ReferenceError: activeRound is not defined
+
+Conséquences possibles : plantage en fin de match, résultat non
+enregistré, statistiques non actualisées, tournoi bloqué.
+
+Travail demandé : - Examiner toute la fonction completeMatch() et la
+chaîne d’appel jusqu’à recordCompletedMatch(). - Vérifier les arguments
+et utiliser la variable de tour réellement disponible, probablement
+playedRound, après confirmation du flux. - Vérifier l’ordre des
+opérations et la gestion des erreurs. - Garantir qu’un match ne puisse
+pas être enregistré deux fois. - Vérifier la mise à jour des
+statistiques, du classement, des points et de la progression du
+tournoi. - Tester victoire, défaite, qualifications, tableau principal
+et fin de tournoi. Ne te limite pas à remplacer le nom de variable :
+audite toute la finalisation du match.
+
+2 — SAUVEGARDES ET IMPORTATION Auditer validateSaveData(), persist(),
+l’importation/exportation, les copies de secours et la restauration.
+
+Problèmes à examiner : - player.stats vide ou incomplet, par exemple
+{} - valeurs négatives ou incohérentes de saison et de journée -
+propriétés manquantes et types incorrects - données corrompues ou
+fichiers excessivement volumineux - échec de localStorage.setItem() -
+restauration et importation qui risquent d’écraser une carrière valide
+
+Exigences : - Rejeter proprement les sauvegardes invalides. - Ne jamais
+détruire la sauvegarde existante avant validation complète de la
+nouvelle. - Prévoir une restauration sûre. - Vérifier les anciennes
+versions de sauvegarde et leur migration. - Ajouter des tests ciblés
+pour chaque cas.
+
+3 — SERVICE WORKER ET CACHE Auditer sw.js : - attendre correctement les
+opérations asynchrones ; - utiliser event.waitUntil() lorsque nécessaire
+; - éviter les écritures de cache lancées sans être suivies ; - éviter
+les caches incomplets et les anciennes versions persistantes ; -
+vérifier installation, activation, mise à jour et fonctionnement hors
+connexion ; - ne jamais supprimer les données de carrière pendant une
+mise à jour.
+
+4 — TESTS OBLIGATOIRES Créer ou compléter des tests reproductibles.
+
+A. Matchs : - victoire et défaite ; - match en trois sets et cinq sets
+si applicable ; - qualifications et tableau principal ; - fin de tournoi
+; - double appel de finalisation ; - vérification de l’historique et des
+statistiques.
+
+B. Carrière : - progression entre saisons ; - progression Futures vers
+catégories supérieures ; - mise à jour des classements et points ; -
+conservation de l’historique ; - absence de régression dans les
+mécaniques existantes.
+
+C. Sauvegardes : - import valide et invalide ; - données manquantes ou
+corrompues ; - stockage saturé ; - restauration après fermeture ; -
+compatibilité des anciennes sauvegardes.
+
+D. Mobile : - Safari iOS ; - fermeture ou interruption pendant un match
+; - retour après verrouillage ; - mise à jour PWA ; - fonctionnement
+hors connexion.
+
+Ne présente pas les tests automatisés comme une preuve de compatibilité
+réelle sur iPhone. Les essais physiques doivent être signalés
+séparément.
+
+5 — CORRECTIONS VISUELLES Vérifier : - espacement des cartes Repos et
+Entraînement ; - couleurs cyan des éléments 3D ; - écrans de victoire et
+de défaite ; - résumé de match ; - cohérence de l’interface mobile. Ne
+modifier le design que si l’amélioration est justifiée et ne provoque
+aucune régression.
+
+6 — MÉTHODE DE TRAVAIL 1. Sauvegarder V10.5.0 intégralement. 2. Auditer
+les fichiers concernés et reproduire les bugs. 3. Documenter les causes
+exactes avec chemins et lignes. 4. Corriger avec Grok Build sur une
+branche séparée. 5. Exécuter tests unitaires, intégration et régression.
+6. Répéter les tests susceptibles d’être intermittents. 7. Vérifier les
+fonctionnalités non modifiées. 8. Examiner le diff complet avant
+livraison. 9. Générer l’archive complète V10.5.1.
+
+7 — LIVRABLES OBLIGATOIRES Fournir : - archive ZIP complète V10.5.1 ; -
+changelog détaillé ; - rapport d’audit avant/après ; - liste des
+fichiers modifiés ; - bugs reproduits, corrigés et non résolus ; -
+commandes et résultats réels des tests ; - nombre de tests réussis,
+échoués, ignorés ; - tests manuels restant à réaliser ; - confirmation
+explicite des essais réellement effectués sur iPhone, ou mention « non
+testés sur appareil physique ».
+
+8 — CRITÈRES DE VALIDATION La version ne peut être déclarée stabilisée
+que si : - aucun crash en fin de match ; - résultats enregistrés
+exactement une fois ; - statistiques et progression correctement mises à
+jour ; - sauvegardes valides et restaurables ; - anciennes carrières
+compatibles ; - cache et mise à jour PWA fiables ; - aucune régression
+critique ; - tests reproductibles réussis.
+
+RAPPORT FINAL Présenter : 1. note technique indicative sur 10, avec
+justification ; 2. bugs identifiés ; 3. bugs corrigés ; 4. bugs encore
+présents ; 5. résultats des tests réellement exécutés ; 6. état de
+compatibilité iPhone ; 7. avis sur la stabilité commerciale.
+
+OBJECTIF Livrer une V10.5.1 réellement plus fiable que V10.5.0. La
+priorité absolue est de protéger les carrières des joueurs et de
+garantir qu’un match terminé soit correctement enregistré. Ne pas
+ajouter de nouvelles fonctionnalités pendant cette mission de
+stabilisation.

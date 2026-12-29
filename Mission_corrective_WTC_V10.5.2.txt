@@ -1,0 +1,69 @@
+MISSION CORRECTIVE — WORLD TENNIS CAREER V10.5.2
+
+La V10.5.1 est une bonne avancée, mais je ne valide pas encore sa publication.
+
+Prépare une V10.5.2 corrective en conservant intégralement la V10.5.1 comme sauvegarde. Travaille sur une branche séparée et ne remplace jamais l’archive originale.
+
+CORRECTIONS OBLIGATOIRES
+
+1. BUG DES STATISTIQUES
+Une sauvegarde contenant player.stats = {} est acceptée, mais migrateSaveData ne recrée pas tous les champs nécessaires. La fin du match peut alors provoquer une erreur TypeError dans applyMatchResult sur stats.bySurface.
+- Recréer tous les champs et sous-champs statistiques nécessaires avec des valeurs par défaut valides.
+- Vérifier les structures bySurface, streak, bestStreak et prizeMoney, ainsi que tout autre champ réellement utilisé par le jeu.
+- Tester la migration d’une sauvegarde avec stats absent, null, vide ou partiellement renseigné.
+- Après migration, lancer et terminer réellement un match.
+- Vérifier l’affichage des statistiques et l’absence d’erreur dans la console.
+
+2. SAUVEGARDE APRÈS IMPORT
+Après un import valide, persist() peut écraser la copie :backup avec la carrière importée.
+- Conserver l’ancienne carrière dans une sauvegarde de restauration distincte avant l’import.
+- Ne pas remplacer cette sauvegarde de restauration par la carrière importée.
+- Vérifier qu’elle reste disponible après rechargement de l’application.
+- Tester le parcours complet : carrière existante → import valide → rechargement → restauration de l’ancienne carrière.
+- Vérifier également le comportement en cas d’import invalide ou d’échec d’écriture (quota localStorage).
+
+3. VALIDATION ET COMPATIBILITÉ DES SAUVEGARDES
+- Clarifier et corriger le traitement de dayIndex = -1 selon les règles attendues du jeu.
+- Préserver la compatibilité des anciennes sauvegardes sans season ou dayIndex lorsque ces champs doivent être initialisés par migration.
+- Tester les valeurs absentes, nulles, négatives, de mauvais type et hors limites.
+- Ne jamais écraser une sauvegarde valide par une sauvegarde invalide ou partiellement migrée.
+
+4. TESTS RÉELS OBLIGATOIRES
+Ajouter et exécuter des tests fonctionnels, et pas seulement des vérifications de présence de texte dans le code.
+Inclure au minimum :
+- Migration de sauvegardes avec statistiques absentes, nulles, vides ou incomplètes.
+- Finalisation réelle d’un match après migration.
+- Victoire et défaite.
+- Protection contre la double finalisation d’un match.
+- Import valide, import invalide et restauration après rechargement.
+- Échec d’écriture et quota localStorage.
+- Sauvegarde et rechargement d’une carrière.
+- Compatibilité des anciennes sauvegardes.
+- Vérification des classements, points et progression pour confirmer qu’ils n’ont pas été modifiés.
+
+Fournir les commandes exactes utilisées et les résultats exacts de chaque suite de tests. Ne pas annoncer un test comme réussi s’il n’a pas réellement été exécuté.
+
+5. DOCUMENTATION
+- Mettre à jour README.md en V10.5.2.
+- Ajouter un changelog précis.
+- Lister les fichiers modifiés et expliquer brièvement chaque modification.
+- Mettre à jour le rapport d’audit avec les bugs corrigés, les risques restants et les tests effectués.
+
+CONTRAINTES STRICTES
+- Ne créer aucune nouvelle fonctionnalité.
+- Ne pas modifier les probabilités, l’équilibrage, les classements, les points WTT ou les règles de progression.
+- Ne pas refondre le moteur de tennis.
+- Ne supprimer aucune fonctionnalité existante.
+- Préserver l’intégralité de la V10.5.1 dans une copie intacte.
+- Limiter les modifications au strict nécessaire pour corriger les problèmes identifiés.
+
+LIVRABLES
+1. Archive ZIP complète et fonctionnelle : world-tennis-career-v10.5.2.zip
+2. CHANGELOG-V10.5.2.md
+3. AUDIT-V10.5.2.md
+4. Rapport final avec la liste des fichiers modifiés.
+5. Résultats exacts des tests et commandes utilisées.
+6. État explicite des tests sur iPhone physique : réalisés ou non réalisés. Ne jamais prétendre qu’un appareil réel a été testé si ce n’est pas le cas.
+
+CRITÈRE DE VALIDATION
+La V10.5.2 ne sera considérée comme prête que si les scénarios de migration, de fin de match, d’import, de restauration et de sauvegarde passent réellement, sans régression sur le gameplay, les classements, les points ou la progression.
