@@ -96,7 +96,7 @@ def main():
         stability = stability_path.read_text(encoding="utf-8")
         stability = stability.replace(
             "assert.match(app, /function persist\\(\\)\\{if\\(!state\\)return false/);",
-            r"assert.match(app, /function persist\\(\\)\\{\\s*if\\(!state\\)return false/);"
+            "assert.match(app, /function persist\\(\\)\\{\\s*if\\(!state\\)return false/);"
         )
         stability_path.write_text(stability, encoding="utf-8")
 
