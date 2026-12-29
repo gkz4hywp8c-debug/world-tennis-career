@@ -89,7 +89,7 @@ def main():
         ] + list((app_root / "tests").rglob("*.mjs"))
         for path in targets:
             text = path.read_text(encoding="utf-8")
-            text = text.replace("10.5.5", "10.5.6").replace("v1055", "v1056")
+            text = text.replace("10.5.5", "10.5.6").replace(r"10\\.5\\.5", r"10\\.5\\.6").replace("v1055", "v1056")
             path.write_text(text, encoding="utf-8")
 
         (app_root / "README.md").write_text("""# World Tennis Career V10.5.6
