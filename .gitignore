@@ -1,0 +1,14 @@
+# Sauvegardes de carrière / exports locaux : ne jamais publier
+saves/
+backups/
+**/*saison-*.json
+**/*career-save*.json
+**/*.save.json
+**/*.backup.json
+
+# Dépendances et sorties locales
+node_modules/
+coverage/
+dist/
+.DS_Store
+Thumbs.db
