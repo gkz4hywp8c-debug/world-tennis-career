@@ -3,21 +3,27 @@
 Base étudiée : `fix/lot-3a-v10.5.7`. **Aucun fichier du jeu n'est modifié** : ce rapport est le seul ajout.
 Relevés faits dans le code et dans Chromium, sur un écran de 390 × 844. Rien n'a été testé sur un vrai iPhone ni dans Safari.
 
-## 1. À décider avant de commencer
+Version 2 : intègre la « Spécification complète — tutoriel interactif de premier lancement ».
 
-**Le joueur ne frappe pas la balle lui-même dans WORLD TENNIS CAREER.** Service, coups droits, revers et déplacements sont joués automatiquement et animés. Il n'existe aucun bouton pour servir, frapper ou se déplacer.
+## 1. Ce que la spécification a tranché, et ce qui reste à décider
 
-Le tutoriel peut donc **montrer et expliquer** ces gestes, puis faire **essayer les vraies commandes** : plan de jeu, pause, vitesse, moments forts, vue 2D/3D, son, « Finir ». Ajouter des coups contrôlés au doigt serait un nouveau système de jeu, avec un effet sur les probabilités de victoire. Je ne le propose pas ici.
+**Tranché par la spécification**
+- Commandes réelles uniquement : aucun coup manuel inventé.
+- Ordre : bienvenue, création, onglets, joueur, tennis, saison, fin.
+- Arrivée sur l'Accueil, sans inscription automatique.
+- Onglets principaux un par un, menu « Plus » par groupes.
+- Rien d'imposé aux joueurs existants ; tutoriel et ses trois parties accessibles depuis les Options.
 
-| N° | Décision | Ma recommandation |
+**Reste à décider**
+
+| N° | Sujet | Ma recommandation |
 |---|---|---|
-| T1 | Gestes de tennis | Les montrer au ralenti et faire essayer les vraies commandes, sans créer de coups manuels |
-| T2 | Ordre | Bienvenue → création du joueur → visite des onglets → match d'entraînement |
-| T3 | Après le tutoriel, ou après « Passer » | Arriver sur l'Accueil, avec un bouton « Jouer mon premier tournoi ». Plus d'inscription automatique |
-| T4 | Longueur de la visite | Les 5 onglets principaux un par un, puis les 11 pages du menu « Plus » par groupes |
-| T5 | Joueurs ayant déjà une carrière | Aucun lancement automatique, seulement « Voir le tutoriel » dans les Options |
+| S1 | **Exercices service, coups et déplacements.** La spécification demande de les « faire essayer », mais le jeu n'a **aucune commande** pour servir, frapper ou se déplacer : tout est joué et animé automatiquement | Le joueur lance chaque démonstration, l'observe et la rejoue ; il essaie ensuite pour de vrai le plan de jeu, la pause, la vitesse, les moments forts, la vue et « Finir » |
+| S2 | **Un test existant exige l'inscription automatique** au premier tournoi (`tests/mobile-experience.test.mjs`, « un nouveau joueur est automatiquement inscrit »). Votre nouvelle règle dit l'inverse | Autoriser le remplacement des deux lignes de ce test qui cherchent ce code par une vérification plus forte : aucune inscription, aucun débit, arrivée sur l'Accueil. Le reste du test est conservé. L'autre solution serait de garder du code inutilisé pour le satisfaire |
+| S3 | **Deux boutons pour la même action** : « Commencer mon aventure » et « Découvrir le jeu » mèneraient tous deux au parcours guidé | Garder « Commencer mon aventure » et « Passer le tutoriel » |
+| S4 | **Classement et points à défendre** : leurs règles peuvent changer selon votre décision sur D7 | Écrire les textes de l'étape 6 après cette décision |
 
-T3 a un effet concret. Aujourd'hui, « Créer mon joueur et jouer » inscrit au premier tournoi sans demander. Lors du relevé, le joueur partait pour les États-Unis et **125 € de déplacement étaient déjà débités** à son arrivée dans le match. Avec T3, c'est lui qui choisit ; le coût ne change pas.
+L'inscription automatique a aujourd'hui un coût : lors du relevé, le joueur partait pour les États-Unis et **125 € de déplacement étaient déjà débités** à son arrivée dans le match.
 
 ## 2. Fonctionnement actuel
 
@@ -48,52 +54,106 @@ Sur ordinateur, la barre du bas est remplacée par une barre en haut : le guide 
 
 **Visite et sauvegarde** : après la création, j'ai mis le match en pause puis ouvert les 15 autres pages. La comparaison des sauvegardes ne montre **aucune différence**. Visiter est donc sans effet. En revanche, les boutons présents dans les pages (se reposer, s'entraîner, recruter…) agissent sur la carrière : ils devront être bloqués pendant la visite.
 
-## 3. Parcours proposé
+## 3. Parcours détaillé
 
-19 étapes. L'indicateur affiche la partie et l'étape, par exemple « Visite · 3/9 ». « Quitter » est toujours visible.
+L'indicateur affiche « Étape 3 sur 7 », avec une petite barre pour l'avancement dans l'étape. Chaque bulle propose « Retour » et « Passer ». Deux exceptions : aucun retour avant une création de joueur déjà validée, ni au milieu d'un point.
 
-### Partie A — Bienvenue (1 étape)
+Le bouton « Passer » ouvre un choix clair : **« Continuer plus tard »** (reprise proposée) ou **« Passer le tutoriel »** (plus jamais proposé automatiquement).
 
-Logo, puis un texte court : « Créez votre joueur, choisissez vos tournois, gérez votre énergie et votre argent, et montez au classement mondial. » Trois lignes présentent le parcours : créer son joueur, visiter le jeu, jouer un match d'entraînement.
-Boutons : **« Commencer le tutoriel »** et **« Passer »**.
+### Étape 1 — Bienvenue
 
-La création du joueur, inchangée, vient ensuite : les onglets ont besoin d'une carrière pour afficher un contenu réel.
+- Titre : WORLD TENNIS CAREER. Phrase : « Un joueur. Une carrière. Un objectif : devenir une légende du tennis. »
+- Six promesses très courtes, une icône chacune : créer, participer, progresser, développer, gagner, durer.
+- Fond de court déjà présent dans le jeu, sans animation d'attente.
 
-### Partie B — Visite des onglets (9 étapes)
+### Étape 2 — Création du joueur
 
-| Étape | Élément mis en évidence | Action demandée | Message résumé |
-|---|---|---|---|
-| B1 | Fiche d'accueil | Suivant | Votre rang, vos points, votre énergie, votre argent |
-| B2 | Onglet Calendrier | Toucher l'onglet | C'est ici que l'on choisit un tournoi, un seul par semaine |
-| B3 | Préparation | Suivant | Repos, entraînement ou plan : une préparation par semaine |
-| B4 | Onglet Entraînement | Toucher l'onglet | Améliorer un geste coûte de l'énergie et de l'argent ; le repos rend de l'énergie |
-| B5 | Onglet Carrière | Toucher l'onglet | Solde, sponsor, équipe, journal financier |
-| B6 | Bouton « Plus » | Toucher le bouton | Toutes les autres pages sont ici |
-| B7 | Groupes Carrière et Compétition | Toucher « Classement » | Joueur, Statistiques, Historique, Objectifs, Classement, Race WTT, Palmarès, Rivalités : une phrase par page |
-| B8 | Groupes Médias et Réglages | Suivant | Actualités, Options, Mentions légales, et l'export de la sauvegarde |
-| B9 | Onglet Match | Toucher l'onglet | « Passons sur le court » : ouvre l'entraînement, pas un match de carrière |
+1. L'écran actuel, inchangé : nom, nationalité, style de jeu, et personnalisation avancée (année de naissance, main, revers, taille, poids).
+2. Une aide au-dessus du formulaire, sans le masquer. Le jeu ne permet pas de choisir ses caractéristiques de départ : elles sont annoncées, pas présentées comme un choix.
+3. Après validation, présentation du profil **lue dans la carrière créée** : qualités, rang de départ, énergie, solde.
 
-### Partie C — Match d'entraînement (8 étapes)
+Aucun bonus. La création normale sert dans tous les cas, que le tutoriel soit suivi ou passé.
 
-Adversaire fictif « Partenaire d'entraînement ». Bandeau permanent : **« Entraînement — rien n'est enregistré »**.
+### Étape 3 — Visite des onglets
 
-| Étape | Contenu | Le joueur… |
+| Élément mis en évidence | Le joueur… | Idée transmise |
 |---|---|---|
-| C1 Score | 15, 30, 40, jeu ; égalité et avantage ; 6 jeux et 2 d'écart ; jeu décisif à 6-6 | touche la colonne « Jeux » du tableau |
-| C2 Service | Un point servi. Le repère à côté du nom indique le serveur ; deux fautes donnent le point à l'adversaire | touche « Voir un service » |
-| C3 Coup droit, revers | Deux échanges, chacun annoncé à l'écran au moment de la frappe | lance chaque démonstration |
-| C4 Déplacements | Le joueur se replace seul ; sa position de départ dépend du plan | compare Fond de court et Service-Volée |
-| C5 Plan de jeu | La vraie « Causerie express » et ses 3 plans | choisit un plan, puis voit un point |
-| C6 Commandes | Pause, vitesse, moments forts, 2D/3D | utilise Pause puis Vitesse |
-| C7 À vous | Fin de set à partir d'une situation annoncée, 5 jeux à 4 | joue librement et peut utiliser « Finir » |
-| C8 Après un vrai match | Points, argent, XP et fatigue apparaissent dans un vrai tournoi, **pas ici** | touche « Suivant » |
+| Onglet Accueil | touche l'onglet | Rang, points, énergie, argent et état du joueur |
+| Onglet Calendrier | touche l'onglet | Les tournois de la semaine |
+| Onglet Match | touche l'onglet | Le court. Sans tournoi en cours, il n'y a pas de match à jouer |
+| Onglet Entraînement | touche l'onglet | Séances, repos, récupération |
+| Onglet Carrière | touche l'onglet | Solde, sponsor, équipe, journal financier, sauvegarde |
+| Bouton « Plus » | touche le bouton | Toutes les autres pages |
+| Groupe Carrière | touche « Joueur » | Joueur, Statistiques, Historique, Objectifs |
+| Groupe Compétition | touche « Classement » | Classement, Race WTT, Palmarès, Rivalités |
+| Groupes Médias et Réglages | touche « Suivant » | Actualités, Options, Mentions légales |
 
-- Un set complet dure 56 points en valeur médiane (de 29 à 100 sur 300 sets simulés). D'où le départ à 5-4 en C7. Le résultat n'est pas truqué : le joueur peut perdre.
-- En C3, un échange contenant le geste voulu est sélectionné. Il est présenté comme une démonstration.
+Les groupes sont ceux du jeu. Ils diffèrent des groupes indicatifs de la spécification : par exemple, le Palmarès est dans « Compétition » et l'Entraînement est un onglet principal.
 
-### Partie D — Fin (1 étape)
+### Étape 4 — Comprendre son joueur
 
-« Vous êtes prêt. » Boutons : **« Jouer mon premier tournoi »** (avec le coût du voyage indiqué) et **« Aller à l'accueil »**. Lors d'une relecture, seul le retour à l'accueil est proposé.
+Valeurs réelles du joueur créé, textes du jeu, aucun bouton d'action actif.
+
+| Élément | Où | Ce qui est dit, conforme au moteur |
+|---|---|---|
+| Énergie | Accueil | À 90 % ou plus, vous jouez à votre niveau. En dessous, vous perdez des points ; sous 60 %, gros handicap |
+| Forme | Accueil | Entre 36 et 64, peu d'effet. Haute, elle avantage ; basse, elle handicape |
+| Stress | Accueil | Jusqu'à 20, aucun effet. Au-dessus, le handicap augmente. Chaque jour de repos le baisse de 9 |
+| Confiance | Accueil | Même lecture que la forme ; elle remonte en gagnant |
+| Caractéristiques | Plus › Joueur | Qualités techniques, physiques et mentales. Les améliorer coûte des **XP**, gagnés en match |
+| Entraînement | Onglet Entraînement | Une séance coûte de l'**argent** et de l'énergie, **pas des XP** |
+| Repos | Onglet Entraînement | Rend de l'énergie et fait avancer le calendrier |
+
+Stress, forme et confiance ont des défauts connus, réservés au lot 3B. Si ce lot change leurs règles, ces textes devront suivre.
+
+### Étape 5 — Apprendre à jouer
+
+Bandeau permanent : **« Entraînement — rien n'est enregistré »**.
+
+| Exercice | Contenu | Le joueur… |
+|---|---|---|
+| 1. Service | Le repère à côté du nom indique le serveur. Une première faute donne une seconde balle ; deux fautes donnent le point | lance un service et lit le résultat |
+| 2. Coups | Coup droit et revers, annoncés à la frappe. Ce sont deux qualités distinctes de la fiche joueur | lance chaque démonstration |
+| 3. Déplacements | Le joueur se replace seul ; sa position de départ dépend du plan | compare Fond de court et Service-Volée |
+| 4. Tactique | La vraie « Causerie express » et ses 3 plans, puis les commandes Pause, Vitesse, Moments forts et 2D/3D | choisit un plan et utilise chaque commande |
+| 5. Score | 15, 30, 40, égalité, avantage ; set à 6 jeux avec 2 d'écart ; jeu décisif à 6-6, en 7 points avec 2 d'écart ; match en 2 sets gagnants, 3 en Majeur | repère Sets, Jeux et Points au tableau |
+| Match final | Fin de set à partir d'une situation annoncée : 5 jeux à 4 | joue librement, avec toutes les commandes |
+
+- Un set complet dure 56 points en valeur médiane (29 à 100, sur 300 sets simulés). D'où le départ à 5-4.
+- Le résultat n'est pas truqué : le joueur peut perdre.
+- Dans l'exercice 2, un échange contenant le geste voulu est sélectionné et présenté comme une démonstration.
+
+### Étape 6 — Comprendre la saison
+
+| Sujet | Écran réel | Ce qui est dit |
+|---|---|---|
+| Classement mondial | Classement | Il ouvre l'accès aux tournois. Les points comptent un an, puis disparaissent |
+| Points à défendre | Calendrier | Les points des quatre prochaines semaines qui vont expirer. Zéro pour un nouveau joueur |
+| Race | Race WTT | Points de la saison uniquement. Les huit premiers vont aux WTT Finals |
+| Tournois | Calendrier | Futures, Contender, WTT 250, 500, 1000, Majeurs, WTT Finals, avec les conditions d'accès **lues dans les données du jeu** |
+| Une semaine | Calendrier | Un seul tournoi par semaine ; le voyage peut coûter de l'argent ; le repos fait passer des jours |
+| Abandon | Calendrier | Compte comme une élimination au tour atteint : les points déjà acquis sont gardés |
+| Objectifs | Objectifs | Ceux de la saison, avec leur récompense, et ceux de la carrière |
+
+Aucun résultat ni classement fictif n'est affiché.
+
+### Étape 7 — Fin
+
+Titre : « C'est ton moment. » Message : « Ta carrière commence maintenant. Le circuit professionnel t'attend. À toi d'écrire ton histoire. »
+Un seul bouton : **« Accéder à ma carrière »**, vers l'Accueil normal. Ni inscription, ni dépense, ni match, ni jour écoulé.
+
+À l'arrivée, l'Accueil propose déjà « Prochain match ». Ce bouton **inscrit directement** au tournoi conseillé et paie le voyage, sans montrer le prix. L'étape 6 le dira clairement, car c'est probablement la première action du joueur. Le bouton lui-même n'est pas modifié.
+
+### Parties séparées, depuis Options
+
+| Accès | Contenu |
+|---|---|
+| Découvrir les menus | Étape 3 |
+| Apprendre à jouer | Étape 5 |
+| Comprendre le mode carrière | Étapes 4 et 6 |
+| Revoir le tutoriel | Étapes 3 à 7, sans nouvelle création |
+
+Une partie relancée seule ne change pas l'état « terminé » et n'efface jamais la carrière.
 
 ## 4. Intégration technique
 
@@ -115,7 +175,7 @@ Les simulations D7 utilisent leurs propres copies du jeu : cette étude ne les t
 
 ### Progression
 
-- Une clé séparée, `wtc-tutorial-v1` : état (en cours, terminé, passé ou quitté), étape et date. Elle n'entre ni dans la sauvegarde de carrière, ni dans l'export, ni dans la liste des clés de carrière.
+- Une clé séparée, `wtc-tutorial-v1` : état (en cours, à continuer, passé, terminé), étape et date. Elle n'entre ni dans la sauvegarde de carrière, ni dans l'export, ni dans la liste des clés de carrière.
 - Elle est écrite à chaque changement d'étape, donc conservée si l'application se ferme.
 - Si le stockage est plein ou bloqué, le tutoriel fonctionne sans mémoriser sa progression. Il n'affiche aucune alerte de sauvegarde.
 
@@ -123,13 +183,14 @@ Les simulations D7 utilisent leurs propres copies du jeu : cette étude ne les t
 |---|---|
 | Ni carrière ni note | Écran de bienvenue |
 | Carrière existante, pas de note | Rien : ni lancement, ni écriture |
-| En cours, puis application fermée | « Reprendre » ou « Quitter », à l'étape atteinte |
-| Terminé, passé ou quitté | Rien ; « Reprendre » (si interrompu) ou « Revoir le tutoriel » dans les Options |
+| En cours ou « Continuer plus tard » | « Reprendre » ou « Passer », à l'étape atteinte |
+| Fermé juste après la création du joueur | Reprise à la présentation du profil, sans recréer le joueur |
+| Terminé ou passé | Rien ; « Revoir le tutoriel » dans les Options |
 | Sauvegarde illisible ou écran de secours | Le tutoriel ne s'ouvre jamais |
 
 Une personne qui a déjà joué et crée une nouvelle carrière ne doit pas être prise pour une débutante : la note « déjà vu » sera écrite à ce moment-là si elle manque.
 
-Si l'application est fermée pendant la partie C, la leçon en cours recommence. Le score d'entraînement n'est volontairement pas conservé.
+Si l'application est fermée pendant l'étape 5, l'exercice en cours recommence. Le score d'entraînement n'est volontairement pas conservé. Si l'écran passe en arrière-plan, l'animation se met en pause.
 
 ### Surbrillance
 
@@ -143,7 +204,7 @@ Si l'application est fermée pendant la partie C, la leçon en cours recommence.
 
 Le moteur modifie l'adversaire pendant un match (constaté : le joueur reste intact, l'adversaire non). Réutiliser les vrais objets n'est donc pas acceptable.
 
-1. Joueur et adversaire sont **fictifs**, créés pour l'occasion, sans lien avec la carrière.
+1. Le joueur est une **copie** du personnage créé ; l'adversaire est fictif. Ni l'un ni l'autre n'existe dans la carrière.
 2. Le module n'a accès ni à l'état de la carrière, ni à la fonction d'enregistrement, ni au stockage.
 3. Il appelle le vrai calcul des points, mais **jamais** le règlement d'un match (`applyMatchResult`, `completeMatch`) : ni points, ni argent, ni XP, ni historique, ni fatigue, ni blessure.
 4. Ses boutons sont interceptés avant les écouteurs généraux de l'application. Sans cela, « Moments forts » ou « Vitesse » changeraient les vrais réglages.
@@ -158,26 +219,28 @@ Couleurs et boutons existants : fond bleu nuit, jaune-vert pour l'élément acti
 
 ## 5. Plan de tests
 
-| Demande | Vérification |
+Les 30 scénarios de la spécification, regroupés. Les numéros renvoient à sa partie 12.
+
+| N° | Vérification |
 |---|---|
-| Premier lancement | Bienvenue affichée une seule fois ; aucun match ne démarre seul ; aucun débit |
-| Terminé | Chaque étape parcourue ; aucun relancement au redémarrage |
-| Interrompu | « Quitter » depuis **chacune** des 19 étapes ; jeu utilisable aussitôt |
-| Application fermée | Rechargement à chaque étape, y compris pendant une animation |
-| Reprise | Bonne étape ; note abîmée ou inconnue ignorée sans erreur |
-| Passé | Depuis la bienvenue ; la création reste normale |
-| Revoir | Depuis Options et « ? », y compris avec un vrai match en cours |
-| Anciennes sauvegardes | Les 23 sauvegardes d'anciennes versions déjà utilisées au lot 3A : ni lancement, ni écriture |
-| Aucun impact | Sauvegarde comparée **caractère par caractère** avant et après un tutoriel complet, match gagné puis perdu |
+| 1, 2 | Sans sauvegarde : bienvenue affichée, aucun match lancé |
+| 3 | Joueur créé pendant le parcours identique à un joueur créé sans tutoriel, à hasard égal |
+| 4, 5, 6 | Chaque onglet et chaque groupe de « Plus », en touchant les vrais boutons |
+| 7 | « Retour » depuis chaque étape qui le permet |
+| 8 | « Passer » depuis **chaque** étape ; jeu utilisable aussitôt |
+| 9, 10, 30 | Rechargement à chaque étape, puis reprise à la bonne ; note abîmée ignorée sans erreur |
+| 11, 12 | Fin sur l'Accueil ; aucun relancement ensuite |
+| 13 à 16 | « Revoir » et les trois parties séparées, y compris avec un vrai match en cours |
+| 17, 18 | Match isolé, gagné, perdu, ou fermé en plein point |
+| 19 à 26 | Sauvegarde comparée **caractère par caractère** avant et après, puis points, Race, argent, XP, statistiques, palmarès, énergie, fatigue et blessure vérifiés un par un |
+| 27, 28 | Les 23 anciennes sauvegardes du lot 3A : ni lancement, ni écriture |
+| 29 | 375, 390 et 430 px, et ordinateur : cible visible, bulle entière, aucune erreur |
 
 En complément :
 - appuis en dehors de la cible, double appui, retour arrière, stockage plein, hors ligne, deux onglets ouverts ;
 - chaque onglet présenté existe réellement, et chaque onglet du jeu est présenté : le test échouera si une page est ajoutée sans être expliquée ;
-- écrans de 375, 390, 430 px et ordinateur : cible visible, bulle entière, aucune erreur ;
-- les 594 tests actuels, sans en modifier aucun ;
+- les 594 tests actuels ; un seul serait adapté, uniquement avec votre accord (S2) ;
 - les nouveaux tests doivent échouer si l'on retire volontairement l'isolement.
-
-**Point d'attention** : un test existant exige que la ligne d'inscription au premier tournoi reste dans `app.js`. Elle y restera, appelée par « Jouer mon premier tournoi ». Le test passera sans modification, mais son titre (« automatiquement inscrit ») ne décrira plus exactement le comportement.
 
 À faire par vous avant publication : un essai sur un vrai iPhone, dans Safari et depuis l'écran d'accueil.
 
@@ -185,16 +248,21 @@ En complément :
 
 | Risque | Réponse |
 |---|---|
-| Tutoriel trop long | Étapes courtes, « Quitter » permanent, reprise à tout moment |
-| Attente de coups contrôlés au doigt | C2 à C4 disent clairement que les gestes sont automatiques |
+| Tutoriel trop long : sept étapes, c'est beaucoup à la première ouverture | Une phrase par bulle, « Passer » permanent, reprise, parties séparées |
+| Règles changées par D7 ou le lot 3B | Valeurs lues dans le jeu quand c'est possible ; textes relus après chaque décision |
+| Attente de coups contrôlés au doigt | Les exercices 1 à 3 disent clairement que les gestes sont automatiques |
 | Page modifiée plus tard | Test de correspondance entre onglets et étapes |
 | Anciens fichiers en cache | Nouveaux fichiers ajoutés à la liste hors ligne et testés |
 
-## 7. Réalisation proposée, après votre accord
+## 7. Conflit avec D7 et réalisation
 
-1. Bienvenue, progression, Options.
-2. Visite des onglets.
-3. Match d'entraînement.
-4. Vérifications complètes et rapport.
+Les simulations D7 utilisent des copies complètes du jeu, dans un dossier séparé. Développer le tutoriel ne changerait donc pas leurs résultats. Je propose pourtant d'attendre : les processeurs sont occupés, et l'étape 6 dépend de votre décision sur le classement.
+
+Ordre proposé, après votre accord :
+1. Bienvenue, création, progression et Options.
+2. Étapes 3 et 4.
+3. Étape 5 et match isolé.
+4. Étape 6, une fois D7 décidé.
+5. Vérifications complètes et rapport.
 
 Le tout dans une branche dédiée, sans PR, fusion ni publication.
