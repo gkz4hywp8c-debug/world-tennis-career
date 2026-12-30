@@ -96,7 +96,7 @@ Dix-sept des 23 bugs de l'audit V10.5.7 sont corrigés dans les lots 1 à 3A. Le
 | T14 | Argent très abondant, encore plus avec des tableaux réalistes | 5, 6E |
 
 **Nouveau constat, important pour la progression.** Une séance payante donne +2 par semaine, sans ralentir à haut niveau. Calcul fait pour ce plan : trois qualités entraînées toutes les semaines font passer un débutant de 47,9 à 54,2 en une saison, puis à 58,3 en deux, où elles atteignent le maximum de 100.
-**Les robots des études s'entraînaient seulement une partie du temps, sans dépenser leur XP ni recruter de staff.** Un joueur appliqué progressera donc plus vite que dans nos résultats. L'étude doit l'inclure.
+**Correction du 30 décembre :** la première version de ce plan disait que les robots des études ne dépensaient pas leur XP. C'était faux : ils la dépensaient. Il leur manquait le staff et un entraînement chaque semaine. L'étude inclut désormais ce profil.
 
 ### 3.3 Interface, technique et sauvegardes
 

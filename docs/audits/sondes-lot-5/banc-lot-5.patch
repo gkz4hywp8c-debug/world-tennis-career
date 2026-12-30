@@ -1,0 +1,42 @@
+diff -ru /tmp/claude-0/s/815035652017/scratchpad/d7/c/banc/src/app.js /tmp/claude-0/s/815035652017/scratchpad/l5/banc/src/app.js
+--- /tmp/claude-0/s/815035652017/scratchpad/d7/c/banc/src/app.js	2026-12-30 11:04:32.585568941 +0000
++++ /tmp/claude-0/s/815035652017/scratchpad/l5/banc/src/app.js	2026-12-30 13:49:25.931518190 +0000
+@@ -859,7 +859,7 @@
+ function finishTournamentRun(won,roundReached,finalContext={}){const active=state.activeTournament;if(!active)return null;const pts=racePointsForFinish(currentTournament,{won,roundReached:!won&&roundReached>0?securedRound(active):roundReached});state.racePoints=(state.racePoints||0)+pts;grantRacePoints(player(),pts,state.dayIndex);const t=state.tournaments.find(x=>x.id===currentTournament.id);if(t){t.status=won?'Champion':`Éliminé · ${roundLabel(roundReached)}`;t.statusSeason=state.season;}/* Une compétition par équipes garde son trophée, mais n'est pas un titre individuel. */const title=won&&currentTournament.category!=='team'?1:0;player().stats.titles+=title;player().seasonStats ||= {played:0,wins:0,losses:0,titles:0};player().seasonStats.titles+=title;let titleResult=null;if(won){titleResult=addTournamentTrophy(state,{tournament:currentTournament.name,level:currentTournament.level,season:state.season,week:state.week,surface:currentTournament.surface,opponent:finalContext.opponent,score:finalContext.score,date:todayLabel()});}state.events.unshift({date:todayLabel(),text:`${currentTournament.name} : ${won?'titre remporté':`parcours terminé en ${roundLabel(roundReached)}`} · ${pts} points WTT simulés.`});recordPlayerRun(state,currentTournament,{won,round:roundReached,rivalId:currentOpponent?.id});state.activeTournament=null;settleWorldEvent(state);settleSeasonObjectives(state);return {...(titleResult||{}),points:pts,won};}
+ 
+ function upgradeSkill(attribute){const result=spendSkillXP(player(),attribute);if(!result.ok){alert(result.reason+(result.cost?` · Coût : ${result.cost} XP`:''));return;}persist();renderView();alert(`${label(attribute)} amélioré : niveau ${result.level}.\n-${result.cost} XP · Solde : ${result.remaining} XP`);}
+-function trainingGain(attr,value){const v=Number(value)||0;if(attr==='recovery')return 28;if(attr==='speed')return 2;return 2;}
++function trainingGain(attr,value){const v=Number(value)||0;if(attr==='recovery')return 28;if(globalThis.D7?.entrain)return v<70?2:v<90?1:.5;if(attr==='speed')return 2;return 2;}
+ function trainingEnergyCost(attr){if(attr==='recovery')return 0;if(attr==='speed')return 14;return 12;}
+ function train(attr,cost){const p=player();const weekKey=`${state.season}-${state.week}`;if(p.injury){alert(`Vous êtes blessé (${p.injury.type}). Reposez-vous encore ${daysLabel(p.injury.days)} avant de vous entraîner.`);return;}if(state.weeklyTrainingKey===weekKey&&attr!=='recovery'){alert('Vous vous êtes déjà entraîné cette semaine.');return;}if(p.money<cost){alert('Pas assez d’argent pour cette séance.');return;}if(p.energy<25&&attr!=='recovery'){alert('Trop fatigué (énergie < 25 %) : privilégiez la récupération.');return;}p.money-=cost;if(attr==='recovery'){const gain=trainingGain('recovery');p.energy=clamp(p.energy+gain,0,100);p.attrs.recovery=clamp(p.attrs.recovery+1,1,100);refresh();alert(`Séance terminée : +${gain} énergie.`);return;}const gain=trainingGain(attr,p.attrs[attr]);const energyCost=trainingEnergyCost(attr);const before=Number(p.attrs[attr])||0;p.attrs[attr]=clamp(before+gain,1,100);p.energy=clamp(p.energy-energyCost,0,100);p.form=clamp(p.form+1,0,100);state.weeklyTrainingKey=weekKey;refresh();alert(`Séance terminée : +${gain} ${label(attr)} (${Math.round(before)}→${Math.round(p.attrs[attr])}) · −${energyCost} énergie.`);}
+ function currentSponsorOffer(){const p=player();const tier=p.ranking<=10?'World Elite':p.ranking<=50?'Pro Tour':p.ranking<=250?'Rising Pro':'Development';const agentActive=!!(p.staff?.agent&&typeof p.staff.agent==='object'&&!p.staff.agent.suspended);const weekly=Math.round((tier==='World Elite'?1800:tier==='Pro Tour'?900:tier==='Rising Pro'?350:90)*(1+(p.popularity||5)/250)*(agentActive?1.18:1));const name=tier==='World Elite'?'Apex Tennis':tier==='Pro Tour'?'Courtline Performance':tier==='Rising Pro'?'Baseline Sports':'Courtline Academy';const agentBonus=agentActive?Math.round(weekly*(p.staff.agent.rating||2)*.1):0;return {tier,weekly,name,agentActive,agentBonus};}
+@@ -1062,7 +1062,7 @@
+ window.addEventListener('storage',e=>{if(!state||bootFailure||(e.key!==null&&!String(e.key).startsWith(storeKey)))return;if(noteExternalChange(e))reportSave({status:'conflict'});});
+ 
+ /** Test-only surface for Node e2e (DOM shim). Not used by the live UI. */
+-export const __testApi = {
++export const __testApi = { signStaffContract,
+   get state(){ return state; },
+   set state(v){ state = v; },
+   get match(){ return match; },
+diff -ru /tmp/claude-0/s/815035652017/scratchpad/d7/c/banc/src/engine.js /tmp/claude-0/s/815035652017/scratchpad/l5/banc/src/engine.js
+--- /tmp/claude-0/s/815035652017/scratchpad/d7/c/banc/src/engine.js	2026-12-30 11:22:34.245052084 +0000
++++ /tmp/claude-0/s/815035652017/scratchpad/l5/banc/src/engine.js	2026-12-30 13:49:25.929730133 +0000
+@@ -622,6 +622,7 @@
+ 
+ export function skillUpgradeCost(value) {
+   const level = clamp(Number(value) || 1, 1, 100);
++  if (globalThis.D7?.cout) { const t = globalThis.D7.cout; return t[Object.keys(t).find(k => level < +k)]; }
+   return 45 + Math.floor(level / 10) * 12 + Math.floor(level / 25) * 10;
+ }
+ 
+@@ -1654,7 +1655,8 @@
+     state.player.seasonStats={played:0,wins:0,losses:0,titles:0};
+     state.seasonObjectives=createSeasonObjectives(state.season);
+     resetTournamentStatuses(state);
+-    state.player.attrs.speed = clamp(state.player.attrs.speed - (state.player.age > 31 ? 1 : 0), 1, 100);
++    if (globalThis.D7?.declin) { const a = state.player.age, d = globalThis.D7.declin, t = {phys: a >= 30 ? d * Math.min(3, 1 + Math.floor((a - 30) / 3)) : 0, tech: a >= 34 ? d : 0}; for (const k in state.player.attrs) { const x = ['speed','agility','endurance','power','acceleration','explosiveness','durability','recovery'].includes(k) ? t.phys : t.tech; state.player.attrs[k] = clamp(state.player.attrs[k] - x, 20, 100); } }
++    else state.player.attrs.speed = clamp(state.player.attrs.speed - (state.player.age > 31 ? 1 : 0), 1, 100);
+     refreshOpponentPoolForNewSeason(state);
+     state.events.unshift({ date: `Saison ${state.season}`, text: `Début de la saison ${state.season}. Nouvelle année sportive.` });
+   }
