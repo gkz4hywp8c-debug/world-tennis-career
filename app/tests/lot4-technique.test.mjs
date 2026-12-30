@@ -137,7 +137,7 @@ test('N3 : une sauvegarde V4.4 est refusée proprement et la carrière en cours 
   assert.equal(r.ok, false); assert.equal(storage.dump()[KEY], before); assert.equal(storage.dump().wtc_v4_1_save, '{"name":"Ancien"}'); stop();
 });
 
-test('Progression — carrière de référence du lot 4 : celle du lot 2, à une égalité de points près', async () => {
+test('Progression — carrière de référence du lot 4', async () => {
   const {simulateCareerNow: run, LOT4_PROGRESSION_SNAPSHOT} = await import('./helpers/progression-snapshot.mjs');
   assert.deepEqual({midF: run(56, 'futures', 15), midH: run(56, 'highest', 15), strongF: run(75, 'futures', 15), strongH: run(75, 'highest', 15)}, LOT4_PROGRESSION_SNAPSHOT);
 });
@@ -152,4 +152,23 @@ test('Probabilités — 3 600 matchs identiques, point par point, avant et aprè
     return `${m.winner} ${m.pointTotals} ${m.sets.map(s => s.games.join('-'))}`;
   }));
   assert.deepEqual(play(E), play(old));
+});
+
+test('Départage : le nom ne change plus rien au classement, même après 3 saisons', async () => {
+  const run = (M, rename) => seeded(9, () => {
+    const p = M.makePlayer({firstName: 'A', lastName: 'B'}); p.id = 'p'; p.pointHistory = M.defendingPointHistory(120, 0);
+    const s = {season: 1, week: 1, dayIndex: 0, dayOfYear: 1, player: p, events: [], rivalries: {}, tournaments: M.TOURNAMENTS.map(t => ({...t})), opponents: Array.from({length: 500}, (_, i) => M.makeOpponent(i))};
+    for (let d = 0; d < 3 * 364; d++) { M.advanceWorldDay(s); if (rename) { p.firstName = 'Zz'; s.opponents.forEach((o, i) => { o.name = `N${(i * 317) % 500}`; }); } }
+    return [p.ranking, ...s.opponents.map(o => o.ranking)].join();
+  });
+  assert.equal(run(E, true), run(E, false));
+  const old = await beforeLot4(); assert.notEqual(run(old, true), run(old, false), 'l’ancien moteur dépendait bien du nom');
+});
+
+test('Départage : une ancienne carrière garde son classement exact à l’ouverture, et après rechargement', async () => {
+  const old = await beforeLot4(), s = career('Bob', 'bob');
+  s.opponents.forEach((o, i) => { o.pointHistory = [{dayIndex: 0, points: 40 + i % 9}]; }); s.player.pointHistory = [{dayIndex: 0, points: 44}];
+  old.rankPlayers(s.player, s.opponents, s.dayIndex);
+  const ranks = x => [x.player.ranking, ...x.opponents.map(o => o.ranking)].join(), before = ranks(s), storage = makeStorage({quotaBytes: 5e7, seed: {[KEY]: encodeSave(s)}});
+  for (let i = 0; i < 2; i++) { const {api, stop} = await openTab(storage); assert.equal(ranks(api.state), before); api.persist(); stop(); }
 });

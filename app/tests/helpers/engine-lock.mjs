@@ -155,8 +155,14 @@ export const LOT2 = [
   // fin lot 2
 ];
 
-/** Lot 4 : noms des nouvelles recrues uniquement. Aucun calcul, aucun tirage au sort. */
+/** Lot 4 : noms des nouvelles recrues, et départage des égalités de points sans le nom. Aucun calcul de match, aucun tirage au sort. */
 export const LOT4 = [
+  ["Départage",
+    "/** Égalité de points : celui qui était devant le reste, puis l'identifiant tranche. Le nom ne compte jamais. */\nconst breakTie = (a, b) => (Number(a.ranking) || 9999) - (Number(b.ranking) || 9999) || (String(a.id) < String(b.id) ? -1 : String(a.id) > String(b.id) ? 1 : 0);\nexport function rankPlayers(player, opponents, dayIndex = 0) {\n  const all = [{id:player.id,name:`${player.firstName} ${player.lastName}`,points:rankingPoints(player,dayIndex),ranking:player.ranking,player:true},\n    ...opponents.map(o=>({id:o.id,name:o.name,points:rankingPoints(o,dayIndex),ranking:o.ranking,player:false}))];\n  all.sort((a,b)=>b.points-a.points || breakTie(a,b));\n  for (const entry of all) delete entry.ranking;\n",
+    "export function rankPlayers(player, opponents, dayIndex = 0) {\n  const all = [{id:player.id,name:`${player.firstName} ${player.lastName}`,points:rankingPoints(player,dayIndex),player:true},\n    ...opponents.map(o=>({id:o.id,name:o.name,points:rankingPoints(o,dayIndex),player:false}))];\n  all.sort((a,b)=>b.points-a.points || a.name.localeCompare(b.name));\n"],
+  ["Départage",
+    "    .sort((a,b)=>b.points-a.points||breakTie(a,b));",
+    "    .sort((a,b)=>b.points-a.points||a.ranking-b.ranking||a.name.localeCompare(b.name));"],
   ["N1",
     "/**\n * Noms des recrues : 60 prénoms × 60 noms, soit 3 600 identités, au lieu de numéroter les 900 noms de départ (« Hugo Petit 2 »).\n * Aucun tirage au sort ici : le hasard des matchs et du circuit n'est pas décalé.\n */\nconst RECRUIT_FIRST = [...FIRST_NAMES, 'Mateus','Diego','Javier','Pablo','Marco','Luca','Matteo','Davide','Jonas','Lukas','Niklas','Emil','Anton','Viktor','Piotr','Tomasz','Marek','Ivan','Andrei','Mihai','Kenji','Haruto','Ren','Daniel','Samuel','Benjamin','Oliver','Harry','Jack','William'];\nconst RECRUIT_LAST = [...LAST_NAMES, 'Santos','Ferreira','Costa','Almeida','Navarro','Ortega','Vidal','Ricci','Marini','Conti','Weber','Schneider','Hoffmann','Lindberg','Nystrom','Dvorak','Kowalski','Zielinski','Horvat','Petrov','Popescu','Tanaka','Sato','Mori','Walker','Carter','Bennett','Collins','Hughes','Parker'];\nexport function recruitName(season, n, taken = new Set()) {\n  const total = RECRUIT_FIRST.length * RECRUIT_LAST.length;\n  for (let k = 0; k < total; k++) {\n    const i = ((season * 200 + n + k) * 1049) % total;\n    const name = `${RECRUIT_FIRST[i % RECRUIT_FIRST.length]} ${RECRUIT_LAST[Math.floor(i / RECRUIT_FIRST.length)]}`;\n    if (!taken.has(name)) return name;\n  }\n  return null;\n}\n\n/** Age AI, drift match attributes, retire veterans, inject newcomers (pool stays 500). */\n",
     "/** Age AI, drift match attributes, retire veterans, inject newcomers (pool stays 500). */\n"],

@@ -7,11 +7,13 @@ import {encodeSave} from '../src/save-codec.js';
 import {buildCareerState, pickEvent, playTournament, withSeededMathRandom} from './helpers/progression-snapshot.mjs';
 import {rankPlayers, rankingPoints, seasonRacePoints, raceLeaderboard, advanceWorldWeek, grantRacePoints, makePlayer, makeOpponent, racePointsForFinish} from '../src/engine.js';
 
-/** rankPlayers tel qu'en V10.5.5 (recherche Array.find). */
+/** rankPlayers tel qu'en V10.5.5 (recherche Array.find), sauf le départage : depuis le lot 4, rang précédent puis identifiant, jamais le nom. */
 function reference(player, opponents, dayIndex = 0) {
-  const all = [{id: player.id, name: `${player.firstName} ${player.lastName}`, points: rankingPoints(player, dayIndex), player: true},
+  const was = new Map(), all = [{id: player.id, name: `${player.firstName} ${player.lastName}`, points: rankingPoints(player, dayIndex), player: true},
     ...opponents.map(o => ({id: o.id, name: o.name, points: rankingPoints(o, dayIndex), player: false}))];
-  all.sort((a, b) => b.points - a.points || a.name.localeCompare(b.name));
+  all.forEach((entry, i) => was.set(entry, (i ? opponents[i - 1] : player).ranking || 9999));
+  const text = x => String(x.id);
+  all.sort((a, b) => b.points - a.points || was.get(a) - was.get(b) || (text(a) < text(b) ? -1 : text(a) > text(b) ? 1 : 0));
   all.forEach((entry, index) => {
     if (entry.player) { player.ranking = index + 1; player.points = entry.points; player.bestRanking = Math.min(player.bestRanking || 9999, index + 1); }
     else { const o = opponents.find(x => x.id === entry.id); if (o) o.ranking = index + 1; }
@@ -21,7 +23,8 @@ function reference(player, opponents, dayIndex = 0) {
 const world = (n, change = () => {}) => { const p = makePlayer({firstName: 'Alex', lastName: 'Martin'}); p.id = 'moi'; const o = Array.from({length: n}, (_, i) => makeOpponent(i)); change(p, o); return [p, o]; };
 for (const [label, n, change] of [
   ['500 adversaires', 500],
-  ['égalités de points, départagées par le nom', 120, (p, o) => o.forEach((x, i) => { x.pointHistory = [{dayIndex: 0, points: 50 + i % 3}]; })],
+  ['égalités de points, départagées par le rang précédent', 120, (p, o) => o.forEach((x, i) => { x.pointHistory = [{dayIndex: 0, points: 50 + i % 3}]; })],
+  ['égalités entre recrues de même rang, départagées par l’identifiant', 90, (p, o) => o.forEach((x, i) => { x.ranking = 500; x.name = `Zed ${90 - i}`; x.pointHistory = [{dayIndex: 0, points: 50 + i % 2}]; })],
   ['homonymes à égalité', 40, (p, o) => o.forEach(x => { x.name = 'Alex Martin'; x.pointHistory = []; })],
   ['identifiants en double ou absents', 60, (p, o) => { o[7].id = o[3].id; o[9].id = undefined; o[11].id = undefined; o[12].id = 'moi'; }],
   ['joueur seul', 0]
@@ -57,7 +60,12 @@ test('progression réaliste : un débutant quitte #501 pendant la 1re saison ; m
       p.energy = Math.min(100, p.energy + 20); p.fatigueLoad = 0; p.injury = null;
       advanceWorldWeek(s);
       assert.equal(p.points, rankingPoints(p, s.dayIndex));
-      assert.equal(p.ranking, 1 + s.opponents.filter(o => o.points > p.points || (o.points === p.points && o.name.localeCompare(`${p.firstName} ${p.lastName}`) < 0)).length);
+      // Rang = joueurs au-dessus, plus les ex æquo placés devant ; à égalité, tous se suivent, sans autre joueur intercalé.
+      const above = s.opponents.filter(o => o.points > p.points).length, level = s.opponents.filter(o => o.points === p.points);
+      assert.ok(p.ranking > above && p.ranking <= above + 1 + level.length);
+      assert.equal(p.ranking, 1 + above + level.filter(o => o.ranking < p.ranking).length);
+      const before = [p, ...s.opponents].map(x => x.ranking); rankPlayers(p, s.opponents, s.dayIndex);
+      assert.deepEqual([p, ...s.opponents].map(x => x.ranking), before, 'recalculer ne change aucun rang');
       for (const x of [p, ...s.opponents]) assert.ok(seasonRacePoints(x, s.season) <= rankingPoints(x, s.dayIndex), `${x.id} : Race au-dessus du mondial`);
       if (p.ranking < 501) first ??= w;
     }

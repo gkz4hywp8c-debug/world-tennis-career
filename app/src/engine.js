@@ -647,10 +647,13 @@ export function rankingPoints(entity, dayIndex = 0) {
   return entity.pointHistory.reduce((sum,entry) => sum + (entry.dayIndex >= cutoff && entry.dayIndex <= dayIndex ? entry.points : 0), 0);
 }
 
+/** Égalité de points : celui qui était devant le reste, puis l'identifiant tranche. Le nom ne compte jamais. */
+const breakTie = (a, b) => (Number(a.ranking) || 9999) - (Number(b.ranking) || 9999) || (String(a.id) < String(b.id) ? -1 : String(a.id) > String(b.id) ? 1 : 0);
 export function rankPlayers(player, opponents, dayIndex = 0) {
-  const all = [{id:player.id,name:`${player.firstName} ${player.lastName}`,points:rankingPoints(player,dayIndex),player:true},
-    ...opponents.map(o=>({id:o.id,name:o.name,points:rankingPoints(o,dayIndex),player:false}))];
-  all.sort((a,b)=>b.points-a.points || a.name.localeCompare(b.name));
+  const all = [{id:player.id,name:`${player.firstName} ${player.lastName}`,points:rankingPoints(player,dayIndex),ranking:player.ranking,player:true},
+    ...opponents.map(o=>({id:o.id,name:o.name,points:rankingPoints(o,dayIndex),ranking:o.ranking,player:false}))];
+  all.sort((a,b)=>b.points-a.points || breakTie(a,b));
+  for (const entry of all) delete entry.ranking;
   const byId=new Map();for(const o of opponents) if(!byId.has(o.id)) byId.set(o.id,o);
   all.forEach((entry,index)=>{ if(entry.player){player.ranking=index+1;player.points=entry.points;player.bestRanking=Math.min(player.bestRanking||9999,index+1);} else { const opponent=byId.get(entry.id); if(opponent) opponent.ranking=index+1; } });
   return all;
@@ -1186,7 +1189,7 @@ export function seasonRacePoints(entity, season=1) {
 export function raceLeaderboard(player, opponents, season=1) {
   return [{id:player.id,name:`${player.firstName} ${player.lastName}`,points:seasonRacePoints(player,season),ranking:player.ranking||9999,player:true},
     ...(opponents||[]).map(o=>({id:o.id,name:o.name,points:seasonRacePoints(o,season),ranking:o.ranking||9999,player:false}))]
-    .sort((a,b)=>b.points-a.points||a.ranking-b.ranking||a.name.localeCompare(b.name));
+    .sort((a,b)=>b.points-a.points||breakTie(a,b));
 }
 
 export function createSeasonObjectives(season=1) {

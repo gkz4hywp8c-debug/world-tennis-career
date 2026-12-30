@@ -8,6 +8,7 @@ Branche `fix/lot-4-technique`, partie de `fix/lot-3a-v10.5.7`. Rien n'est fusion
 |---|---|---|---|
 | A11 | Un même tour s'appelait « 16es », « 2e tour » ou « Quarts » selon l'écran | Un seul nom partout : 1er tour, 2e tour, 3e tour, 8e de finale, quart de finale, demi-finale, finale | `app.js` |
 | N1 | Les recrues portaient des noms numérotés (« Hugo Petit 2 ») | 3 600 noms possibles, jamais numérotés, jamais celui d'un joueur en activité ou d'un ancien rival. **Les joueurs déjà présents dans une carrière gardent leur nom** | `engine.js` |
+| Départage | Le nom tranchait les égalités au classement | Rang précédent, puis identifiant | `engine.js` |
 | N2 | Les tests GitHub ne tournaient que sur une ancienne branche | Ils tournent sur `fix/**`, `feat/**` et `audit/**`, sans droit de publication | `verify-v10.5.7.yml` |
 | R08 | 141 fichiers prévus à la publication, dont les tests et les anciens rapports | 25 fichiers : le jeu seul. La publication s'arrête si un fichier du mode hors ligne manque | `deploy-v10.5.5.yml` |
 | R11 | Aucune politique de sécurité | Seuls les fichiers du jeu peuvent s'exécuter | `index.html` |
@@ -26,15 +27,24 @@ Branche `fix/lot-4-technique`, partie de `fix/lot-3a-v10.5.7`. Rien n'est fusion
 
 **Les matchs sont identiques :** 3 600 matchs joués avant et après donnent les mêmes scores et les mêmes points.
 
-**Le classement change seulement en cas d'égalité de points**, car le nom départage les ex æquo. Sur la carrière de référence de deux saisons, un seul rang bouge : #206 au lieu de #205, à 161 points. Sur une longue carrière, ces égalités peuvent changer les inscriptions aux tournois, donc le détail des classements. Le niveau des recrues est le même qu'avant.
+**Départage des égalités.** Le nom départageait les joueurs à égalité de points, et on compte environ 240 égalités sur 500 joueurs. Renommer les recrues aurait donc modifié les classements. Nouvelle règle : **celui qui était devant le reste, puis l'identifiant interne tranche.** Le nom ne compte plus, ni au classement mondial ni à la Race.
+
+| Contrôle | Résultat |
+|---|---|
+| Tous les noms des recrues changés, 5 saisons, 3 graines | Classement identique. Avec l'ancienne règle, il changeait |
+| 11 anciennes carrières (V9.0.3.3 à V10.5.5) recalculées à l'ouverture | Aucun rang déplacé |
+| Recalcul répété et rechargement | Aucun rang déplacé |
+
+Ensuite, les ex æquo se départagent autrement qu'avant, ce qui peut changer des inscriptions. Carrière de référence, saison 2 : #205 → #231, #25 → #24, #114 → #114, #22 → #23. Sur 5 saisons, le niveau moyen du Top 100 varie de 0,1 à 0,6 point et les points par rang restent proches.
 
 ## Tests adaptés
 
-Deux tests du lot 2 fixaient les anciens noms.
+Trois tests fixaient les anciens noms ou l'ancien départage.
 
 | Test | Pourquoi il échouait | Remplacement |
 |---|---|---|
 | B03, « mêmes noms » | Il exigeait les noms numérotés | Identifiants et âges toujours comparés ; un nom ne peut changer que s'il était numéroté |
-| Progression du lot 2 | Une égalité départagée autrement | **Référence inchangée**, vérifiée sur le moteur d'avant le lot 4, plus une nouvelle référence pour le moteur actuel |
+| Classement V10.5.7 | Il exigeait le départage par le nom | Même comparaison complète avec la nouvelle règle, un cas de plus (recrues de même rang) et un contrôle de stabilité au recalcul |
+| Progression du lot 2 | Égalités départagées autrement | **Référence inchangée**, vérifiée sur le moteur d'avant le lot 4, plus une nouvelle référence pour le moteur actuel |
 
-Le verrou du moteur contient trois nouveaux écarts, tous liés aux noms.
+Le verrou du moteur contient cinq nouveaux écarts : trois pour les noms, deux pour le départage.
