@@ -517,7 +517,25 @@ function playFeedback(kind='point'){
  if(settings.sound){const freq=kind==='win'?740:kind==='loss'?190:kind==='ace'?880:kind==='unforced-error'?230:520;playTone(freq,.18,'sine',.045);}
  if(settings.haptics&&navigator.vibrate){try{navigator.vibrate(kind==='win'?[35,45,75]:kind==='loss'?45:kind==='ace'?30:18);}catch{}}
 }
+/** Numéro de match lisible, 0 sinon : une valeur abîmée ne bloque jamais la carrière. */
+const matchNumber=v=>Number.isSafeInteger(v)&&v>0&&v<1e9?v:0;
+/**
+ * Un match déjà payé ne l'est jamais deux fois, même ancien, même si son drapeau a été perdu ou remis à zéro.
+ * Les matchs sont numérotés dans l'ordre de la carrière : tout numéro jusqu'au dernier payé est clos.
+ * Match sans numéro (version antérieure) : son identifiant, puis sa date de création, en tiennent lieu.
+ */
+function matchAlreadySettled(m){
+ if(m.id&&state.settledMatchId===m.id)return true;
+ if(matchNumber(m.no))return matchNumber(m.no)<=matchNumber(state.settledMatchNo);
+ return Number(m.startedAt)>0&&Number(m.startedAt)<(Number(state.settledMatchStart)||0);
+}
+function markMatchSettled(m){
+ m.resultSettled=true;state.settledMatchId=m.id||null;
+ state.settledMatchNo=Math.max(matchNumber(state.settledMatchNo),matchNumber(m.no));
+ state.settledMatchStart=Math.max(Number(state.settledMatchStart)||0,Number(m.startedAt)||0);
+}
 function prepareNewMatch(newMatch,opponent){
+ newMatch.no=state.matchNo=Math.max(matchNumber(state.matchNo),matchNumber(state.settledMatchNo))+1;
  const key=`${state.season}-${state.week}`,prep=state.preMatchPrep;
  if(prep?.key!==key)return newMatch;
  if(prep.kind==='strategy'){
@@ -679,11 +697,10 @@ function rankingProgressLines(earned,sameRank){
 }
 function completeMatch(){
  if(!match||!currentOpponent||!currentTournament) return;
- // Un match déjà payé ne l'est jamais deux fois, même si son drapeau a été perdu ou remis à zéro.
- if(match.id&&state.settledMatchId===match.id) match.resultSettled=true;
+ if(matchAlreadySettled(match)) match.resultSettled=true;
  if(match.resultSettled){ if(state.pendingMatchContinue) resumePendingMatchContinue(); return; }
  // Mark settling immediately to block double Finir / reload re-entry before persist.
- match.resultSettled=true; state.settledMatchId=match.id||null;
+ markMatchSettled(match);
  state.rivalries ||= {};
  state.financeLedger = Array.isArray(state.financeLedger) ? state.financeLedger : [];
  const active=state.activeTournament;

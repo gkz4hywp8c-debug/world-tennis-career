@@ -90,3 +90,78 @@ test('Bloc A — ancienne sauvegarde : finale déjà perdue avant la correction,
   const again = await (tab.api.persist(), reopen(tab)), z = again.api.state, got = awards(z, () => quiet(z, 6 - z.dayIndex % 7), tab.t);
   assert.deepEqual(got.points.slice(0, 7), expected(tab.t, 1)); assert.equal(z.worldResults.find(r => r.event === tab.t.name).loser, nameOf(z));
 });
+
+// ---- Bloc B ------------------------------------------------------------------------------------
+/** Tout ce qu'un règlement de match peut créditer. */
+const credit = s => { const p = s.player; return JSON.parse(JSON.stringify({money: p.money, points: p.points, pointHistory: p.pointHistory, race: p.racePointHistory, xp: p.xp, xpEarned: p.xpEarned, stats: p.stats, season: p.seasonStats, history: p.history, ledger: s.financeLedger, moments: s.careerMoments, rivalries: s.rivalries, objectives: s.seasonObjectives, records: s.records, trophies: s.trophies || p.trophies, energy: p.energy, form: p.form, fatigue: p.fatigueLoad, confidence: p.confidence, popularity: p.popularity, round: s.activeTournament?.round, roundsWon: s.activeTournament?.roundsWon})); };
+const copy = x => JSON.parse(JSON.stringify(x));
+/** Deux matchs joués et payés ; renvoie les copies utiles du match A et de la sauvegarde qui le contient. */
+const twoPaid = async () => {
+  const tab = await open(ready('WTT Contender 50', {rank: 219})), t = byLevel('WTT Contender 50');
+  tab.api.enterTournament(t.id); tab.stop(); throughQualifying(tab);
+  settle(tab, true); tab.api.persist();
+  const A = copy(tab.api.match), rivalA = tab.api.currentOpponent.id, saveA = tab.storage.getItem(KEY), creditA = credit(tab.api.state);
+  tab.document.querySelector('.result-continue').click(); tab.stop();
+  next(tab); settle(tab, true); tab.api.persist();
+  const B = copy(tab.api.match), rivalB = tab.api.currentOpponent.id;
+  tab.document.querySelector('.result-continue').click(); tab.stop();
+  return {tab, B, rivalB, A, rivalA, saveA, creditA, creditB: credit(tab.api.state)};
+};
+/** Représente le match donné, drapeaux effacés, comme s'il n'avait jamais été réglé. */
+const retry = (tab, m, rivalId) => { tab.focus(); const {api} = tab; api.match = {...copy(m), resultSettled: false}; api.currentOpponent = api.state.opponents.find(o => o.id === rivalId); api.currentTournament = api.state.tournaments.find(t => t.id === byLevel('WTT Contender 50').id); api.state.pendingMatchContinue = null; api.completeMatch(); api.settleFinishedMatchIfNeeded(); api.navigate('match'); tab.stop(); };
+
+test('Bloc B — A payé, B payé, puis le match A réapparaît dans la carrière : rien n’est crédité une seconde fois', async () => {
+  const {tab, A, rivalA, creditB} = await twoPaid();
+  retry(tab, A, rivalA); assert.deepEqual(credit(tab.api.state), creditB);
+  tab.api.persist(); const again = await reopen(tab); again.api.settleFinishedMatchIfNeeded(); assert.deepEqual(credit(again.api.state), creditB);
+  retry(again, A, rivalA); assert.deepEqual(credit(again.api.state), creditB);
+});
+test('Bloc B — A payé, B payé, restauration de la sauvegarde de A : la carrière revient à A, déjà payé une seule fois', async () => {
+  for (const flag of ['intact', 'drapeau effacé', 'drapeau et identifiant effacés']) {
+    const {tab, A, rivalA, saveA, creditA} = await twoPaid();
+    const old = decodeSave(saveA);
+    if (flag !== 'intact') old.liveMatch.resultSettled = false;
+    if (flag.includes('identifiant')) delete old.settledMatchId;
+    tab.focus(); assert.equal(tab.api.applyImportedCareer(old, {reload: false}).ok, true);
+    const back = await reopen(tab); back.api.settleFinishedMatchIfNeeded(); back.api.navigate('match'); back.stop();
+    assert.deepEqual(credit(back.api.state), creditA, flag);
+    retry(back, A, rivalA); assert.deepEqual(credit(back.api.state), creditA, flag);
+    // La carrière restaurée continue normalement : le match suivant est payé, une fois.
+    back.api.state.pendingMatchContinue = null; back.document.querySelectorAll('.notice').forEach(n => n.remove());
+    assert.equal(next(back).ok, true); const played = back.api.state.player.stats.played; settle(back, true); assert.equal(back.api.state.player.stats.played, played + 1); assert.ok(back.api.state.player.money > creditA.money, 'prime du match suivant');
+    const after = credit(back.api.state), m = copy(back.api.match), r = back.api.currentOpponent.id; retry(back, m, r); retry(back, A, rivalA); assert.deepEqual(credit(back.api.state), after);
+  }
+});
+test('Bloc B — retour à la carrière d’avant import, puis nouvel essai sur A et sur B : aucun double crédit', async () => {
+  const {tab, A, rivalA, B, rivalB, saveA, creditB} = await twoPaid();
+  tab.focus(); assert.equal(tab.api.applyImportedCareer(decodeSave(saveA), {reload: false}).ok, true);
+  const same = async () => ({...await openTab(tab.storage), storage: tab.storage});
+  const mid = await same(); mid.stop(); assert.equal(mid.api.restorePreImportCareer({reload: false}).ok, true);
+  const back = await same(); back.stop(); assert.deepEqual(credit(back.api.state), creditB);
+  for (const [m, r] of [[A, rivalA], [B, rivalB], [A, rivalA]]) { retry(back, m, r); assert.deepEqual(credit(back.api.state), creditB); }
+});
+test('Bloc B — deux onglets : l’onglet resté sur A ne peut ni écraser B, ni faire payer A de nouveau', async () => {
+  const first = await open(ready('WTT Contender 50', {rank: 219})); first.api.enterTournament(byLevel('WTT Contender 50').id); first.stop(); throughQualifying(first);
+  settle(first, true); first.api.persist(); const old = {...await openTab(first.storage), storage: first.storage}; old.stop();
+  first.focus(); first.document.querySelector('.result-continue').click(); first.stop(); next(first); settle(first, true); first.api.persist();
+  const wanted = credit(first.api.state);
+  old.focus(); old.api.match.resultSettled = false; old.api.completeMatch(); old.stop(); assert.equal(old.api.persist(), false, 'écriture refusée'); assert.equal(old.api.saveStatus, 'conflict');
+  const back = await reopen(first); back.stop(); assert.deepEqual(credit(back.api.state), wanted);
+});
+test('Bloc B — match d’une ancienne version terminé mais non réglé : payé une fois, et les suivants aussi', async () => {
+  const tab = await open(ready('WTT Contender 50', {rank: 219})); tab.api.enterTournament(byLevel('WTT Contender 50').id); tab.stop(); throughQualifying(tab);
+  const m = tab.api.match; delete m.no; delete tab.api.state.settledMatchNo; delete tab.api.state.settledMatchId;
+  m.finished = true; m.winner = 0; m.sets = [0, 1].map(() => ({games: [6, 4], points: [0, 0], tie: false, tiePoints: [0, 0], winner: 0})); delete m.resultSettled; tab.api.persist();
+  const played = tab.api.state.player.stats.played, back = await reopen(tab);
+  for (let i = 0; i < 3; i++) { back.api.settleFinishedMatchIfNeeded(); back.api.navigate('match'); back.stop(); }
+  assert.equal(back.api.state.player.stats.played, played + 1);
+  back.document.querySelector('.result-continue').click(); back.stop(); next(back); settle(back, true); assert.equal(back.api.state.player.stats.played, played + 2);
+  retry(back, m, back.api.currentOpponent.id); assert.equal(back.api.state.player.stats.played, played + 2, 'l’ancien match ne revient pas');
+});
+test('Bloc B — compteur illisible dans la sauvegarde : jamais bloquant', async () => {
+  for (const bad of ['x', -4, null, 1e300]) {
+    const tab = await open(s => { ready('WTT Contender 50', {rank: 219})(s); s.settledMatchNo = bad; });
+    tab.api.enterTournament(byLevel('WTT Contender 50').id); tab.stop(); const played = tab.api.state.player.stats.played; settle(tab, true);
+    assert.equal(tab.api.state.player.stats.played, played + 1, String(bad));
+  }
+});
