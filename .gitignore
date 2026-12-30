@@ -7,7 +7,7 @@ backups/
 **/*.backup.json
 
 # Dépendances et sorties locales
-node_modules/
+node_modules
 coverage/
 dist/
 .DS_Store
