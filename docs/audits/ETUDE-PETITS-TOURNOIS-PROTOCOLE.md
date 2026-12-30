@@ -139,3 +139,17 @@ J'avais annoncé que l'exploration précédente serait la dernière. Je reviens 
 - **Y** : WTT 250 fermés aux 25 premiers. Le niveau 80 y gagne environ 15 de ses 44 matchs par saison, alors qu'il est classé vers la 20e place. Le niveau 65, classé plus bas, n'est presque pas touché.
 
 Essayées sur les graines 701 à 703 : B+C5+D+E+O+N1+P+T+Y, B+C4+D2+E+O+N1+P+T+Y, B+C5+D2+E+V+O+N1+P+T+Y. Les deux meilleures combinaisons de toute la deuxième partie passent ensuite en confirmation, par la règle déjà écrite.
+
+## Choix pour la confirmation de la deuxième partie (écrit avant tout calcul de confirmation)
+
+Règle appliquée : critères remplis, puis échecs au critère 3, puis bilans négatifs dans le Top 100. Trois graines, 30 saisons :
+
+| Combinaison | Critères remplis | Critère manqué |
+|---|---|---|
+| **P = B+C5+D+E+O+N1+P+T+Y** | 4 | 1 : cas de référence 96e, 4 saisons négatives sur 261 (2,6 permises) |
+| **Q = B+C5+D2+E+V+O+N1+P+T+Y** | 4 | 3 : saison 5 seulement |
+| B+C4+D2+E+O+N1+P+T+Y | 2 | 1, 3 et 4 (joueur bien géré à 110,3 %) |
+
+P et Q passent en confirmation avec le jeu actuel : graines 801 à 810, 30 saisons, 11 profils et 65m, soit 360 carrières. Puis carrières existantes : A, P et Q, profils gere, moyen, 65, 75, 80, 85 et 90, graines 901 à 903, 12 saisons, soit 63 carrières.
+
+Attention notée à l'avance : le critère 1 demande que le cas de référence reste hors du Top 100 dans **toutes** les saisons. Avec dix carrières au lieu de cinq, il est donc plus difficile à remplir. Il ne change pas pour autant.
