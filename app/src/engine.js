@@ -1539,15 +1539,38 @@ export function refreshOpponentPoolForNewSeason(state) {
 }
 
 /**
- * Points, énergie et forme d'un tournoi simulé. Si le joueur l'a gagné cette saison, il en est le seul champion :
- * les adversaires se partagent les places à partir de la finale.
+ * Place occupée par le joueur dans un tournoi de la saison : 0 champion, 1 finaliste, 2 demi-finaliste, 4 quart...
+ * rivalId : l'adversaire de son dernier match. null s'il n'a pas joué le tableau principal.
  */
-function awardWorldEvent(state, ev, ordered, dayIndex) {
+function playerPlace(state, ev) {
+  const run = state.playerRun;
+  if (run?.id === ev.id && run.season === state.season && Number.isInteger(run.place)) return run;
+  if ((ev.statusSeason ?? state.season) !== state.season) return null;
+  // Tournoi terminé avant que cette place soit enregistrée : seuls le titre et la finale se lisent dans son statut.
+  return ev.status === 'Champion' ? {place: 0} : /^Éliminé · finale/.test(ev.status || '') ? {place: 1} : null;
+}
+/** Note la place du joueur à la sortie du tableau principal (round : joueurs en lice à son dernier match). */
+export function recordPlayerRun(state, ev, {won = false, round = 0, rivalId = null} = {}) {
+  state.playerRun = won || round > 0 ? {id: ev.id, season: state.season, place: won ? 0 : Math.max(1, Math.floor(nextRound(round))), rivalId} : null;
+}
+
+/**
+ * Points, énergie et forme d'un tournoi simulé. Une place prise par le joueur n'est donnée à aucun adversaire,
+ * et celui qui l'a battu finit devant lui : en finale, il est donc le champion.
+ */
+function awardWorldEvent(state, ev, field, dayIndex) {
   // Finishing shares ≈ real tour; scale ~1.0 so #1 lands near 8k–12k.
   const SHARES = [1,.6,.36,.36,.18,.18,.18,.18,.09,.09,.09,.09,.045,.045,.045,.045,.025,.025,.025,.025,.025,.025,.025,.025,.015,.015,.015,.015,.015,.015,.015,.015,.01,.01,.01,.01,.01,.01,.01,.01,.008,.008,.008,.008,.008,.008,.008,.008,.006,.006,.006,.006,.006,.006,.006,.006,.005,.005,.005,.005,.005,.005,.005,.005];
-  const results = [], won = ev.status === 'Champion' && (ev.statusSeason ?? state.season) === state.season;
+  const results = [], run = playerPlace(state, ev), won = run?.place === 0;
+  let ordered = field;
+  if (run) {
+    const rival = state.opponents.find(o => o.id === run.rivalId), best = won ? 0 : run.place - 1, at = ordered.indexOf(rival);
+    ordered = [...ordered];
+    if (rival && (at < 0 || at > best)) { if (at > 0) ordered.splice(at, 1); ordered.splice(best, 0, rival); }
+    ordered = ordered.slice(0, (ev.drawSize || 32) - 1);
+  }
   for (let i = 0; i < ordered.length; i++) {
-    const who = ordered[i], place = i + (won ? 1 : 0);
+    const who = ordered[i], place = i + (run && i >= run.place ? 1 : 0);
     const share = SHARES[place] ?? 0.004;
     const basePts = Number(ev.points);
     if (!Number.isFinite(basePts) || basePts <= 0) continue; // team events: no Race points
@@ -1565,7 +1588,10 @@ function awardWorldEvent(state, ev, ordered, dayIndex) {
     who.energy = clamp((who.energy ?? 80) - (8 + Math.min(10, Math.round(ordered.length / 8))), 0, 100);
     who.form = clamp((who.form ?? 50) + (place === 0 ? 1.5 : place < 4 ? 0.4 : -0.6), 20, 100);
     who.matchesThisWeek = (who.matchesThisWeek || 0) + 1;
-    if (i === 0 && (won || ordered[1])) results.push({ event: ev.name, winner: won ? `${state.player.firstName} ${state.player.lastName}` : who.name, loser: won ? who.name : ordered[1].name, points: won ? racePointsForFinish(ev, {won: true}) : award, level: ev.level });
+    if (i === 0) {
+      const me = `${state.player.firstName} ${state.player.lastName}`, loser = won ? who.name : run?.place === 1 ? me : ordered[1]?.name;
+      if (loser) results.push({ event: ev.name, winner: won ? me : who.name, loser, points: won ? racePointsForFinish(ev, {won: true}) : award, level: ev.level });
+    }
   }
   return results;
 }
@@ -1633,6 +1659,10 @@ export function advanceWorldDay(state) {
       .filter(t => t.week === week && Number(t.points) > 0)
       .sort((a, b) => (b.points || 0) - (a.points || 0) || String(a.id).localeCompare(String(b.id)));
     const played = new Set();
+    // Une semaine, un seul tournoi : les adversaires encore face au joueur, et son dernier vainqueur, ne jouent pas ailleurs.
+    const mine = state.lastTournamentWeek === week && state.lastTournamentSeason === state.season ? state.activeTournament : null;
+    const own = mine?.id ?? (state.playerRun?.season === state.season ? state.playerRun.id : null);
+    const busy = new Set(mine ? (mine.draw?.bracket || []).flatMap(m => m.players) : [state.playerRun?.rivalId]);
     const seed = state.dayIndex * 7919 + week * 104729;
     const random = (n) => { const x = Math.sin(seed + n * 127.1) * 43758.5453; return x - Math.floor(x); };
     for (const ev of weekEvents) {
@@ -1644,7 +1674,7 @@ export function advanceWorldDay(state) {
       const finalists = ev.category === 'finals'
         ? new Set(raceLeaderboard(state.player, state.opponents, state.season).filter(x => !x.player || entered).slice(0, 8).map(x => x.id)) : null;
       const pool = state.opponents
-        .filter(o => !played.has(o.id) && (finalists ? finalists.has(o.id) : (o.ranking || 9999) <= maxRank) && (o.energy ?? 100) >= 14)
+        .filter(o => !played.has(o.id) && (ev.id === own || !busy.has(o.id)) && (finalists ? finalists.has(o.id) : (o.ranking || 9999) <= maxRank) && (o.energy ?? 100) >= 14)
         .sort((a, b) => {
           if (elite) {
             const ra = (a.ranking || 999) + random(Number(String(a.id).replace(/\D/g, '')) || 1) * 18;

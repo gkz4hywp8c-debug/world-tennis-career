@@ -89,6 +89,7 @@ export function inspectSave(data) {
     list(r, 'meetings', 'rivalries');
   }
   if (data.pendingWorldEvent != null && !(isObj(data.pendingWorldEvent) && typeof data.pendingWorldEvent.id === 'string' && finite(data.pendingWorldEvent.dayIndex) && Array.isArray(data.pendingWorldEvent.order))) { data.pendingWorldEvent = null; fixed('résultat en attente'); }
+  if (data.playerRun != null && !(isObj(data.playerRun) && typeof data.playerRun.id === 'string' && Number.isInteger(data.playerRun.place) && data.playerRun.place >= 0)) { data.playerRun = null; fixed('dernier parcours'); }
   if (data.invitationUntilWeek != null) number(data, 'invitationUntilWeek', 'invitation');
   if (data.travel) number(data.travel, 'consecutiveWeeksAway', 'travel', undefined, 0);
   if (data.saveUpdatedAt != null && !validStamp(data.saveUpdatedAt)) { data.saveUpdatedAt = 0; fixed('horodatage'); }
