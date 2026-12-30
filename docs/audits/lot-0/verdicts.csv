@@ -1,0 +1,48 @@
+identifiant;description;lot;verdict;preuve;fichier:ligne;test qui protège;mutation détectée
+B01;Tableaux de 48 et 96 joueurs;2;validé;"main : finale de Contender 50 = 2 pts, tours 48>24>12>6>3>1.5 ; lot 2 : 80 pts, 48>32>16>8>4>2. 59 tournois de main repris sans défaut. Réserve CA-12";app/src/engine.js:661;lot2-tournois.test.mjs;oui
+B02;Forme des adversaires bloquée à 95;aucun;toujours ouvert;"médiane 95 dès la semaine 39 ; volontairement hors périmètre (= L01)";app/src/engine.js:1648;aucun;non testée
+B03;Niveau du circuit qui s’effondre;2;validé;graine 1, saison 20 : top 10 à 50 sur main, 90 sur le lot 3A;app/src/engine.js:1474;lot2-circuit.test.mjs;oui
+B04;Imprévus qui disparaissent;1;validé;"saison 3 : 0,2 imprévu par carrière sur main, 4,7 ensuite ; écart minimum de 3 semaines";app/src/engine.js:1805;lot1-corrections.test.mjs;oui
+B05;Tournoi abandonné sans avertissement;1;validé;"question posée, Annuler ne change rien ; 15 abandons : points annoncés = points versés";app/src/app.js:886;lot1-corrections.test.mjs;oui
+B06;Points comptés deux fois;1;validé;364 jours : 4 000 pts sur main, 2 000 ensuite;app/src/engine.js:723;lot1-corrections.test.mjs;oui
+B07;Stress jamais affiché, cumulatif;3A (affichage);incomplet;"affiché sur l’accueil ; aucune baisse naturelle (80 reste 80 après 20 semaines), volontairement hors périmètre (= L02)";app/src/app.js:452;lot3a-clarte.test.mjs;oui
+B08;Rang des recrues lu dans leur identifiant;2;validé;recrue de niveau 45 : 408 pts et 69e sur main, 29 pts et 500e ensuite;app/src/engine.js:1714;lot2-circuit.test.mjs;oui
+B09;Wild cards hors niveau;2;validé;#501 sur 52 semaines : jusqu’au WTT 1000 sur main, seulement Contender 50 et 75 ensuite;app/src/engine.js:1175;lot2-semaine.test.mjs;oui
+B10;Repos en match et entre les tours;2;validé;"3 jours passés pendant un match sur main, 0 ensuite ; confirmation avant abandon";app/src/app.js:905;lot2-semaine.test.mjs;oui
+B11;Soins de récupération illimités;aucun;toujours ouvert;"12 soins acceptés la même semaine ; volontairement hors périmètre (= L07)";app/src/app.js:864;aucun;non testée
+B12;Mentions légales non remplies;aucun;toujours ouvert;"« [Nom de l'éditeur] », « [Contact] », « Grok Build / Cursor » ; volontairement hors périmètre";app/src/app.js:260;aucun;non testée
+B13;Interviews illimitées;aucun;toujours ouvert;"15 interviews la même semaine : stress à 100 ; volontairement hors périmètre (= L10)";app/src/app.js:899;aucun;non testée
+B14;Compétition par équipes comptée comme titre;1;validé;Alliance Cup gagnée : 1 titre et 1 finale sur main, 0 et 0 ensuite, trophée gardé;app/src/app.js:859;lot1-corrections.test.mjs;oui
+B15;Statistiques indoor à zéro;1;validé;match à Turin rangé en dur sur main, en indoor ensuite;app/src/engine.js:584;lot1-corrections.test.mjs;oui
+B16;Deux champions pour un même tournoi;2;incomplet;"corrigé dans le cas courant ; deux champions subsistent si l’inscription a lieu le 7e jour (CA-01)";app/src/engine.js:1561;"lot2-circuit.test.mjs ; lot2-finalisation.test.mjs (cas du 7e jour non couvert)";oui
+B17;Le joueur sert toujours en premier;aucun;toujours ouvert;"50 matchs sur 50 ; volontairement hors périmètre (= L13)";app/src/engine.js:152;aucun;non testée
+B18;Contrastes insuffisants;3A;incomplet;"pages corrigées ; écran de match oublié : 1,46 (CA-05)";app/styles.css:1942;aucun;non
+B19;Mauvaise saison en semaine 52;1;incomplet;"journal, imprévus et sponsor justes ; salaire de l’équipe encore daté S2 · S1 (CA-07)";"app/src/engine.js:1749 ; app/src/app.js:904";lot1-corrections.test.mjs;"oui (3 sur 4 ; la 4e vise un code jamais atteint par l’application)"
+B20;Tournois appelés « matchs »;1;validé;« 3 tournois du circuit simulés »;app/src/engine.js:1739;lot1-corrections.test.mjs;oui
+B21;Fautes de texte;1;validé;aucune des deux fautes ne reste;"app/src/engine.js:1537 ; app/src/match-screen.js:111";lot1-corrections.test.mjs;oui
+B22;Image de partage introuvable;1;validé;"adresse complète ; 512 x 512 annoncé et mesuré dans le fichier. Adresse en ligne non appelée";app/index.html:10;lot1-corrections.test.mjs;oui
+B23;README dépassé;1;validé;README relu, aucun lien local mort;README.md:5;lot1-corrections.test.mjs;non testée
+L01;Forme adverse bloquée à 95;aucun;toujours ouvert;"médiane 74 / 94 / 95 aux semaines 13, 26, 39 ; volontairement hors périmètre";app/src/engine.js:1648;aucun;non testée
+L02;Stress sans récupération naturelle;3A (affichage);incomplet;"affiché ; 80 reste 80 après 20 semaines, volontairement hors périmètre";app/src/app.js:452;lot3a-clarte.test.mjs;oui
+L03;Confiance qui ne se rétablit pas;aucun;toujours ouvert;"20 reste 20 après 20 semaines ; adversaires tous à 50 ; volontairement hors périmètre";app/src/engine.js:593;aucun;non testée
+L04;Qualités sans effet en match;aucun;toujours ouvert;"les neuf qualités citées ne changent rien au match témoin ; volontairement hors périmètre";app/src/engine.js:729;aucun;non testée
+L05;Énergie absente de l’accueil;3A;validé;valeur affichée égale à la valeur du joueur;app/src/app.js:262;lot3a-clarte.test.mjs;oui
+L06;Courbe de classement inversée;3A;validé;60 relevés : de #330 à #205, 26 derniers, dans l’ordre;app/src/career-status.js:67;lot3a-clarte.test.mjs;oui
+L07;Soins illimités;aucun;toujours ouvert;"12 soins la même semaine ; volontairement hors périmètre";app/src/app.js:864;aucun;non testée
+L08;Objectif Top 100 qui se décoche;3A;validé;record 80, rang 140 : « Accompli »;app/src/career-status.js:72;lot3a-clarte.test.mjs;oui
+L09;Stress de 0 qui remonte à 17;aucun;toujours ouvert;"0 donne 17 après une victoire ; expliqué à l’écran ; volontairement hors périmètre";app/src/app.js:807;aucun;non testée
+L10;Interviews : effets non dits, nombre illimité;3A (affichage);incomplet;"effets annoncés justes, 6 cas sur 6 ; toujours illimitées, volontairement hors périmètre";app/src/app.js:493;lot3a-clarte.test.mjs;oui
+L11;Effets du repos non dits;3A;incomplet;"stress exact ; énergie annoncée +16 et +36, appliquée +20,5 et +49,5 (CA-03)";app/src/app.js:905;lot3a-clarte.test.mjs (stress seulement);"oui (stress) ; énergie seulement par un ancien test"
+L12;Objectifs identiques à chaque saison;aucun;toujours ouvert;"saison 1 = saison 20 ; volontairement hors périmètre";app/src/engine.js:1192;aucun;non testée
+L13;Premier serveur toujours le joueur;aucun;toujours ouvert;"50 sur 50 ; volontairement hors périmètre";app/src/engine.js:152;aucun;non testée
+L14;Contrastes et boutons d’XP;3A;incomplet;"pages contrôlées à 4,5 ou plus, sauf une flèche à 3,1 ; boutons « Finir » et « Moments forts » à 1,46 (CA-05)";app/styles.css:1942;aucun;non
+R01;Tests obligatoires avant publication;1;validé;"la publication dépend de la tâche de tests ; lu, jamais exécuté sur GitHub";.github/workflows/deploy-v10.5.5.yml:52;lot1-corrections.test.mjs (lecture du texte);oui
+LOT2-RACE;Points simulés inscrits à la Race, résultat annuel remplacé, WTT Finals;2;validé;"écart médian classement/Race de 101 à 0 ; 8 qualifiés sur 8 pendant 12 saisons";"app/src/engine.js:1728 ; app/src/engine.js:1582 ; app/src/engine.js:1674";lot2-circuit.test.mjs;oui (3 sur 4)
+LOT2-FINALISTE;Un seul finaliste, vainqueur du joueur champion;2;incomplet;"vrai dans le cas courant ; faux si l’inscription a lieu le 7e jour (CA-01) ; effet de bord CA-02";"app/src/engine.js:1561 ; app/src/engine.js:1665";lot2-finalisation.test.mjs;oui
+LOT2-NUMEROS;Matchs numérotés, un seul paiement;2;validé;"match A réinjecté après B : aucun crédit ; triple validation : un seul paiement ; 16 coupures : 0 double paiement";app/src/app.js:602;lot2-finalisation.test.mjs;oui
+LOT2-PRIMES;Primes des Contender et du WTT 1000;2;validé;"Contender 50, WTT 1000, Futures 25, Majeur : cumuls égaux aux montants annoncés ; 2 709 matchs : prime versée = barème = affichée";app/src/engine.js:559;lot2-primes.test.mjs;oui
+A1;Carte « État du joueur »;3A;validé;"valeurs exactes ; un libellé trop optimiste (CA-08)";app/src/career-status.js:11;lot3a-clarte.test.mjs;oui
+A3;Points à défendre;3A;incomplet;"exact sans repos ; faux 65 % des semaines dès que le joueur utilise les repos (CA-04)";app/src/career-status.js:57;lot3a-clarte.test.mjs (cas décalé non couvert);oui
+A6;Longues listes;3A;validé;"Race de 22 667 à 2 696 px sur la même carrière ; suite des listes complète";app/src/app.js:497;lot3a-clarte.test.mjs;oui (1 sur 2 : les voisins dans la Race ne sont pas protégés)
+R1;Stockage durable, sur demande;3A;validé;"relu dans le code et couvert par un test ; réponse réelle de Safari non vérifiable ici";app/src/app.js:478;lot3a-clarte.test.mjs;oui
+R2;Rappel d’export;3A;validé;affiché semaine 13, repoussé de 8 semaines, puis un an après l’export;app/src/career-status.js:86;lot3a-clarte.test.mjs;oui (1 sur 2 : l’enregistrement de la date d’export n’est pas protégé)
