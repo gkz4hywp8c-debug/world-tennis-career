@@ -129,6 +129,12 @@ export function openSave() {
 export function commitSave(state) {
   if (hasConflict()) return {status: 'conflict'};
   const disk = {store: get(storeKey), backup: get(backupKey)};
+  // Nothing changed since the last save (screens often save twice in a row): the three copies are already in place.
+  if (disk.store !== null && isSound(get(previousKey)) && disk.store === disk.backup && validStamp(state.saveUpdatedAt) === peekStamp(disk.store)) {
+    let same = null;
+    try { same = encodeSave(state); } catch { /* reported below */ }
+    if (same === disk.store && isSound(same)) return {status: 'primary', backup: true, droppedPrevious: false, unchanged: true, bytes: same.length * 2, raw: same};
+  }
   const stamp = Math.max(Date.now(), lastStamp + 1, validStamp(state.saveUpdatedAt) + 1, ...[disk.store, disk.backup, get(previousKey)].map(r => peekStamp(r) + 1));
   const stampBefore = state.saveUpdatedAt;
   state.saveUpdatedAt = stamp;

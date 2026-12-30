@@ -77,7 +77,7 @@ test('le plan pré-match automatique adapte la tactique au style de l’adversai
 });
 
 test('une victoire affiche une célébration persistante après la fin du match',()=>{
- assert.match(app,/state\.lastMatchCelebration=\{opponent:currentOpponent\.name/);assert.match(app,/VICTOIRE · \$\{esc\(v\.tournament/);assert.match(app,/dismissVictory/);
+ assert.match(app,/state\.lastMatchCelebration=\{opponent:currentOpponent\.name/);assert.match(app,/'TOURNOI GAGNÉ':'MATCH GAGNÉ'\} · \$\{esc\(v\.tournament/);assert.match(app,/dismissVictory/);
 });
 
 

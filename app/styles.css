@@ -1686,7 +1686,7 @@ body.view-match .finish-btn span{font-size:.82rem;letter-spacing:.03em}
 
 /* ===== V10.4.0 — Match 3D pills, toast, Causerie chrome ===== */
 .game-toast{
-  position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom,0px));
+  position:fixed;left:50%;bottom:calc(110px + env(safe-area-inset-bottom,0px)); /* au-dessus du disque Match */
   transform:translateX(-50%) translateY(12px);
   z-index:50;max-width:min(92vw,360px);padding:12px 16px;border-radius:14px;
   background:#0b1528f2;border:1px solid #5ee7ff66;color:#e8eef8;
@@ -1696,7 +1696,7 @@ body.view-match .finish-btn span{font-size:.82rem;letter-spacing:.03em}
   white-space:pre-line;
 }
 .game-toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
-body.view-match .game-toast{bottom:calc(148px + env(safe-area-inset-bottom,0px))}
+body.view-match .game-toast{bottom:calc(176px + env(safe-area-inset-bottom,0px))}
 
 body.view-match .moments-btn,
 body.view-match .speed-btn,
@@ -1899,3 +1899,19 @@ body.view-match .match-scoreboard .icon-btn:not(.match-back){
 .rescue-card button,.rescue-import{min-height:44px}
 .rescue-import input{display:block;margin-top:6px;max-width:100%}
 #saveStatus[data-state="backup"],#saveStatus[data-state="failed"],#saveStatus[data-state="conflict"]{color:#ffb4a8}
+
+/* V10.5.7 — tournoi en cours, classement, titre gagné */
+.tour-now{display:grid;gap:12px}.tour-now p{margin:0}
+.tour-opp{display:grid;gap:2px;padding:12px;border:1px solid #5ee7ff66;border-radius:14px;background:#0c1c33}
+.tour-opp b{font:800 1.25rem var(--display);overflow-wrap:anywhere}.tour-opp b span{color:var(--cyan);font-size:1rem}
+.tour-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+.tour-facts>div{display:grid;align-content:space-between;padding:10px 4px;border:1px solid var(--line);border-radius:12px}.tour-facts b{font:800 1.2rem var(--display)}
+.tour-actions{display:grid;gap:10px}.tour-actions button{width:100%;min-height:44px;margin:0}
+.rk-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.rk-tabs button{white-space:normal}
+.find-me{min-height:44px;margin:8px 0 12px}
+.rk.you.found,.rank-line.you.found{animation:found 1.2s ease-out}
+@keyframes found{0%,60%{box-shadow:0 0 0 4px var(--ball)}100%{box-shadow:0 0 0 0 transparent}}
+.notice.notice-title .result-badge{background:linear-gradient(180deg,#ffe27a,#d49214);color:#2a1a00;text-shadow:none}
+@media(prefers-reduced-motion:reduce){.rk.you.found,.rank-line.you.found{animation:none;outline:3px solid var(--ball)}}
+.tour-now .tag{flex:none;white-space:nowrap}

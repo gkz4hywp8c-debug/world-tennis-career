@@ -32,7 +32,10 @@ test('version markers 10.5.7 / wtc-v1057', () => {
 });
 
 test('engine game logic untouched vs V10.5.3 (fixture, no git)', () => {
-  const strip = (s) => s.replace(/migrated\.version='10\.5\.[0-9]+';/g, "migrated.version='X';");
+  // V10.5.7 : seule différence admise, l'index Map de rankPlayers (équivalence prouvée dans v1057-ranking).
+  const strip = (s) => s.replace(/migrated\.version='10\.5\.[0-9]+';/g, "migrated.version='X';")
+    .replace("  const byId=new Map();for(const o of opponents) if(!byId.has(o.id)) byId.set(o.id,o);\n", '')
+    .replace('const opponent=byId.get(entry.id);', 'const opponent=opponents.find(o=>o.id===entry.id);');
   const stripped = strip(engSrc);
   assert.equal(stripped, fixtureStripped, 'engine logic must match committed V10.5.3 fixture');
   assert.equal(createHash('sha256').update(stripped).digest('hex'), fixtureSha);

@@ -22,7 +22,7 @@ function skillAttrs(level) {
   return Object.fromEntries(Object.keys(DEFAULT_ATTRS).map(k => [k, level]));
 }
 
-function buildCareerState(attrLevel, seed) {
+export function buildCareerState(attrLevel, seed) {
   const p = makePlayer({attrs: skillAttrs(attrLevel), style: 'allround'});
   p.pointHistory = defendingPointHistory(40, 0);
   p.points = rankingPoints(p, 0);
@@ -38,7 +38,7 @@ function buildCareerState(attrLevel, seed) {
   return state;
 }
 
-function pickEvent(state, mode) {
+export function pickEvent(state, mode) {
   const offers = weeklyTournamentOffers(state.tournaments, state.week, state.player.ranking, 999);
   if (mode === 'futures') {
     return offers.filter(t => /Futures/.test(t.level || '')).sort((a, b) => b.points - a.points)[0] || null;
@@ -59,7 +59,7 @@ function resolveMatch(state, player, opponent, event, roundReached, qualifying) 
   return win;
 }
 
-function playTournament(state, event) {
+export function playTournament(state, event) {
   const rand = state.__rand;
   const p = state.player;
   const draw = createTournamentDraw(event, p, state.opponents, p.ranking);
@@ -110,7 +110,7 @@ function playTournament(state, event) {
   return {won, roundReached, pts};
 }
 
-function withSeededMathRandom(seed, fn) {
+export function withSeededMathRandom(seed, fn) {
   const original = Math.random;
   let s = (seed >>> 0) ^ 0x9E3779B9;
   Math.random = () => {

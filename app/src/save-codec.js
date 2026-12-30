@@ -5,7 +5,9 @@
  * (attributes, 52-week point histories) and repeated key names. Three plain copies do
  * not fit in ~5 MiB of localStorage. Large saves are therefore stored compactly:
  *  - numbers of `attrs` and point histories are packed into a 15-bits-per-character string;
- *  - rows sharing the same keys (opponents, match history, rivalry meetings) store the keys once.
+ *  - lists of similar rows (match history, rivalry meetings, calendar, ledgers) are written in the
+ *    same string: keys and texts are stored once and referred to by number. These lists grow for the
+ *    whole career, and most of their texts (tournaments, opponents, scores) repeat.
  *
  * Nothing is rounded, merged or dropped: decodeSave(encodeSave(x)) is JSON-identical to x.
  * Anything that is not exactly in the expected shape is left as ordinary JSON.
@@ -89,9 +91,61 @@ class Shapes {
 const definedKeys = o => Object.keys(o).filter(k => o[k] !== undefined && typeof o[k] !== 'function');
 const packableRow = o => isObj(o) && typeof o.toJSON !== 'function' && !Object.keys(o).some(k => k === '__proto__' || k.includes('\u0000'));
 
-function packRows(list, shapes) {
-  if (!Array.isArray(list) || !list.length || !list.every(packableRow)) return null;
-  return list.map(o => { const keys = definedKeys(o); return [shapes.of(keys), ...keys.map(k => o[k])]; });
+/** Top-level lists written as tables. */
+const TABLES = ['tournaments', 'events', 'financeLedger', 'worldResults', 'weeklyHistory', 'pressHistory', 'careerMoments', 'seasonArchive'];
+const RAW = 0, TEXT = 1, INT = 2, DOUBLE = 3, TRUE = 4, FALSE = 5, NULL = 6, DATE = 7;
+const packableTable = list => Array.isArray(list) && list.length > 0 && list.every(packableRow);
+/** Milliseconds of a text that is exactly an ISO date, else null. */
+function isoTime(v) {
+  if (v.length !== 24 || v[23] !== 'Z' || v[10] !== 'T') return null;
+  const t = Date.parse(v);
+  return Number.isFinite(t) && new Date(t).toISOString() === v ? t : null;
+}
+/** `texts` and `raw` hold what the byte stream refers to; `date` is the last date written. */
+function writeTable(list, ctx) {
+  const {bytes, shapes} = ctx;
+  bytes.uint(list.length);
+  for (const row of list) {
+    const keys = definedKeys(row);
+    bytes.uint(shapes.of(keys));
+    for (const k of keys) {
+      const v = row[k];
+      if (typeof v === 'string') {
+        const t = isoTime(v);
+        if (t !== null) { bytes.uint(DATE); bytes.int(t - ctx.date); ctx.date = t; continue; }
+        let id = ctx.index.get(v);
+        if (id === undefined) { id = ctx.texts.length; ctx.texts.push(v); ctx.index.set(v, id); }
+        bytes.uint(TEXT); bytes.uint(id);
+      } else if (typeof v === 'number') {
+        if (!Number.isFinite(v)) bytes.uint(NULL); // as JSON does
+        else if (Number.isInteger(v) && Math.abs(v) <= 1e12) { bytes.uint(INT); bytes.int(v); }
+        else { bytes.uint(DOUBLE); bytes.double(v); }
+      } else if (v === true) bytes.uint(TRUE);
+      else if (v === false) bytes.uint(FALSE);
+      else if (v === null) bytes.uint(NULL);
+      else { bytes.uint(RAW); ctx.raw.push(v); }
+    }
+  }
+}
+function readTable(ctx) {
+  const {reader, shapes} = ctx, n = reader.uint(), list = [];
+  for (let i = 0; i < n; i++) {
+    const keys = shapes[reader.uint()], o = {};
+    if (!Array.isArray(keys)) throw new Error('Données compactes incohérentes');
+    for (const k of keys) {
+      const type = reader.uint();
+      if (type === TEXT) { o[k] = ctx.texts[reader.uint()]; if (typeof o[k] !== 'string') throw new Error('Données compactes incohérentes'); }
+      else if (type === INT) o[k] = reader.int();
+      else if (type === DATE) { ctx.date += reader.int(); o[k] = new Date(ctx.date).toISOString(); }
+      else if (type === DOUBLE) o[k] = reader.double();
+      else if (type === TRUE || type === FALSE) o[k] = type === TRUE;
+      else if (type === NULL) o[k] = null;
+      else if (type === RAW && ctx.nextRaw < ctx.raw.length) o[k] = ctx.raw[ctx.nextRaw++];
+      else throw new Error('Données compactes incohérentes');
+    }
+    list.push(o);
+  }
+  return list;
 }
 function unpackRows(rows, shapes) {
   return rows.map(row => {
@@ -149,18 +203,20 @@ export function encodeSave(state) {
     return [flags, shapes.of(keys), ...keys.map(k => copy[k])];
   });
   const out = {...state, opponents: {rows: opponents}};
-  const packed = {v: PACK_VERSION, rivalries: [], history: 0};
-  const history = packRows(state.player?.history, shapes);
-  if (history) { out.player = {...state.player, history}; packed.history = 1; }
+  const packed = {v: PACK_VERSION, tables: [], history: 0, rivalries: []};
+  const ctx = {bytes, shapes, texts: [], index: new Map(), raw: [], date: 0};
+  // Written then read in this order: tables, match history, rivalries.
+  for (const field of TABLES) if (packableTable(state[field])) { packed.tables.push(field); out[field] = 0; writeTable(state[field], ctx); }
+  if (packableTable(state.player?.history)) { packed.history = 1; out.player = {...state.player, history: 0}; writeTable(state.player.history, ctx); }
   if (isObj(state.rivalries)) {
     out.rivalries = {...state.rivalries};
     for (const [id, r] of Object.entries(state.rivalries)) {
-      const rows = isObj(r) && id !== '__proto__' ? packRows(r.meetings, shapes) : null;
-      if (rows) out.rivalries[id] = {...r, meetings: rows}; else packed.rivalries.push(id);
+      if (id === '__proto__' || !isObj(r) || !packableTable(r.meetings)) continue;
+      packed.rivalries.push(id); out.rivalries[id] = {...r, meetings: 0}; writeTable(r.meetings, ctx);
     }
   }
   const data = bytes.buf.subarray(0, bytes.len);
-  Object.assign(packed, {shapes: shapes.list, bytes: data.length, sum: checksum(data), data: bytesToText(data)});
+  Object.assign(packed, {shapes: shapes.list, texts: ctx.texts, raw: ctx.raw, bytes: data.length, sum: checksum(data), data: bytesToText(data)});
   return JSON.stringify({wtcPacked: packed, ...out});
 }
 
@@ -193,11 +249,10 @@ export function decodeSave(raw) {
     });
     return o;
   });
-  if (reader.pos !== bytes.length) throw new Error('Données compactes incohérentes');
-  if (packed.history) state.player.history = unpackRows(state.player.history, packed.shapes);
-  if (isObj(state.rivalries)) {
-    const untouched = new Set(packed.rivalries);
-    for (const [id, r] of Object.entries(state.rivalries)) if (!untouched.has(id)) r.meetings = unpackRows(r.meetings, packed.shapes);
-  }
+  const ctx = {reader, shapes: packed.shapes, texts: packed.texts, raw: packed.raw, nextRaw: 0, date: 0};
+  for (const field of packed.tables) state[field] = readTable(ctx);
+  if (packed.history) state.player.history = readTable(ctx);
+  for (const id of packed.rivalries) state.rivalries[id].meetings = readTable(ctx);
+  if (reader.pos !== bytes.length || ctx.nextRaw !== ctx.raw.length) throw new Error('Données compactes incohérentes');
   return state;
 }

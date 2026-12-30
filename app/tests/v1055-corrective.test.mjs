@@ -28,7 +28,10 @@ test('version markers 10.5.7 / wtc-v1057', () => {
 });
 
 test('engine game logic untouched aside from version stamp', () => {
-  const strip = (s) => s.replace(/migrated\.version='10\.5\.[0-9]+';/g, "migrated.version='X';");
+  // V10.5.7 : seule différence admise, l'index Map de rankPlayers (équivalence prouvée dans v1057-ranking).
+  const strip = (s) => s.replace(/migrated\.version='10\.5\.[0-9]+';/g, "migrated.version='X';")
+    .replace("  const byId=new Map();for(const o of opponents) if(!byId.has(o.id)) byId.set(o.id,o);\n", '')
+    .replace('const opponent=byId.get(entry.id);', 'const opponent=opponents.find(o=>o.id===entry.id);');
   const fixture = readFileSync(join(root, 'tests/fixtures/engine-logic-v1053.stripped.js'), 'utf8');
   assert.equal(strip(engSrc), fixture);
 });

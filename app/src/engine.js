@@ -646,7 +646,8 @@ export function rankPlayers(player, opponents, dayIndex = 0) {
   const all = [{id:player.id,name:`${player.firstName} ${player.lastName}`,points:rankingPoints(player,dayIndex),player:true},
     ...opponents.map(o=>({id:o.id,name:o.name,points:rankingPoints(o,dayIndex),player:false}))];
   all.sort((a,b)=>b.points-a.points || a.name.localeCompare(b.name));
-  all.forEach((entry,index)=>{ if(entry.player){player.ranking=index+1;player.points=entry.points;player.bestRanking=Math.min(player.bestRanking||9999,index+1);} else { const opponent=opponents.find(o=>o.id===entry.id); if(opponent) opponent.ranking=index+1; } });
+  const byId=new Map();for(const o of opponents) if(!byId.has(o.id)) byId.set(o.id,o);
+  all.forEach((entry,index)=>{ if(entry.player){player.ranking=index+1;player.points=entry.points;player.bestRanking=Math.min(player.bestRanking||9999,index+1);} else { const opponent=byId.get(entry.id); if(opponent) opponent.ranking=index+1; } });
   return all;
 }
 
