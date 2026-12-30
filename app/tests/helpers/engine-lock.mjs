@@ -41,6 +41,9 @@ export const LOT1 = [
   ["B19",
     "state.events.unshift({date:`S${startSeason} · S${startWeek}`,text:`Imprévu",
     "state.events.unshift({date:`S${state.season} · S${startWeek}`,text:`Imprévu"],
+  ["B20",
+    "text:`${results.length} tournoi${results.length>1?'s':''} du circuit simulé${results.length>1?'s':''}, dont ${event.name}. ",
+    "text:`${results.length} matchs simulés à ${event.name}. "],
 ];
 
 /** engine.js avec les seuls écarts du lot 1 ramenés à la référence. */

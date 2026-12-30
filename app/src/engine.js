@@ -1541,7 +1541,7 @@ export function advanceWorldDay(state) {
   const dateText = `S${state.season} · S${state.week}`;
   if (results.length) {
     const upset = results.find(r => state.opponents.find(o=>o.name===r.winner)?.ranking > state.opponents.find(o=>o.name===r.loser)?.ranking);
-    state.events.unshift({date:dateText,text:`${results.length} matchs simulés à ${event.name}. ${upset ? `Surprise : ${upset.winner} élimine ${upset.loser}.` : `${results[0].winner} bat ${results[0].loser}.`}`});
+    state.events.unshift({date:dateText,text:`${results.length} tournoi${results.length>1?'s':''} du circuit simulé${results.length>1?'s':''}, dont ${event.name}. ${upset ? `Surprise : ${upset.winner} élimine ${upset.loser}.` : `${results[0].winner} bat ${results[0].loser}.`}`});
   } else {
     state.events.unshift({date:dateText,text:'Journée de préparation : récupération et évolution de la forme du circuit.'});
   }
