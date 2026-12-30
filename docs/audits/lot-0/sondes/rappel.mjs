@@ -1,0 +1,8 @@
+/** Rappel d'export (R2), changement de carrière, stockage refusé, deux onglets. */
+import {JEU, moteur, carriere, demarrer, stockage, ouvrir, pause, hasard, CLE} from './lib.mjs';
+const E = await moteur(); hasard(2); const o = await demarrer(carriere(E)); const s = o.api.state; const vu = () => { o.api.navigate('home'); return !!o.document.querySelector('.export-reminder'); }; let suite = []; let prec = null;
+for (let w = 0; w < 80; w++) { const v = vu(); if (v !== prec) { suite.push(`semaine ${w + 1}:${v ? 'affiché' : 'absent'}`); prec = v; } if (w === 15) { o.document.querySelector('[data-export-later]').click(); } if (w === 30) { URL.createObjectURL = () => 'blob:x'; URL.revokeObjectURL = () => {}; o.document.querySelector('[data-export-now]').click(); await pause(); suite.push('export demandé semaine 31'); } E.advanceWorldWeek(s); }
+for (let w = 80; w < 90; w++) { const v = vu(); if (v !== prec) { suite.push(`semaine ${w + 1}:${v ? 'affiché' : 'absent'}`); prec = v; } E.advanceWorldWeek(s); } console.log('R2', suite.join(' | ')); console.log('clé', o.store.getItem('wtc-export-note'));
+{ const st = stockage({[CLE]: JSON.stringify(carriere(E, {saison: 2}))}); const g = st.getItem.bind(st); st.getItem = k => { if (k === 'wtc-export-note') throw Error('refus'); return g(k); }; const q = await ouvrir(st); q.api.navigate('home'); console.log('note illisible : accueil affiché', !!q.document.querySelector('.player-status')); }
+{ const st = stockage({[CLE]: JSON.stringify(carriere(E)), 'wtc-export-note': '{cassé'}); const q = await ouvrir(st); q.api.navigate('settings'); console.log('note cassée :', q.document.querySelector('#lastExport').textContent); }
+process.exit(0);
