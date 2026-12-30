@@ -679,9 +679,11 @@ function rankingProgressLines(earned,sameRank){
 }
 function completeMatch(){
  if(!match||!currentOpponent||!currentTournament) return;
+ // Un match déjà payé ne l'est jamais deux fois, même si son drapeau a été perdu ou remis à zéro.
+ if(match.id&&state.settledMatchId===match.id) match.resultSettled=true;
  if(match.resultSettled){ if(state.pendingMatchContinue) resumePendingMatchContinue(); return; }
  // Mark settling immediately to block double Finir / reload re-entry before persist.
- match.resultSettled=true;
+ match.resultSettled=true; state.settledMatchId=match.id||null;
  state.rivalries ||= {};
  state.financeLedger = Array.isArray(state.financeLedger) ? state.financeLedger : [];
  const active=state.activeTournament;
