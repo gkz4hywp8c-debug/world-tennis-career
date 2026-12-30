@@ -576,7 +576,8 @@ export function applyMatchResult(player, opponent, match, tournament) {
   player.stats.played++; player.stats[win?'wins':'losses']++;
   player.seasonStats ||= {played:0,wins:0,losses:0,titles:0};
   player.seasonStats.played++; player.seasonStats[win?'wins':'losses']++;
-  const surface = match.surface==='indoor'?'hard':match.surface;
+  // Surface officielle du tournoi (calendrier) ; à défaut, celle du match.
+  const surface = tournament?.surface || match.surface;
   player.stats.bySurface[surface] ||= {w:0,l:0};
   player.stats.bySurface[surface][win?'w':'l']++;
   player.stats.streak = win ? player.stats.streak+1 : 0;

@@ -11,6 +11,9 @@ export const LOT1 = [
   ["B06",
     "  // Le résultat de la même semaine un an plus tôt est remplacé, jamais cumulé ; sans nouveau résultat il expire normalement après 364 jours.\n  const week = Math.floor(dayIndex / 7);\n  player.pointHistory = player.pointHistory.filter(x => Math.floor(x.dayIndex / 7) !== week - 52);\n  player.pointHistory.push({dayIndex, points: award});\n  player.racePointHistory.push",
     "  player.pointHistory.push({dayIndex, points: award});\n  player.racePointHistory.push"],
+  ["B15",
+    "  // Surface officielle du tournoi (calendrier) ; à défaut, celle du match.\n  const surface = tournament?.surface || match.surface;\n",
+    "  const surface = match.surface==='indoor'?'hard':match.surface;\n"],
 ];
 
 /** engine.js avec les seuls écarts du lot 1 ramenés à la référence. */
