@@ -44,3 +44,9 @@ Les combinaisons des solutions utiles sont choisies après le tri, et notées ic
 Les cinq critères du [lot 5](ETUDE-LOT-5-PROTOCOLE.md), sans changement et avec le même outil de lecture. Une solution n'est recommandée que si elle les remplit tous.
 
 Pour information, sans effet sur le verdict : un profil **65m** qui choisit entre petits et grands tournois celui qui rapporte le plus souvent des points (Contender 75 et 100 d'abord, puis WTT 250).
+
+## Combinaisons explorées (notées après le tri, avant l'exploration)
+
+Tri de 120 carrières. Seules, les solutions ne suffisent pas. E et D réduisent le plus l'avantage du niveau 65 aux saisons 5 et 10. C7 et C5 le réduisent peu, K crée un défaut au niveau 85 en saison 3, F ne change presque rien. V n'agit pas sur l'avantage mais baisse les victoires du niveau 85.
+
+Explorées sur les 11 profils, plus 65m : le jeu actuel A, B, **B+D+E**, **B+D+E+V**, **B+C7+D+E**, **B+C7+D+E+V**. Les deux meilleures vont en confirmation, choisies par nombre de critères remplis, puis par la hausse des victoires la plus faible.
