@@ -1623,8 +1623,10 @@ export function advanceWorldDay(state) {
   }
   // Soft-renew AI mid/bottom pack toward their natural defending curve (stable id index),
   // so 52-week expiry cannot flatten #100–#450 into a point pancake.
+  // Recrues (opp-s4-n6) : leur place se lit dans leur niveau, jamais dans les chiffres de leur identifiant.
+  const byLevel = new Map([...(state.opponents || [])].sort((a, b) => (b.level || 0) - (a.level || 0)).map((o, i) => [o.id, i]));
   for (const o of state.opponents || []) {
-    const idx = Number(String(o.id || '').replace(/\D/g, ''));
+    const idx = /^opp-s\d/.test(o.id) ? byLevel.get(o.id) : Number(String(o.id || '').replace(/\D/g, ''));
     if (!Number.isFinite(idx) || idx < 39 || idx > 499) continue;
     const target = pointsAtRank(idx + 1);
     const cur = rankingPoints(o, state.dayIndex);

@@ -101,6 +101,9 @@ export const LOT2 = [
   ["B02",
     "    o.pointHistory.push({ dayIndex: state.dayIndex, points: add });\n    o.racePointHistory ||= []; o.racePointHistory.push({ dayIndex: state.dayIndex, points: add }); // mêmes points à la Race\n",
     "    o.pointHistory.push({ dayIndex: state.dayIndex, points: add });\n"],
+  ["B08",
+    "  // Recrues (opp-s4-n6) : leur place se lit dans leur niveau, jamais dans les chiffres de leur identifiant.\n  const byLevel = new Map([...(state.opponents || [])].sort((a, b) => (b.level || 0) - (a.level || 0)).map((o, i) => [o.id, i]));\n  for (const o of state.opponents || []) {\n    const idx = /^opp-s\\d/.test(o.id) ? byLevel.get(o.id) : Number(String(o.id || '').replace(/\\D/g, ''));\n",
+    "  for (const o of state.opponents || []) {\n    const idx = Number(String(o.id || '').replace(/\\D/g, ''));\n"],
   // fin lot 2
 ];
 
