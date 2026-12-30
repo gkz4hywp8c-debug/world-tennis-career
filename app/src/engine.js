@@ -284,7 +284,7 @@ export function pointFactors(player, opponent, match, tactics={}) {
     form: form - ((opponent.form ?? 50) - 50) * .08,
     confidence: confidence - ((opponent.confidence ?? 50) - 50) * .05,
     results: playerSkillLevel(me) - skillOf(me.attrs) - form - confidence,
-    energy: -(100 - (match.fatigue[0] ?? 100)) * .06,
+    energy: -(100 - (match.fatigue[0] ?? 100)) * .06 + (rules.opponentFatigue ? (100 - (match.fatigue[1] ?? 100)) * .06 : 0),
     stress: -Math.max(0, (me.stress ?? 20) - 20) * .035,
     surface: (rating(me.attrs, keys) - rating(opponent.attrs, keys)) * .25,
     tactics: bonus - Math.max(0, error) * .5 - adapt

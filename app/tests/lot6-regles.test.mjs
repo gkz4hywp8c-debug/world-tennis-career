@@ -92,3 +92,11 @@ test('6F — nouvelle carrière : nouvelles règles tout de suite, sans message 
   sportRules.active = true; const s = world(); assert.equal(applyRules(s, {fresh: true}), false); assert.deepEqual([s.rulesSeason, E.rules], [1, NEW_RULES]); assert.equal(applyRules(s), false);
   sportRules.active = false; applyRules(s); assert.deepEqual(E.rules, {});
 });
+
+test('Allumé : à chaque point, les causes affichées au bilan font exactement la probabilité du moteur', async () => {
+  const X = await import('data:text/javascript;base64,' + Buffer.from(readFileSync(new URL('../src/engine.js', import.meta.url), 'utf8') + '\nexport {pointProbability, SERVE_BASE};').toString('base64')); Object.assign(X.rules, NEW_RULES);
+  const s = world(6); let points = 0, worst = 0;
+  seeded(6, () => { for (let i = 0; i < 60; i++) { const o = s.opponents[i * 8], m = X.createMatch(s.player, o, ['hard', 'clay', 'grass', 'indoor'][i % 4], 3, {roundsPlayed: i % 7});
+    while (!m.finished) { const sum = Object.values(X.pointFactors(s.player, o, m, {})).reduce((a, b) => a + b, 0); worst = Math.max(worst, Math.abs(X.SERVE_BASE + (m.server === 0 ? sum : -sum) - X.pointProbability(s.player, o, m, {}))); points++; X.playPointResolved(s.player, o, m, {}); } } });
+  assert.ok(points > 3000 && worst < 1e-12, `${points} points, écart ${worst}`);
+});

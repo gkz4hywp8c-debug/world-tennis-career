@@ -241,6 +241,9 @@ export const LOT10 = [
 ];
 /** Lot 6 — règles sportives préparées, inactives tant que `rules` est vide. */
 export const LOT6 = [
+  ["6D",
+    "    energy: -(100 - (match.fatigue[0] ?? 100)) * .06 + (rules.opponentFatigue ? (100 - (match.fatigue[1] ?? 100)) * .06 : 0),",
+    "    energy: -(100 - (match.fatigue[0] ?? 100)) * .06,"],
   ["6F",
     "/** Règles sportives en vigueur. Vide : celles d'aujourd'hui, à l'identique. Rempli seulement par rules.js. */\nexport const rules = {};\nexport function createMatch(player,",
     "export function createMatch(player,"],
