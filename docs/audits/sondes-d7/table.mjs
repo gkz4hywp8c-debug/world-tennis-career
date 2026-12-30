@@ -1,0 +1,6 @@
+const [,, app] = process.argv; const {VARIANTES, PREMIER, NIVEAUX} = await import('./baremes.mjs'); const E = await import('file://' + app + '/src/engine.js');
+const R = {32: [1,2,4,8,16,32], 64: [1,2,4,8,16,32,64], 48: [1,2,4,8,16,32,48], 96: [1,2,4,8,16,32,64,96], 128: [1,2,4,8,16,32,64,128]};
+const SH = [1,.6,.36,.36,...Array(4).fill(.18),...Array(4).fill(.09),...Array(4).fill(.045),...Array(8).fill(.025),...Array(8).fill(.015),...Array(8).fill(.01),...Array(8).fill(.008),...Array(8).fill(.006),...Array(8).fill(.005)];
+const cir = (t, a, b) => { const m = t.points <= 25 ? 1.55 : t.points <= 100 ? 1.85 : t.points <= 250 ? 1.2 : 1, v = []; for (let i = a; i < b; i++) v.push(Math.max(1, Math.round(t.points * (SH[i] ?? .004) * m))); return Math.round(v.reduce((x, y) => x + y, 0) / v.length * 10) / 10; };
+for (const v of ['A', 'C', 'D', 'E', 'F', 'H', 'I', 'J']) { globalThis.D7 = VARIANTES[v]; if (v === 'A') globalThis.D7 = undefined; console.log('\n' + v, VARIANTES[v].nom); NIVEAUX.forEach((l, i) => { const t = E.TOURNAMENTS.find(t => t.level === l); console.log(l, R[t.drawSize].map(r => E.tournamentPoints(t, r)).join(' | ')); }); }
+console.log('\ncircuit'); NIVEAUX.forEach(l => { const t = E.TOURNAMENTS.find(t => t.level === l), r = R[t.drawSize]; console.log(l, r.map((x, i) => i ? cir(t, r[i - 1], x) : cir(t, 0, 1)).join(' | ')); }); process.exit();
