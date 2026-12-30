@@ -105,3 +105,7 @@ test('Sauvegarde — les nouvelles données passent par l’encodage et le contr
   assert.deepEqual(decodeSave(encodeSave(s)), JSON.parse(JSON.stringify(s)));
   const i = inspectSave(JSON.parse(JSON.stringify(s))); assert.ok(i.ok); assert.deepEqual(i.repairs, []);
 }));
+test('Progression — carrière de référence du lot 2 (l’ancienne, inchangée, reste vérifiée dans v1053 et v1054)', async () => {
+  const {simulateCareerNow, LOT2_PROGRESSION_SNAPSHOT} = await import('./helpers/progression-snapshot.mjs');
+  assert.deepEqual({midF: simulateCareerNow(56, 'futures', 15), midH: simulateCareerNow(56, 'highest', 15), strongF: simulateCareerNow(75, 'futures', 15), strongH: simulateCareerNow(75, 'highest', 15)}, LOT2_PROGRESSION_SNAPSHOT);
+});
