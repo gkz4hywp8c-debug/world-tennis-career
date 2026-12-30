@@ -52,3 +52,10 @@ Tous dépensent leur XP. Un repos de deux jours au plus est pris entre les tours
 **Référence, non éliminatoire :** débutant bien géré dans le Top 100 entre les saisons 4 et 6 et dans le Top 10 entre les saisons 8 et 12. C'est un objectif à observer, jamais à forcer.
 
 Une combinaison n'est recommandée que si elle remplit les cinq critères. Les critères ne changeront pas après lecture des résultats. Un défaut découvert dans leur mesure sera écrit et expliqué.
+
+## Exploration complémentaire (ajoutée après lecture de la graine 21, avant de lancer ces calculs)
+
+Sur la graine 21, aucune combinaison ne remplit les cinq critères. Deux règles bloquent : l'avantage des petits tournois pour le niveau 65, et la hausse des victoires des niveaux 80 et 85. J'ajoute donc à l'exploration, avec les mêmes graines 21 et 22 et les mêmes critères :
+
+- **S+3E+R2+L3+P2** : adversaires un peu plus relevés avec la progression lente ;
+- **S+3E+R+L+P2** et **S+3E+R2+L+P2** : accès L, le plus strict, déjà défini dans l'étude 3B + S (Futures 15 avant #200, Futures 25 avant #150, Contender 50, 75 et 100 avant #80, #60 et #40).
