@@ -1,0 +1,46 @@
+# Petits tournois — protocole
+
+Écrit le 30 décembre 2026, avant tout calcul. **Étude en simulation seulement.** Aucun fichier du jeu n'est modifié : les essais se font dans une copie jetable.
+
+## Ce que disent les données du lot 5
+
+Réglage de départ **B** : celui qui est écrit, éteint, dans le jeu (S+3E+R2+L3+P2+Q9). Saison 10, niveau 65 au départ, niveau 83 atteint, moyenne de 5 carrières :
+
+| Tournoi | Points gagnés par participation |
+|---|---|
+| Contender 100 (joueur limité aux petits tournois) | 73 |
+| WTT 250 (joueur qui va dans les grands) | 33 |
+| WTT 500 | 6 |
+
+Causes possibles, à mesurer séparément :
+1. **Barème :** le Contender 100 donne 78 % des points d'un WTT 250 (235 contre 300 au vainqueur).
+2. **Tableau :** il réunit des joueurs classés 50e à 180e, contre 10e à 90e.
+3. **Accès :** il reste ouvert jusqu'au 20e rang.
+4. **Choix du robot :** le profil « grands tournois » prend toujours le plus gros, même s'il y perd au premier tour.
+
+## Solutions essayées, ajoutées à B
+
+| Code | Solution |
+|---|---|
+| C7, C5 | Points des trois Contender réduits à 70 % ou 50 % |
+| D | Tours intermédiaires des WTT 250 et 500 mieux payés, titres inchangés |
+| E | Contender 50, 75 et 100 fermés aux 80, 60 et 45 premiers. Les Futures ne changent pas |
+| F | Tableaux des Contender plus relevés |
+| K | Au plus quatre résultats de Contender comptés au classement, pour tout le monde |
+| V | Tableaux des WTT 250 et 500 plus relevés (vise le critère 4) |
+
+Les combinaisons des solutions utiles sont choisies après le tri, et notées ici avant la confirmation.
+
+## Étapes
+
+1. **Contrôle du banc :** B rejoué sur une graine connue doit redonner exactement les résultats du lot 5.
+2. **Tri :** profils 65 et 85, avec et sans limite aux petits tournois, 12 saisons, graines 401 à 403.
+3. **Exploration :** les 11 profils du lot 5 pour les meilleures solutions, 12 saisons, graines 401 et 402.
+4. **Confirmation :** 11 profils, 30 saisons, graines neuves 501 à 505, avec le jeu actuel et B.
+5. **Carrières existantes :** 5 saisons avec les règles actuelles, puis 7 avec les nouvelles, graines 601 à 603.
+
+## Critères
+
+Les cinq critères du [lot 5](ETUDE-LOT-5-PROTOCOLE.md), sans changement et avec le même outil de lecture. Une solution n'est recommandée que si elle les remplit tous.
+
+Pour information, sans effet sur le verdict : un profil **65m** qui choisit entre petits et grands tournois celui qui rapporte le plus souvent des points (Contender 75 et 100 d'abord, puis WTT 250).
