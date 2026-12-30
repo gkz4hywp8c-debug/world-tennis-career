@@ -1565,8 +1565,12 @@ export function advanceWorldDay(state) {
       event = event || ev;
       const maxRank = ev.maxRank ?? 9999;
       const elite = (ev.points || 0) >= 500 || ev.category === 'finals';
+      // WTT Finals : les huit premiers de la Race. Le joueur qualifié compte s'il dispute l'épreuve, sinon le suivant le remplace.
+      const entered = state.activeTournament?.id === ev.id || (!!ev.status && ev.status !== 'À venir');
+      const finalists = ev.category === 'finals'
+        ? new Set(raceLeaderboard(state.player, state.opponents, state.season).filter(x => !x.player || entered).slice(0, 8).map(x => x.id)) : null;
       const pool = state.opponents
-        .filter(o => !played.has(o.id) && (o.ranking || 9999) <= maxRank && (o.energy ?? 100) >= 14)
+        .filter(o => !played.has(o.id) && (finalists ? finalists.has(o.id) : (o.ranking || 9999) <= maxRank) && (o.energy ?? 100) >= 14)
         .sort((a, b) => {
           if (elite) {
             const ra = (a.ranking || 999) + random(Number(String(a.id).replace(/\D/g, '')) || 1) * 18;
@@ -1597,7 +1601,9 @@ export function advanceWorldDay(state) {
         // Tuned so ~#100 stays ~250–300 pts and ~#250 ~120–150 with weekly play.
         const tierMul = basePts <= 25 ? 1.55 : basePts <= 100 ? 1.85 : basePts <= 250 ? 1.2 : 1.0;
         const award = Math.max(1, Math.round(basePts * share * tierMul));
-        who.pointHistory ||= []; who.pointHistory.push({ dayIndex: state.dayIndex, points: award });
+        // Comme pour le joueur : le résultat de la même semaine un an plus tôt est remplacé, jamais cumulé.
+        who.pointHistory = (who.pointHistory || []).filter(x => Math.floor(x.dayIndex / 7) !== Math.floor(state.dayIndex / 7) - 52);
+        who.pointHistory.push({ dayIndex: state.dayIndex, points: award });
         who.racePointHistory ||= []; who.racePointHistory.push({ dayIndex: state.dayIndex, points: award });
         who.points = rankingPoints(who, state.dayIndex);
         who.wins = (who.wins || 0) + (i === 0 ? 1 : 0);
@@ -1630,6 +1636,7 @@ export function advanceWorldDay(state) {
     const add = Math.min(Math.round(target * (idx < 160 ? 0.055 : idx < 280 ? 0.045 : idx < 380 ? 0.035 : 0.02)), Math.max(1, Math.round(target * fillMul - cur)));
     o.pointHistory ||= [];
     o.pointHistory.push({ dayIndex: state.dayIndex, points: add });
+    o.racePointHistory ||= []; o.racePointHistory.push({ dayIndex: state.dayIndex, points: add }); // mêmes points à la Race
     o.points = rankingPoints(o, state.dayIndex);
   }
   rankPlayers(state.player, state.opponents, state.dayIndex);

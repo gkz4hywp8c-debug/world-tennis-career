@@ -92,6 +92,15 @@ export const LOT2 = [
   ["B09",
     "  repairFormerDraw(migrated);\n  // Invitation reçue avant la durée de validité : quatre semaines à partir de maintenant.\n  if (migrated.invitationAvailable && !Number.isFinite(migrated.invitationUntilWeek)) migrated.invitationUntilWeek = absoluteWeek(migrated) + WILD_CARD_WEEKS;\n  return migrated;",
     "  repairFormerDraw(migrated);\n  return migrated;"],
+  ["B02",
+    "      // WTT Finals : les huit premiers de la Race. Le joueur qualifié compte s'il dispute l'épreuve, sinon le suivant le remplace.\n      const entered = state.activeTournament?.id === ev.id || (!!ev.status && ev.status !== 'À venir');\n      const finalists = ev.category === 'finals'\n        ? new Set(raceLeaderboard(state.player, state.opponents, state.season).filter(x => !x.player || entered).slice(0, 8).map(x => x.id)) : null;\n      const pool = state.opponents\n        .filter(o => !played.has(o.id) && (finalists ? finalists.has(o.id) : (o.ranking || 9999) <= maxRank) && (o.energy ?? 100) >= 14)\n",
+    "      const pool = state.opponents\n        .filter(o => !played.has(o.id) && (o.ranking || 9999) <= maxRank && (o.energy ?? 100) >= 14)\n"],
+  ["B02",
+    "        // Comme pour le joueur : le résultat de la même semaine un an plus tôt est remplacé, jamais cumulé.\n        who.pointHistory = (who.pointHistory || []).filter(x => Math.floor(x.dayIndex / 7) !== Math.floor(state.dayIndex / 7) - 52);\n        who.pointHistory.push({ dayIndex: state.dayIndex, points: award });\n",
+    "        who.pointHistory ||= []; who.pointHistory.push({ dayIndex: state.dayIndex, points: award });\n"],
+  ["B02",
+    "    o.pointHistory.push({ dayIndex: state.dayIndex, points: add });\n    o.racePointHistory ||= []; o.racePointHistory.push({ dayIndex: state.dayIndex, points: add }); // mêmes points à la Race\n",
+    "    o.pointHistory.push({ dayIndex: state.dayIndex, points: add });\n"],
   // fin lot 2
 ];
 
