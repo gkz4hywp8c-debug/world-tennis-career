@@ -2,7 +2,7 @@
 import {VARIANTES} from './baremes.mjs';
 const BAR = {A: 'A', S: 'I', E: 'F', U: 'J'};
 export const ACCES = {'WTT Futures 15': 200, 'WTT Futures 25': 150, 'WTT Contender 50': 80, 'WTT Contender 75': 60, 'WTT Contender 100': 40};
-const EL = {F: {forme: 1}, M: {mental: 1}, N: {charge: .5}, Q: {egal: 8}, '3B': {forme: 1, mental: 1, charge: .5}, '3D': {forme: 1, mental: 1, egal: 8}, R: {reel: 1}, R2: {reel: 2}, FM: {forme: 1, mental: 1}, '3E': {forme: 1, mental: 1, egal: 6, egalBase: 92}, L: {acces: ACCES},
+const EL = {F: {forme: 1}, M: {mental: 1}, N: {charge: .5}, Q: {egal: 8}, '3B': {forme: 1, mental: 1, charge: .5}, '3D': {forme: 1, mental: 1, egal: 8}, R: {reel: 1}, R2: {reel: 2}, FM: {forme: 1, mental: 1}, '3E': {forme: 1, mental: 1, egal: 6, egalBase: 92}, L: {acces: ACCES}, G: {egal: 6, egalBase: 92},
   // Accès plus souple ; progression : P1 (rapide au début, lente au sommet, déclin), P2 (plus douce), P0 (déclin et entraînement dégressif seuls)
   L2: {acces: {'WTT Futures 15': 150, 'WTT Futures 25': 100, 'WTT Contender 50': 60, 'WTT Contender 75': 40, 'WTT Contender 100': 25}},
   L3: {acces: {'WTT Futures 15': 120, 'WTT Futures 25': 80, 'WTT Contender 50': 50, 'WTT Contender 75': 35, 'WTT Contender 100': 20}},
