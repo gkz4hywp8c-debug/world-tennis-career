@@ -123,7 +123,7 @@ B07, L02 et L10 sont affichés mais pas réglés sur le fond, comme les rapports
 |---|---|---|---|
 | **CA-06** | Le rapport dit qu'un adversaire du tableau du joueur ne joue pas ailleurs la même semaine. C'est faux : 4 des 68 adversaires battus ont aussi joué un Majeur. | 2 | `ubiquite.mjs` ; `engine.js:1665` |
 | **CA-07** | Le salaire de l'équipe de la semaine 52 est daté « S2 · S1 », à côté du sponsor daté « S1 · S52 ». | 1 (B19), déjà sur `main` | `bugs.mjs` ; `app.js:904` |
-| **CA-08** | À 90 % d'énergie, la carte dit « Frais, vous jouez à votre niveau ». Le joueur gagne alors 52,2 % de ses matchs, contre 58,4 % à 100 %. | 3A (A1) | `jauge.mjs` ; `career-status.js:16` |
+| **CA-08** | À 90 % d'énergie, la carte dit « Frais, vous jouez à votre niveau ». Le joueur gagne alors 52,2 % de ses matchs, contre 58,4 % à 100 %. | 3A (A1) | `jauge.mjs` ; `career-status.js:17` |
 | **CA-10** | Trois tests protègent peu : deux tests de primes comparent des nombres écrits dans le test, sans appeler le jeu ; un test B02 réussit même sans la correction. | 2 | § 5 |
 | **CA-11** | Huit éléments peuvent être cassés sans qu'un test de comportement échoue. | 2, 3A | § 5 |
 | **CA-12** | Un tournoi de 48 ou 96 commencé avec le lot 3A, dont le 1er tour est joué avec `main`, n'est plus réparé au retour : tours 24, 12, 6, 3, 1,5. Ce cas n'arrive que si l'on republie l'ancienne version. | 2 | `tournois-en-cours.mjs` ; `engine.js:906` |
