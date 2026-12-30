@@ -2,6 +2,8 @@
 import './helpers/tab-loader.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {gunzipSync} from 'node:zlib';
 import {makeStorage, openTab, career, MIB} from './helpers/browser.mjs';
 import {encodeSave, decodeSave} from '../src/save-codec.js';
 
@@ -57,4 +59,15 @@ test('codec : tables illisibles refusées, valeurs inhabituelles conservées', (
   assert.throws(() => decodeSave(JSON.stringify(broken)));
   const extra = JSON.parse(raw); extra.wtcPacked.raw.push(1);
   assert.throws(() => decodeSave(JSON.stringify(extra)));
+});
+
+test('format compact 1 (premières versions d’essai V10.5.7) : lu sans perte, puis réécrit au format 2', async () => {
+  const {plain, raw} = JSON.parse(gunzipSync(readFileSync(new URL('./fixtures/save-format1.json.gz', import.meta.url))));
+  assert.ok(raw.startsWith('{"wtcPacked":{"v":1'));
+  assert.equal(JSON.stringify(decodeSave(raw)), plain);
+  const storage = makeStorage({seed: {[K]: raw}}), {api} = await openTab(storage);
+  assert.equal(api.state.player.id, 'format1');
+  assert.equal(api.state.player.history.length, 1);
+  api.advanceWeek();
+  assert.ok(storage.getItem(K).startsWith('{"wtcPacked":{"v":2'));
 });

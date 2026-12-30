@@ -115,7 +115,7 @@ test('restauration de secours : échec à chaque écriture → toutes les copies
 });
 
 test('sauvegarde d’une version plus récente du jeu : jamais écrasée ni remplacée', async () => {
-  const future = encodeSave(career('Futur')).replace('{"wtcPacked":{"v":1', '{"wtcPacked":{"v":2');
+  const future = encodeSave(career('Futur')).replace('{"wtcPacked":{"v":2', '{"wtcPacked":{"v":3');
   const seed = {[K]: future, [B]: text('vieille', 10)}, storage = makeStorage({seed}), tab = await openTab(storage);
   assert.match(tab.document.querySelector('#rescue').textContent, /version plus récente/);
   assert.equal(tab.document.querySelector('[data-rescue=restore]'), null);

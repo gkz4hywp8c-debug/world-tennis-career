@@ -13,7 +13,8 @@
  * Anything that is not exactly in the expected shape is left as ordinary JSON.
  * Exported files stay plain JSON.
  */
-export const PACK_VERSION = 1;
+/** 1: first V10.5.7 test builds (still readable). 2: history, rivalries and ledgers in the packed string. */
+export const PACK_VERSION = 2;
 /** Smaller worlds stay plain JSON: packing only pays off on real 500-opponent careers. */
 export const PACK_MIN_OPPONENTS = 150;
 
@@ -225,7 +226,7 @@ export function decodeSave(raw) {
   const parsed = JSON.parse(raw);
   if (!isObj(parsed) || !('wtcPacked' in parsed)) return parsed;
   const {wtcPacked: packed, ...state} = parsed;
-  if (!isObj(packed) || packed.v !== PACK_VERSION) {
+  if (!isObj(packed) || (packed.v !== 1 && packed.v !== PACK_VERSION)) {
     const error = new Error('Format de sauvegarde plus récent que cette version du jeu');
     error.code = 'newer-format';
     throw error;
@@ -249,6 +250,13 @@ export function decodeSave(raw) {
     });
     return o;
   });
+  if (packed.v === 1) {
+    if (reader.pos !== bytes.length) throw new Error('Données compactes incohérentes');
+    if (packed.history) state.player.history = unpackRows(state.player.history, packed.shapes);
+    const plain = new Set(packed.rivalries); // format 1 lists the rivalries left untouched
+    if (isObj(state.rivalries)) for (const [id, r] of Object.entries(state.rivalries)) if (!plain.has(id)) r.meetings = unpackRows(r.meetings, packed.shapes);
+    return state;
+  }
   const ctx = {reader, shapes: packed.shapes, texts: packed.texts, raw: packed.raw, nextRaw: 0, date: 0};
   for (const field of packed.tables) state[field] = readTable(ctx);
   if (packed.history) state.player.history = readTable(ctx);

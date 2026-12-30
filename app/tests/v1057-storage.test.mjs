@@ -48,7 +48,7 @@ test('codec : anciennes sauvegardes JSON lisibles, copie compacte altérée refu
   assert.throws(() => decodeSave(raw.slice(0, -50)));
   const at = raw.indexOf('"data":"') + 5000;
   assert.throws(() => decodeSave(raw.slice(0, at) + String.fromCharCode(raw.charCodeAt(at) ^ 1) + raw.slice(at + 1)), /contrôle/);
-  assert.throws(() => decodeSave(raw.replace('{"wtcPacked":{"v":1', '{"wtcPacked":{"v":2')), /plus récent/);
+  assert.throws(() => decodeSave(raw.replace('{"wtcPacked":{"v":2', '{"wtcPacked":{"v":3')), /plus récent/);
 });
 
 test('quota 5 Mio : 10 saisons, 2 matchs par semaine — sauvegarde principale réussie chaque semaine, rien de perdu au rechargement', async () => {

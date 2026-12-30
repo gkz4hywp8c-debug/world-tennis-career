@@ -2,6 +2,7 @@
 
 ## Sauvegardes
 - Stockage compact sans perte (`save-codec.js`) : une carrière occupe environ quatre à cinq fois moins de place. Les anciennes sauvegardes JSON restent lisibles ; les fichiers exportés restent du JSON ordinaire.
+- Format compact 2 ; le format 1 des premières versions d’essai de la V10.5.7 reste lisible, et un onglet qui ne connaît que le format 1 refuse d’écraser le format 2.
 - Chaque écriture est relue. `:previous` n'est retirée que si l'espace manque **et** qu'une copie plus récente est écrite, relue et valide. Aucune autre copie n'est retirée pour faire de la place.
 - Trois états distincts, affichés au joueur : principale réussie, copie de secours uniquement, échec.
 - Rien n'est écrit tant que le démarrage n'a pas abouti.
