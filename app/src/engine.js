@@ -1406,7 +1406,7 @@ export function refreshOpponentPoolForNewSeason(state) {
   state.opponents = keep.slice(0, 500);
   if (retired.length) {
     state.events ||= [];
-    state.events.unshift({ date: `Saison ${state.season}`, text: `${retired.length} joueur${retired.length>1?'s':''} quitte${retired.length>1?'nt':''} le circuit. ${retired.length} jeune${retired.length>1?'s':''} prospère${retired.length>1?'nt':''} arrive${retired.length>1?'nt':''}.` });
+    state.events.unshift({ date: `Saison ${state.season}`, text: `${retired.length} joueur${retired.length>1?'s':''} quitte${retired.length>1?'nt':''} le circuit. ${retired.length} jeune${retired.length>1?'s':''} prospect${retired.length>1?'s':''} arrive${retired.length>1?'nt':''}.` });
   }
 }
 

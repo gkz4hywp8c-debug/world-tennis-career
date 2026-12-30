@@ -44,6 +44,9 @@ export const LOT1 = [
   ["B20",
     "text:`${results.length} tournoi${results.length>1?'s':''} du circuit simulé${results.length>1?'s':''}, dont ${event.name}. ",
     "text:`${results.length} matchs simulés à ${event.name}. "],
+  ["B21",
+    "prospect${retired.length>1?'s':''} arrive",
+    "prospère${retired.length>1?'nt':''} arrive"],
 ];
 
 /** engine.js avec les seuls écarts du lot 1 ramenés à la référence. */

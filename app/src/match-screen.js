@@ -108,7 +108,7 @@ export function flashLabelForPoint(last) {
 export function crowdReactionForPoint(match, last) {
   if (!match || !last) return '';
   if (last.label === 'BREAK !') return last.winner === 0 ? 'LA FOULE EXPLOSE !' : 'SILENCE DANS LES TRIBUNES…';
-  if (last.label === 'SET !' || last.label === 'MATCH !' || last.label === 'JEU, SET ET MATCH !') return last.winner === 0 ? 'OVATION !' : 'AMBRIANCE TENDUE…';
+  if (last.label === 'SET !' || last.label === 'MATCH !' || last.label === 'JEU, SET ET MATCH !') return last.winner === 0 ? 'OVATION !' : 'AMBIANCE TENDUE…';
   const streak = match.pointStreak || [0, 0];
   if ((streak[0] || 0) >= 4 && last.winner === 0) return 'EN FEU !';
   if ((streak[1] || 0) >= 4 && last.winner === 1) return 'PRESSION ADVERSE…';
