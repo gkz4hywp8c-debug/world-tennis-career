@@ -68,14 +68,14 @@ test('B09 — #501 : jamais WTT 1000, 500, 250 ou Majeur, même avec une ancienn
     tab.api.navigate('tournaments'); tab.document.querySelector('#acceptInvitation')?.click(); tab.stop();
     assert.notEqual(tab.api.state.activeTournament?.id, t.id, level);
     if (tab.api.state.activeTournament) continue;
-    tab.api.enterTournament(t.id, {invitation: true}); assert.equal(tab.api.state.activeTournament, null, level);
+    tab.api.enterTournament(t.id, {invitation: true}); assert.equal(tab.api.state.activeTournament ?? null, null, level);
   }
 });
 test('B09 — WTT Finals et tournois déjà accessibles : jamais par invitation', async () => {
   const f = byLevel('WTT Finals'), tab = await invited(f.week, 20, {invitationTournamentId: f.id});
-  assert.notEqual(offered(tab)?.id, f.id); tab.api.enterTournament(f.id, {invitation: true}); assert.equal(tab.api.state.activeTournament, null);
+  assert.notEqual(offered(tab)?.id, f.id); tab.api.enterTournament(f.id, {invitation: true}); assert.equal(tab.api.state.activeTournament ?? null, null);
   const g = await invited(START, 501, {}); const t = g.api.state.tournaments.find(x => x.week === START && F25(x));
-  g.api.enterTournament(t.id, {invitation: true}); assert.equal(g.api.state.activeTournament, null); assert.equal(g.api.state.invitationAvailable, true, 'invitation non consommée');
+  g.api.enterTournament(t.id, {invitation: true}); assert.equal(g.api.state.activeTournament ?? null, null); assert.equal(g.api.state.invitationAvailable, true, 'invitation non consommée');
 });
 test('B09 — invitation acceptée : tableau principal, une seule fois', async () => {
   const c = byLevel('WTT Contender 50'), tab = await invited(c.week, 501); assert.equal(offered(tab).id, c.id);
@@ -91,6 +91,6 @@ test('B09 — validité : quatre semaines, puis l’invitation disparaît ; anci
   const tab = await invited(10, 501); assert.equal(tab.api.state.invitationUntilWeek, 9 + 4);
   for (let w = 10; w < 14; w++) { at(tab.api.state, 1, w); tab.api.navigate('tournaments'); assert.ok(tab.document.querySelector('.wildcard-banner'), `semaine ${w}`); assert.match(tab.document.querySelector('.wildcard-banner').textContent, new RegExp(w === 13 ? 'dernière semaine' : `${14 - w} semaines`)); }
   at(tab.api.state, 1, 14); tab.api.navigate('tournaments'); assert.equal(tab.document.querySelector('.wildcard-banner'), null);
-  const c = tab.api.state.tournaments.find(t => t.week === 14 && t.level === 'WTT Contender 50'); tab.api.enterTournament(c.id, {invitation: true}); if (c.maxRank < 501) assert.equal(tab.api.state.activeTournament, null);
+  const c = tab.api.state.tournaments.find(t => t.week === 14 && t.level === 'WTT Contender 50'); tab.api.enterTournament(c.id, {invitation: true}); if (c.maxRank < 501) assert.equal(tab.api.state.activeTournament ?? null, null);
 });
 

@@ -83,6 +83,15 @@ export const LOT2 = [
   ["B01",
     "  rebuildTournamentCalendar(migrated);\n  repairFormerDraw(migrated);\n  return migrated;",
     "  rebuildTournamentCalendar(migrated);\n  return migrated;"],
+  ["B09",
+    "/** Semaine absolue (0 = saison 1, semaine 1) et durée de validité d'une invitation. */\nexport const absoluteWeek = state => Math.floor((Number(state.dayIndex) || 0) / 7);\nexport const WILD_CARD_WEEKS = 4;\n/**\n * Tournoi proposé par une invitation : fermé au joueur, dans la catégorie la plus proche au-dessus de lui,\n * jusqu'à 2 fois le rang limite d'admission (1,5 fois pour les WTT 1000 et les Majeurs). Jamais les WTT Finals.\n */\nexport function wildCardOffer(tournaments, week, ranking) {\n  return (tournaments || []).filter(t => t.week === week && t.category === 'tour' && (!t.status || t.status === 'À venir')\n      && ranking > t.maxRank && ranking <= t.maxRank * (t.points >= 1000 ? 1.5 : 2))\n    .sort((a, b) => b.maxRank - a.maxRank || a.points - b.points)[0] || null;\n}\nexport function seasonRacePoints(entity, season=1) {",
+    "export function seasonRacePoints(entity, season=1) {"],
+  ["B09",
+    "      state.invitationAvailable=true; state.invitationTournamentId=null; state.invitationUntilWeek=absoluteWeek(state)+WILD_CARD_WEEKS;\n",
+    "      state.invitationAvailable=true;\n"],
+  ["B09",
+    "  repairFormerDraw(migrated);\n  // Invitation reçue avant la durée de validité : quatre semaines à partir de maintenant.\n  if (migrated.invitationAvailable && !Number.isFinite(migrated.invitationUntilWeek)) migrated.invitationUntilWeek = absoluteWeek(migrated) + WILD_CARD_WEEKS;\n  return migrated;",
+    "  repairFormerDraw(migrated);\n  return migrated;"],
   // fin lot 2
 ];
 

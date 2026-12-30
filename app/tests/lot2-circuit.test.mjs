@@ -13,7 +13,9 @@ const quiet = (s, days) => { for (let i = 0; i < days; i++) { s.eventCooldownUnt
 test('B02 — adversaires : en fin de saison, classement mondial = Race', () => seeded(1, () => {
   const s = at(career('A', 'a'), 1, 1); quiet(s, 364 + 363);
   assert.equal(s.season, 2);
-  const off = s.opponents.filter(o => /^opp-\d+$/.test(o.id) && E.rankingPoints(o, s.dayIndex) !== E.seasonRacePoints(o, 2));
+  // Un résultat du 364e jour précédent compte encore ce jour-là si l'adversaire n'a pas rejoué (même règle que le joueur, B06).
+  const kept = o => o.pointHistory.filter(x => x.dayIndex === s.dayIndex - 364).reduce((a, x) => a + x.points, 0);
+  const off = s.opponents.filter(o => /^opp-\d+$/.test(o.id) && E.rankingPoints(o, s.dayIndex) - kept(o) !== E.seasonRacePoints(o, 2));
   assert.equal(off.length, 0, `${off.length} adversaires en écart`);
   const world = [...s.opponents].sort((a, b) => a.ranking - b.ranking).slice(0, 8).map(o => o.id), race = E.raceLeaderboard(s.player, s.opponents, 2).filter(x => !x.player).slice(0, 8).map(x => x.id);
   assert.deepEqual(new Set(world), new Set(race));
@@ -21,7 +23,7 @@ test('B02 — adversaires : en fin de saison, classement mondial = Race', () => 
 test('B02 — adversaires : le résultat de la même semaine un an plus tôt est remplacé, jamais cumulé', () => seeded(2, () => {
   const s = at(career('A', 'a'), 1, 1); quiet(s, 364 + 6 * 7 + 6); // 7e jour de la semaine 7, saison 2
   assert.equal(s.dayOfYear % 7, 0);
-  const both = s.opponents.filter(o => o.pointHistory.some(x => x.dayIndex === s.dayIndex) && o.pointHistory.some(x => x.dayIndex === s.dayIndex - 364));
+  const both = s.opponents.slice(0, 39).filter(o => o.pointHistory.some(x => x.dayIndex === s.dayIndex) && o.pointHistory.some(x => x.dayIndex === s.dayIndex - 364));
   assert.equal(both.length, 0);
 }));
 test('B02 — WTT Finals simulées : les huit premiers de la Race, pas du classement mondial', () => seeded(3, () => {

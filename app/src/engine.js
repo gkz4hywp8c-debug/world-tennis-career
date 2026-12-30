@@ -1163,6 +1163,18 @@ export function weeklyTournamentOffers(tournaments, week, ranking, raceRanking=r
 }
 
 // Avance exactement une journée de carrière et simule le circuit sans dépendance réseau.
+/** Semaine absolue (0 = saison 1, semaine 1) et durée de validité d'une invitation. */
+export const absoluteWeek = state => Math.floor((Number(state.dayIndex) || 0) / 7);
+export const WILD_CARD_WEEKS = 4;
+/**
+ * Tournoi proposé par une invitation : fermé au joueur, dans la catégorie la plus proche au-dessus de lui,
+ * jusqu'à 2 fois le rang limite d'admission (1,5 fois pour les WTT 1000 et les Majeurs). Jamais les WTT Finals.
+ */
+export function wildCardOffer(tournaments, week, ranking) {
+  return (tournaments || []).filter(t => t.week === week && t.category === 'tour' && (!t.status || t.status === 'À venir')
+      && ranking > t.maxRank && ranking <= t.maxRank * (t.points >= 1000 ? 1.5 : 2))
+    .sort((a, b) => b.maxRank - a.maxRank || a.points - b.points)[0] || null;
+}
 export function seasonRacePoints(entity, season=1) {
   const start=(season-1)*364, end=start+364;
   const history=Array.isArray(entity.racePointHistory)?entity.racePointHistory:(entity.pointHistory||[]);
@@ -1340,6 +1352,8 @@ export function migrateSaveData(data) {
   }
   rebuildTournamentCalendar(migrated);
   repairFormerDraw(migrated);
+  // Invitation reçue avant la durée de validité : quatre semaines à partir de maintenant.
+  if (migrated.invitationAvailable && !Number.isFinite(migrated.invitationUntilWeek)) migrated.invitationUntilWeek = absoluteWeek(migrated) + WILD_CARD_WEEKS;
   return migrated;
 }
 
@@ -1702,7 +1716,7 @@ export function advanceWorldWeek(state) {
       p.energy=clamp(p.energy-4,0,100); p.fatigueLoad=clamp((p.fatigueLoad||0)+3,0,100);
     } else if (eventRoll < .36) {
       surprise={type:'Invitation',text:'Un organisateur propose une wild card pour un tournoi de niveau proche. Vous pourrez l’accepter depuis le calendrier.',choice:'invitation'};
-      state.invitationAvailable=true;
+      state.invitationAvailable=true; state.invitationTournamentId=null; state.invitationUntilWeek=absoluteWeek(state)+WILD_CARD_WEEKS;
     } else if (eventRoll < .53) {
       surprise={type:'Semaine difficile',text:'La confiance baisse légèrement, sans pénalité durable.',choice:'form'};
       p.form=clamp(p.form-2,10,95); p.confidence=clamp((p.confidence||50)-1,10,95);
