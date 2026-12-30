@@ -50,3 +50,13 @@ Pour information, sans effet sur le verdict : un profil **65m** qui choisit entr
 Tri de 120 carrières. Seules, les solutions ne suffisent pas. E et D réduisent le plus l'avantage du niveau 65 aux saisons 5 et 10. C7 et C5 le réduisent peu, K crée un défaut au niveau 85 en saison 3, F ne change presque rien. V n'agit pas sur l'avantage mais baisse les victoires du niveau 85.
 
 Explorées sur les 11 profils, plus 65m : le jeu actuel A, B, **B+D+E**, **B+D+E+V**, **B+C7+D+E**, **B+C7+D+E+V**. Les deux meilleures vont en confirmation, choisies par nombre de critères remplis, puis par la hausse des victoires la plus faible.
+
+## Exploration complémentaire (ajoutée après lecture de l'exploration, avant ces calculs)
+
+B+C7+D+E+V est la meilleure : hausse des victoires de 11 % et 24 %, critère 3 manqué d'une seule place en saison 10. Deux variantes plus fermes sont ajoutées, mêmes graines et mêmes profils :
+- **B+C5+D+E+V** : Contender payés à 50 % ;
+- **B+C7+D+E2+V** : Contender 50, 75 et 100 fermés aux 100, 80 et 60 premiers.
+
+Autre constat : le critère 4 échoue aussi parce que les profils « mal géré » et « référence » gagnent 15 à 18 % de matchs de moins que l'attendu. Cela vient de leur fatigue et de leur stress, pas des petits tournois. Le critère ne change pas ; ce point sera expliqué.
+
+Le choix pour la confirmation suit la même règle : critères remplis, puis nombre d'échecs au critère 3, puis hausse des victoires la plus faible.
