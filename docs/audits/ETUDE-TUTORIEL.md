@@ -69,7 +69,7 @@ Le bouton « Passer » ouvre un choix clair : **« Continuer plus tard »** (rep
 ### Étape 2 — Création du joueur
 
 1. L'écran actuel, inchangé : nom, nationalité, style de jeu, et personnalisation avancée (année de naissance, main, revers, taille, poids).
-2. Une aide au-dessus du formulaire, sans le masquer. Le jeu ne permet pas de choisir ses caractéristiques de départ : elles sont annoncées, pas présentées comme un choix.
+2. Une aide au-dessus du formulaire, sans le masquer. Les caractéristiques de départ ne se choisissent pas une par une : elles sont identiques pour tous, puis ajustées par le **style de jeu**. C'est dit au moment du choix.
 3. Après validation, présentation du profil **lue dans la carrière créée** : qualités, rang de départ, énergie, solde.
 
 Aucun bonus. La création normale sert dans tous les cas, que le tutoriel soit suivi ou passé.
