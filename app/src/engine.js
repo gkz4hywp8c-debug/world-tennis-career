@@ -1241,12 +1241,16 @@ export function raceLeaderboard(player, opponents, season=1) {
     .sort((a,b)=>b.points-a.points||breakTie(a,b));
 }
 
-export function createSeasonObjectives(season=1) {
-  return {season,goals:[
-    {id:'wins',label:'Remporter 12 matchs',target:12,reward:300,claimed:false},
-    {id:'played',label:'Disputer 18 matchs',target:18,reward:450,claimed:false},
-    {id:'titles',label:'Remporter un titre',target:1,reward:1500,claimed:false}
-  ]};
+/** Trois niveaux d'objectifs selon le rang en début de saison. Primes identiques à tous les niveaux : 300, 450 et 1 500 €. */
+export const objectiveTier = ranking => ranking <= 50 ? 3 : ranking <= 200 ? 2 : 1;
+const OBJECTIVES = {
+  1: [['wins','Remporter 12 matchs',12],['played','Disputer 18 matchs',18],['titles','Remporter un titre',1]],
+  2: [['wins','Remporter 18 matchs',18],['top100Wins','Battre 5 joueurs du Top 100',5],['titles','Remporter un titre',1]],
+  3: [['wins','Remporter 25 matchs',25],['top20Wins','Battre 3 joueurs du Top 20',3],['titles','Remporter un titre',1]]
+};
+export function createSeasonObjectives(season=1, ranking=9999) {
+  const rewards = [300, 450, 1500];
+  return {season,goals:OBJECTIVES[objectiveTier(ranking)].map(([id,label,target],i) => ({id,label,target,reward:rewards[i],claimed:false}))};
 }
 
 
@@ -1723,7 +1727,7 @@ export function advanceWorldDay(state, {hold = false} = {}) {
     state.racePoints=0;
     state.player.age = Math.max(0,2027+state.season-1-(Number(state.player.birthYear)||2010));
     state.player.seasonStats={played:0,wins:0,losses:0,titles:0};
-    state.seasonObjectives=createSeasonObjectives(state.season);
+    state.seasonObjectives=createSeasonObjectives(state.season,state.player.ranking||9999);
     resetTournamentStatuses(state);
     state.player.attrs.speed = clamp(state.player.attrs.speed - (state.player.age > 31 ? 1 : 0), 1, 100);
     refreshOpponentPoolForNewSeason(state);
