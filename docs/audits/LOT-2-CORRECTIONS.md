@@ -10,14 +10,14 @@
 
 | Contrôle | Résultat |
 |---|---|
-| Suite complète, clone neuf | **510 réussis sur 510** |
-| Tests ajoutés | 47 |
+| Suite complète, clone neuf | **537 réussis sur 537** |
+| Tests ajoutés | 74, dont 27 pour les primes |
 | Probabilités de match | **identiques** : même empreinte sur 3 600 matchs, à chaque étape |
 | Circuit sur 30 saisons | stable avec 3 graines simulées, et 4 dans les tests |
 | Anciennes carrières | 23 rouvertes ; seule la date limite d'une invitation en cours est ajoutée |
 
 **Trois points à connaître :**
-1. **Les nouvelles primes ne sont pas activées.** Les anciens montants restent en place jusqu'à votre décision (§ 5).
+1. **Les nouvelles primes sont actives pour les Contender 50, 75 et 100 uniquement.** Toutes les autres catégories gardent leurs montants (§ 5).
 2. **Les Contender sont légèrement plus difficiles**, car le joueur peut rencontrer une tête de série dès le 2e tour (§ 4).
 3. **Une carrière effondrée met 2 à 5 saisons à se rétablir**, avec une saison de classement désordonné (§ 3, B03).
 
@@ -34,6 +34,8 @@
 | `b8dda37` | B16 — doubles champions |
 | `1587722` | B03 — renouvellement du circuit |
 | `13832c2` | Nouvelle carrière de référence |
+| `f4cb2be` | Primes — un match ne peut être payé qu'une fois |
+| `8f58157` | Primes — montants par tour des Contender, et tests |
 
 Fichiers du jeu modifiés : `engine.js`, `app.js`, `save-guard.js`.
 
@@ -137,41 +139,74 @@ Chaque correction du moteur a été simulée seule, puis avec les autres : nivea
 
 L'écart reste inférieur aux variations d'une graine à l'autre.
 
-## 5. Primes : à décider
+## 5. Primes
 
-Les pourcentages existants prévoient un montant par tour, mais les tableaux de 48 et 96 ne les atteignaient presque jamais. **Ils ont été testés sans être activés.** Gains cumulés selon le tour où le joueur s'arrête :
+**Décision validée :** montants par tour activés pour les Contender 50, 75 et 100. Tout le reste est inchangé.
 
-| Catégorie | | 1er tour | 2e tour | 8e | Quart | Demi | Finale | Titre |
-|---|---|---:|---:|---:|---:|---:|---:|---:|
-| Contender 50 | actuel | 135 € | 351 € | 567 € | 783 € | 999 € | 1 215 € | 9 720 € |
-| | testé | 135 € | 648 € | 1 512 € | 3 024 € | 5 724 € | 10 584 € | 14 904 € |
-| Contender 75 | actuel | 180 € | 468 € | 756 € | 1 044 € | 1 332 € | 1 620 € | 12 960 € |
-| | testé | 180 € | 864 € | 2 016 € | 4 032 € | 7 632 € | 14 112 € | 19 872 € |
-| Contender 100 | actuel | 275 € | 715 € | 1 155 € | 1 595 € | 2 035 € | 2 475 € | 19 800 € |
-| | testé | 275 € | 1 320 € | 3 080 € | 6 160 € | 11 660 € | 21 560 € | 30 360 € |
-| WTT 1000 | actuel | 13 750 € | 35 750 € | 79 750 € | 101 750 € | 123 750 € | 145 750 € | 1 012 000 € |
-| | testé | 13 750 € | 46 750 € | 184 250 € | 338 250 € | 613 250 € | 1 108 250 € | 1 548 250 € |
+### Montants définitifs
 
-Au 3e tour du WTT 1000 : 57 750 € actuellement, 96 250 € testés. Futures, WTT 250, WTT 500 et Majeurs : aucun changement.
+Gains cumulés, en euros, selon le tour où le joueur s'arrête. Le joueur est entré au 1er tour.
 
-**Simulation sur huit saisons**, trois graines par niveau, voyages et sponsors compris, hors staff, matériel et achats :
+| Catégorie | 1er tour | 2e tour | 3e tour | 8e | Quart | Demi | Finale | Titre |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Futures 15 | 68 | 203 | – | 443 | 863 | 1 613 | 2 963 | 4 163 |
+| Futures 25 | 112 | 338 | – | 738 | 1 438 | 2 688 | 4 938 | 6 938 |
+| *Contender 50, avant* | 135 | 351 | – | 567 | 783 | 999 | 1 215 | 9 720 |
+| **Contender 50** | **135** | **648** | – | **1 512** | **3 024** | **5 724** | **10 584** | **14 904** |
+| *Contender 75, avant* | 180 | 468 | – | 756 | 1 044 | 1 332 | 1 620 | 12 960 |
+| **Contender 75** | **180** | **864** | – | **2 016** | **4 032** | **7 632** | **14 112** | **19 872** |
+| *Contender 100, avant* | 275 | 715 | – | 1 155 | 1 595 | 2 035 | 2 475 | 19 800 |
+| **Contender 100** | **275** | **1 320** | – | **3 080** | **6 160** | **11 660** | **21 560** | **30 360** |
+| WTT 250 | 5 200 | – | – | 15 600 | 33 800 | 66 300 | 124 800 | 176 800 |
+| WTT 500 | 7 200 | 21 600 | – | 47 200 | 92 000 | 172 000 | 316 000 | 444 000 |
+| WTT 1000 | 13 750 | 35 750 | 57 750 | 79 750 | 101 750 | 123 750 | 145 750 | 1 012 000 |
+| Majeur | 25 000 | 80 000 | 170 000 | 330 000 | 610 000 | 1 110 000 | 2 010 000 | 2 810 000 |
+| WTT Finals | – | – | – | – | 112 500 | 337 500 | 742 500 | 1 102 500 |
 
-| Niveau | Argent S1 actuel → testé | Argent S8 actuel → testé | Écart S8 |
-|---:|---|---|---:|
-| 45 | 21 000 → 24 000 € | 4,10 → 5,03 M€ | +23 % |
-| 58 | 33 000 → 39 000 € | 4,78 → 5,98 M€ | +25 % |
-| 70 | 140 000 → 144 000 € | 4,77 → 5,90 M€ | +24 % |
-| 84 | 603 000 → 749 000 € | 5,76 → 7,33 M€ | +27 % |
+Les WTT Finals suivent le tableau du jeu : quart, demi, finale. Une tête de série exemptée ne reçoit rien pour le tour qu'elle n'a pas joué : en Contender 50, elle touche 432 € si elle perd d'entrée.
 
-- Presque tout l'écart vient du WTT 1000. Au niveau 58, il rapporte 1,19 M€ de plus en huit saisons, contre environ 10 000 € pour tous les Contender.
-- L'argent est déjà abondant dès la 2e saison, avec ou sans ce changement.
-- Aujourd'hui, un finaliste de Contender 50 gagne 1 215 €, contre 4 938 € en Futures 25.
+### Cohérence
 
-**Recommandation :** activer les pourcentages pour les Contender, et garder le WTT 1000 pour un lot sur l'économie.
+- Dans chaque catégorie, chaque tour rapporte plus que le précédent.
+- Futures 15, Futures 25, Contender 50, 75, 100 puis WTT 250 : à stade égal, la catégorie supérieure paie toujours davantage. Avant, un finaliste de Contender 50 gagnait moins qu'un finaliste de Futures 25.
+- **Incohérence conservée, comme demandé :** en WTT 1000, un demi-finaliste ou un finaliste gagne moins qu'en WTT 500 (145 750 € contre 316 000 € en finale). À traiter dans un lot sur l'économie.
+
+### Effet sur huit saisons
+
+Trois graines par niveau. Les parcours sont strictement identiques avant et après ; seuls les gains en Contender changent.
+
+| Niveau | Gains Contender avant → après | Argent S1 avant → après | Argent S8 avant → après |
+|---:|---|---|---|
+| 45 | 5 663 → 17 390 € | 21 211 → 24 140 € | 4 097 916 → 4 109 643 € |
+| 58 | 5 589 → 16 024 € | 32 834 → 38 562 € | 4 782 534 → 4 792 969 € |
+| 70 | 6 044 → 14 574 € | 140 251 → 143 546 € | 4 771 761 → 4 780 291 € |
+| 84 | 26 770 → 76 882 € | 603 167 → 620 789 € | 5 760 491 → 5 810 603 € |
+
+Le coup de pouce se voit surtout en première saison, de 2 à 17 %. Après huit saisons, il reste sous 1 %.
+
+### Versement
+
+- **Moment :** la prime est versée à la fin de chaque match, jamais à la fin du tournoi.
+- **Abandon et repos confirmé :** les gains des matchs joués sont gardés, rien n'est ajouté. Abandonner avant le premier match rapporte 0 €.
+- **Forfait :** le jeu n'a pas de forfait distinct. Quitter un tournoi suit la règle de l'abandon.
+- **Reprise et rechargement :** même montant à chaque tour. Si l'application se ferme entre la fin du match et le versement, la prime est versée une seule fois à la reprise.
+- **Versement unique :** la protection reposait sur un drapeau. En le remettant à zéro dans un test, le même match était payé deux fois et le joueur avançait de deux tours. Aucun chemin normal de l'écran n'y menait. L'identifiant du dernier match payé est maintenant enregistré, ce qui bloque aussi les points, l'XP et les statistiques en double.
+- **Anciennes carrières :** aucun recalcul. Argent, total des primes, historique, journal financier et archives restent identiques. Un tournoi Contender en cours suit les nouveaux montants à partir du match suivant.
+
+### Ce qui n'a pas bougé
+
+| Contrôle avant / après | Résultat |
+|---|---|
+| Probabilités, 3 600 matchs | empreinte identique |
+| Points simulés, tous les tournois et tous les tours | aucun écart |
+| Classement et évolution des adversaires, trois graines | identiques |
+| Saison entière dans l'application, trois graines | seul l'argent change |
+| 23 anciennes carrières, à l'ouverture puis après deux semaines | aucun écart |
 
 ## 6. Tests
 
 - Aucun test supprimé ni affaibli. Les fichiers de test existants ne sont pas modifiés ; deux de leurs outils communs sont adaptés.
+- **Primes :** 27 tests. Chaque catégorie est vérifiée à chaque tour, en défaite et en victoire. Neuf d'entre elles sont aussi jouées dans l'application, avec rechargement à chaque tour ; les WTT Finals sont vérifiées par le barème seul.
 - **Verrou du moteur** (`engine-lock.mjs`) : chaque écart du lot 2 est inscrit dans une liste fermée. Toute autre modification du moteur fait échouer les tests.
 - **Carrière de référence V10.5.2 :** conservée à l'identique. Elle contenait les bugs corrigés, elle est donc rejouée sur le moteur d'avant le lot 2.
 - **Nouvelle référence** pour le moteur actuel :
@@ -202,4 +237,4 @@ Au 3e tour du WTT 1000 : 57 750 € actuellement, 96 250 € testés. Futures, W
 
 ## 8. Suite
 
-J'attends votre autorisation pour la suite, et votre décision sur les primes.
+J'attends votre autorisation avant toute PR, fusion ou publication.
