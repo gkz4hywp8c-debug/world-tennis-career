@@ -1,6 +1,7 @@
 /**
  * V10.5.7 — staging preimport protection, new-career cleanup, long-run stability.
  */
+import {withoutLot1} from './helpers/engine-lock.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -36,7 +37,7 @@ test('engine game logic untouched vs V10.5.3 (fixture, no git)', () => {
   const strip = (s) => s.replace(/migrated\.version='10\.5\.[0-9]+';/g, "migrated.version='X';")
     .replace("  const byId=new Map();for(const o of opponents) if(!byId.has(o.id)) byId.set(o.id,o);\n", '')
     .replace('const opponent=byId.get(entry.id);', 'const opponent=opponents.find(o=>o.id===entry.id);');
-  const stripped = strip(engSrc);
+  const stripped = strip(withoutLot1(engSrc));
   assert.equal(stripped, fixtureStripped, 'engine logic must match committed V10.5.3 fixture');
   assert.equal(createHash('sha256').update(stripped).digest('hex'), fixtureSha);
 });

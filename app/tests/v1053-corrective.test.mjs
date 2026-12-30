@@ -1,6 +1,7 @@
 /**
  * V10.5.7 corrective — functional import protection + new-career key wipe.
  */
+import {withoutLot1} from './helpers/engine-lock.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -267,5 +268,5 @@ test('engine game logic untouched vs V10.5.3 fixture (no git required)', () => {
     .replace("  const byId=new Map();for(const o of opponents) if(!byId.has(o.id)) byId.set(o.id,o);\n", '')
     .replace('const opponent=byId.get(entry.id);', 'const opponent=opponents.find(o=>o.id===entry.id);');
   const fixture = readFileSync(join(root, 'tests/fixtures/engine-logic-v1053.stripped.js'), 'utf8');
-  assert.equal(strip(engSrc), fixture, 'engine.js must match committed V10.5.3 logic fixture');
+  assert.equal(strip(withoutLot1(engSrc)), fixture, 'engine.js must match committed V10.5.3 logic fixture');
 });

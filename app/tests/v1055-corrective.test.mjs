@@ -1,6 +1,7 @@
 /**
  * V10.5.7 — no auto next-match, import protect under Safari quota, UI markers.
  */
+import {withoutLot1} from './helpers/engine-lock.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -33,7 +34,7 @@ test('engine game logic untouched aside from version stamp', () => {
     .replace("  const byId=new Map();for(const o of opponents) if(!byId.has(o.id)) byId.set(o.id,o);\n", '')
     .replace('const opponent=byId.get(entry.id);', 'const opponent=opponents.find(o=>o.id===entry.id);');
   const fixture = readFileSync(join(root, 'tests/fixtures/engine-logic-v1053.stripped.js'), 'utf8');
-  assert.equal(strip(engSrc), fixture);
+  assert.equal(strip(withoutLot1(engSrc)), fixture);
 });
 
 function installDomShim({quotaBytes = 5 * 1024 * 1024} = {}) {

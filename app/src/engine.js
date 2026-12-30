@@ -1599,7 +1599,10 @@ export function advanceWorldWeek(state) {
   }
   // Imprévus : un seul événement au maximum, en moyenne toutes les 7 à 10 semaines.
   // Trois semaines de calme minimum évitent l'effet de notifications permanentes.
-  const cooldown = Math.max(0, (state.eventCooldownUntil || 0) - startWeek);
+  // Semaines numérotées de 1 à 52 : l'écart se calcule en boucle, sinon un imprévu bloque les suivants dès le changement de saison.
+  const until = Number(state.eventCooldownUntil) || 0;
+  const weeksLeft = until ? (((until - startWeek) % 52) + 52) % 52 : 0;
+  const cooldown = weeksLeft < 3 ? weeksLeft : 0;
   const roll = Math.random(); let surprise = null;
   if (cooldown === 0 && roll < .12) {
     const eventRoll = Math.random();

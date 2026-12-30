@@ -125,13 +125,18 @@ export function simulateCareer(attrLevel, mode, seed) {
   return withSeededMathRandom(seed * 997 + attrLevel * 13, () => {
     const state = buildCareerState(attrLevel, seed);
     const snaps = {};
+    // La référence a été enregistrée avec le bug B04 (imprévus éteints au changement de saison). On rejoue ici
+    // l'ancien calendrier d'imprévus : les valeurs de référence, inchangées, prouvent que tout le reste est identique.
+    let formerUntil = 0;
     for (let w = 0; w < 104; w++) {
       const event = pickEvent(state, mode);
       if (event) playTournament(state, event);
       state.player.energy = Math.min(100, (state.player.energy || 50) + 20);
       state.player.fatigueLoad = Math.max(0, (state.player.fatigueLoad || 0) - 14);
       if (state.player.injury) state.player.injury = null;
-      advanceWorldWeek(state);
+      const startWeek = state.week;
+      state.eventCooldownUntil = formerUntil > startWeek ? startWeek + 1 : 0;
+      if (advanceWorldWeek(state).surprise) formerUntil = startWeek + 3;
       if ([26, 52, 104].includes(w + 1)) {
         snaps[w + 1] = {rank: state.player.ranking, pts: state.player.points};
       }
