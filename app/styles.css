@@ -1915,3 +1915,45 @@ body.view-match .match-scoreboard .icon-btn:not(.match-back){
 .notice.notice-title .result-badge{background:linear-gradient(180deg,#ffe27a,#d49214);color:#2a1a00;text-shadow:none}
 @media(prefers-reduced-motion:reduce){.rk.you.found,.rank-line.you.found{animation:none;outline:3px solid var(--ball)}}
 .tour-now .tag{flex:none;white-space:nowrap}
+
+/* Lot 3A — état du joueur, points à défendre, rappel d'export, longues listes */
+.player-status .section-title .linkish{min-height:44px;padding:0 4px}
+.status-gauges{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.status-gauge{--tone:#7fe0a8;display:grid;gap:3px;align-content:start;padding:12px;border:1px solid var(--line);border-left:4px solid var(--tone);border-radius:12px;background:#07111f66}
+.status-gauge.mid{--tone:#f0c14b}.status-gauge.bad{--tone:#ff8f7a}
+.status-gauge small{font-size:.8rem;color:#c3d0e6}
+.status-gauge b{font:800 1.6rem var(--display);font-variant-numeric:tabular-nums}.status-gauge b i{font-style:normal;font-size:.85rem;color:#c3d0e6}
+.status-gauge .meter{width:100%;margin:2px 0 4px}.status-gauge .meter i{background:var(--tone)}
+.status-gauge strong{color:var(--tone)}.status-gauge>span{font-size:.8rem;line-height:1.3;color:#c3d0e6}
+.status-advice{margin:12px 0 4px;font-weight:700}
+.player-status summary{min-height:44px;display:flex;align-items:center;color:var(--cyan);cursor:pointer}
+.player-status ul{display:grid;gap:8px;padding-left:18px;font-size:.88rem;color:#d5dfef}
+.fatigue-note{color:#c3d0e6;font-size:.82rem;margin:0 2px 14px}
+.defend{margin:12px 0}.defend-weeks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;text-align:center}
+.defend-weeks>div{padding:8px 2px;border:1px solid var(--line);border-radius:10px}.defend-weeks small{color:#c3d0e6}
+.defend-weeks b{font:800 1.25rem var(--display);font-variant-numeric:tabular-nums}.defend-weeks .due{border-color:#f0c14b99}.defend-weeks .due b{color:var(--gold)}
+.export-reminder{border:1px solid #f0c14b99}.export-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.long-list:focus{outline:none}.long-list .show-more{margin:14px 0 8px}
+.list-gap{text-align:center;color:var(--mute);letter-spacing:.3em;margin:4px 0}
+.rk-hero .curve-note{display:flex;justify-content:space-between;gap:12px;font-size:.8rem;margin-top:6px}
+.press-taps{display:grid;grid-template-columns:1fr;gap:12px}
+.press-taps button{flex-direction:column;gap:2px;width:100%}
+
+/* Lot 3A — lisibilité : texte foncé sur les boutons cyan, jamais de texte sous 11 px */
+.primary:not(:disabled),.small-btn:not(:disabled),.prep-mini .small-btn:not(:disabled),.prep-card .small-btn:not(:disabled),
+.feedback-settings button[aria-pressed="true"]{color:#07111f!important;text-shadow:none!important}
+.cta-play:not(:disabled)::before,#createCareer:not(:disabled)::before{border-left-color:#07111f}
+.ladder-step{font-size:.72rem;color:#b4c2d8}.head-rank small{font-size:.72rem}
+.train-option:disabled .train-lock,.quick-actions button:disabled .train-lock,.train-actions button:disabled .train-lock{color:#fff}
+/* Bleu roi, gris et rouge/vert de mouvement : au moins 4,5 de contraste */
+:root{--btn-royal-top:#3f69e0;--btn-royal-mid:#2f57d8;--btn-grey-top:#626b7e;--btn-grey-mid:#4f586b;--btn-grey-edge:#2c3340}
+.primary:disabled::after,.secondary:disabled::after,.small-btn:disabled::after{filter:brightness(2.6)}
+.prep-card:not([data-prep="rest"]){background:linear-gradient(180deg,#3f69e0,#2f5fe0 55%,#1e4bc4)!important}
+.prep-card:not([data-prep="rest"]) span{color:#fff!important}
+.rk strong small{color:#e6edf9;opacity:1}.rk i.up{color:#8ff7c4!important}.rk i.down{color:#ff9d7d!important}.rk-hero i.up{color:#a9f7d3!important}.rk-hero i.down{color:#ffd0c2!important}
+.rk.you i,.rk-hero i{color:#e6edf9}
+.trophy-empty{color:#9aacc8}.ladder-sep{color:#f0c14bcc}
+/* Bouton d'achat : sa propre ligne, texte et cadenas loin des bords */
+.upgrade-attribute{grid-template-columns:minmax(0,1fr) 58px 132px;gap:6px 10px;padding:12px 0}
+.upgrade-attribute .small-btn{padding:10px 14px;gap:6px;letter-spacing:.02em}
+.upgrade-attribute .small-btn:disabled::after{margin-left:0}
