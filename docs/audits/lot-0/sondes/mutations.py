@@ -78,7 +78,7 @@ TOUS = sorted(f for f in os.listdir(f'{SRC}/tests') if f.endswith('.mjs'))
 seul = sys.argv[5].split(',') if len(sys.argv) > 5 else None
 if seul == ['TOUT']: seul = None
 def test(d, files):
-  r = subprocess.run(['node', '--test', '--test-concurrency=1', '--test-reporter=tap', *files], cwd=d, capture_output=True, text=True, timeout=900)
+  r = subprocess.run(['node', '--test', '--test-concurrency=1', '--test-reporter=tap', *files], cwd=d, capture_output=True, text=True, timeout=900 if os.environ.get('COMPLET') else 200)
   return [re.sub(r'^\s*not ok \d+ - ', '', l) for l in r.stdout.splitlines() if re.match(r'\s*not ok ', l) and '/tests/' not in l and not re.search(r'not ok \d+ - tests/', l) and 'engine game logic untouched' not in l]
 for n, (id, f, a, b) in enumerate(M):
   if (seul and id not in seul) or (not seul and n % PARTS != PART): continue
@@ -92,6 +92,8 @@ for n, (id, f, a, b) in enumerate(M):
   if s.count(a) != 1: print(json.dumps({'id': id, 'ERREUR': f'motif trouvé {s.count(a)} fois'}), flush=True); continue
   open(p, 'w').write(s.replace(a, b))
   premiers = next(x for r, x in PREMIER if re.match(r, id))
-  ko = test(d, [f'tests/{x}.test.mjs' for x in premiers]); etape = 'tests du lot'
+  try: ko = test(d, [f'tests/{x}.test.mjs' for x in premiers])
+  except subprocess.TimeoutExpired: ko = ['le test ne se termine jamais']
+  etape = 'tests du lot'
   if not ko and os.environ.get('COMPLET'): ko = test(d, [f'tests/{x}' for x in TOUS if not any(x.startswith(y) for y in premiers)]); etape = 'suite complète'
   print(json.dumps({'id': id, 'detecte': len(ko) > 0, 'nb': len(ko), 'etape': etape, 'tests': [k[:140] for k in ko[:3]]}, ensure_ascii=False), flush=True)

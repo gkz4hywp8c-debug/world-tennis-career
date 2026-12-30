@@ -1,0 +1,22 @@
+B01       WTT Contender 50 0V:12pts/265€/fin0 1V:14pts/778€/fin0 2V:21pts/1642€/fin0 3V:33pts/3154€/fin0 4V:52pts/5854€/fin0 5V:80pts/10714€/fin1 6V:118pts/15034€/fin1 tours 48>32>16>8>4>2
+B01       WTT 1000 0V:25pts/13750€/fin0 1V:55pts/35750€/fin0 2V:100pts/57750€/fin0 3V:170pts/99000€/fin0 4V:270pts/176000€/fin0 5V:430pts/321750€/fin0 6V:670pts/541750€/fin1 7V:1000pts/1012000€/fin1 tours 96>64>32>16>8>4>2
+B01       WTT Futures 25 0V:1pts/112€/fin0 1V:3pts/338€/fin0 2V:4pts/738€/fin0 3V:6pts/1438€/fin0 4V:10pts/2688€/fin0 5V:16pts/4938€/fin1 6V:23pts/6938€/fin1 tours 64>32>16>8>4>2
+B01       Majeur 0V:30pts/25000€/fin0 1V:110pts/80000€/fin0 2V:200pts/170000€/fin0 3V:340pts/330000€/fin0 4V:540pts/610000€/fin0 5V:860pts/1110000€/fin0 6V:1340pts/2010000€/fin1 7V:2000pts/2810000€/fin1 tours 128>64>32>16>8>4>2
+B04       imprévus par carrière et par saison [3.7,4.5,4.7,3.7,0] écart min 3
+B05       question true semaine passée sans question false annuler: semaine inchangée, tournoi ouvert;  statut À venir points 3 tournoi actif false
+B06       357j:2000→4000 363j:2000→4000 364j:2000→2000 365j:0→2000 371j:0→2000
+B08       recrue niveau 45 : points 29 rang 500
+B09       invitations proposées au #501 sur 52 semaines {"WTT Contender 50":23,"WTT Contender 75":8}
+B10       jours passés pendant un match 0
+B14       Alliance Cup titres 0 finales 0 saison 0 trophées 1 moments ["Première victoire","Premier Top 100 battu"] objectif titre [0]
+B15       WTT Futures 15 Turin {"hard":{"w":0,"l":0},"clay":{"w":0,"l":0},"grass":{"w":0,"l":0},"indoor":{"w":1,"l":0}} historique indoor
+B16       inscription au jour 1 de la semaine, joueur champion : adversaires payés comme {"champions":0,"finalistes":2}
+B16       inscription au jour 1 de la semaine, joueur finaliste : adversaires payés comme {"champions":1,"finalistes":1}
+B16       inscription au jour 7 de la semaine, joueur champion : adversaires payés comme {"champions":1,"finalistes":2}
+B16       inscription au jour 7 de la semaine, joueur finaliste : adversaires payés comme {"champions":1,"finalistes":2}
+B19       journal ["S1 · S52"] finances ["Salaire équipe S2·S1","Paiement sponsor hebdomadaire S1·S52"]
+B20       ["Simulation de la semaine terminée : 3 tournois du circuit simulés. Récupération, forme, fa","3 tournois du circuit simulés, dont WTT 250 Vienne. Noah Petit bat Antoine Perrin."]
+B21       fautes restantes aucune
+B22       https://gkz4hywp8c-debug.github.io/world-tennis-career/og.jpg annoncé 512x512 réel 512x512
+B17       joueur premier serveur 50/50
+B12       ["[Nom de l'éditeur]","[Contact]","Grok Build / Cursor (publication web)"]

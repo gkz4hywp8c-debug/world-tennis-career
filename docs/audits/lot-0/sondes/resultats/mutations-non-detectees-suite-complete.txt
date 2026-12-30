@@ -1,0 +1,7 @@
+not ok 15 - repos +16% / avance le jour / désactivable à 100%
+not ok 446 - engine game logic untouched vs V10.5.3 fixture (no git required)
+not ok 448 - engine game logic untouched vs V10.5.3 (fixture, no git)
+not ok 461 - engine game logic untouched aside from version stamp
+# tests 594
+# pass 590
+# fail 4
