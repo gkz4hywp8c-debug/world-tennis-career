@@ -1509,7 +1509,54 @@ export function refreshOpponentPoolForNewSeason(state) {
   }
 }
 
+/**
+ * Points, énergie et forme d'un tournoi simulé. Si le joueur l'a gagné cette saison, il en est le seul champion :
+ * les adversaires se partagent les places à partir de la finale.
+ */
+function awardWorldEvent(state, ev, ordered, dayIndex) {
+  // Finishing shares ≈ real tour; scale ~1.0 so #1 lands near 8k–12k.
+  const SHARES = [1,.6,.36,.36,.18,.18,.18,.18,.09,.09,.09,.09,.045,.045,.045,.045,.025,.025,.025,.025,.025,.025,.025,.025,.015,.015,.015,.015,.015,.015,.015,.015,.01,.01,.01,.01,.01,.01,.01,.01,.008,.008,.008,.008,.008,.008,.008,.008,.006,.006,.006,.006,.006,.006,.006,.006,.005,.005,.005,.005,.005,.005,.005,.005];
+  const results = [], won = ev.status === 'Champion' && (ev.statusSeason ?? state.season) === state.season;
+  for (let i = 0; i < ordered.length; i++) {
+    const who = ordered[i], place = i + (won ? 1 : 0);
+    const share = SHARES[place] ?? 0.004;
+    const basePts = Number(ev.points);
+    if (!Number.isFinite(basePts) || basePts <= 0) continue; // team events: no Race points
+    // Renew mid/bottom pack so 52-week expiry does not collapse AI below #100.
+    // Tuned so ~#100 stays ~250–300 pts and ~#250 ~120–150 with weekly play.
+    const tierMul = basePts <= 25 ? 1.55 : basePts <= 100 ? 1.85 : basePts <= 250 ? 1.2 : 1.0;
+    const award = Math.max(1, Math.round(basePts * share * tierMul));
+    // Comme pour le joueur : le résultat de la même semaine un an plus tôt est remplacé, jamais cumulé.
+    who.pointHistory = (who.pointHistory || []).filter(x => Math.floor(x.dayIndex / 7) !== Math.floor(dayIndex / 7) - 52);
+    who.pointHistory.push({ dayIndex: dayIndex, points: award });
+    who.racePointHistory ||= []; who.racePointHistory.push({ dayIndex: dayIndex, points: award });
+    who.points = rankingPoints(who, dayIndex);
+    who.wins = (who.wins || 0) + (place === 0 ? 1 : 0);
+    who.losses = (who.losses || 0) + (place > 0 ? 1 : 0);
+    who.energy = clamp((who.energy ?? 80) - (8 + Math.min(10, Math.round(ordered.length / 8))), 0, 100);
+    who.form = clamp((who.form ?? 50) + (place === 0 ? 1.5 : place < 4 ? 0.4 : -0.6), 20, 100);
+    who.matchesThisWeek = (who.matchesThisWeek || 0) + 1;
+    if (i === 0 && (won || ordered[1])) results.push({ event: ev.name, winner: won ? `${state.player.firstName} ${state.player.lastName}` : who.name, loser: won ? who.name : ordered[1].name, points: won ? racePointsForFinish(ev, {won: true}) : award, level: ev.level });
+  }
+  return results;
+}
+
+/** Verse les résultats du circuit restés en attente parce que le joueur disputait encore le tournoi. */
+export function settleWorldEvent(state) {
+  const held = state.pendingWorldEvent;
+  if (!held) return;
+  state.pendingWorldEvent = null;
+  const ev = (state.tournaments || []).find(t => t.id === held.id);
+  const ordered = (held.order || []).map(id => (state.opponents || []).find(o => o.id === id)).filter(Boolean);
+  if (!ev || !ordered.length) return;
+  const [result] = awardWorldEvent(state, ev, ordered, held.dayIndex);
+  for (const o of ordered) o.matchesThisWeek = 0;
+  if (result) state.worldResults = [...(state.worldResults || []), result];
+  rankPlayers(state.player, state.opponents, state.dayIndex);
+}
+
 export function advanceWorldDay(state) {
+  settleWorldEvent(state);
   state.dayIndex ??= 0;
   state.dayOfYear ??= ((state.dayIndex % 365) + 1);
   state.lastSimulatedDay ??= state.dayIndex;
@@ -1559,8 +1606,6 @@ export function advanceWorldDay(state) {
     const played = new Set();
     const seed = state.dayIndex * 7919 + week * 104729;
     const random = (n) => { const x = Math.sin(seed + n * 127.1) * 43758.5453; return x - Math.floor(x); };
-    // Finishing shares ≈ real tour; scale ~1.0 so #1 lands near 8k–12k.
-    const SHARES = [1,.6,.36,.36,.18,.18,.18,.18,.09,.09,.09,.09,.045,.045,.045,.045,.025,.025,.025,.025,.025,.025,.025,.025,.015,.015,.015,.015,.015,.015,.015,.015,.01,.01,.01,.01,.01,.01,.01,.01,.008,.008,.008,.008,.008,.008,.008,.008,.006,.006,.006,.006,.006,.006,.006,.006,.005,.005,.005,.005,.005,.005,.005,.005];
     for (const ev of weekEvents) {
       event = event || ev;
       const maxRank = ev.maxRank ?? 9999;
@@ -1592,27 +1637,10 @@ export function advanceWorldDay(state) {
         const sb = (b.level || 45) * .7 + (b.form || 50) * .2 + (b.energy || 50) * .1 + random(Number(String(b.id).replace(/\D/g, '')) || 4) * 12;
         return sb - sa;
       });
-      for (let i = 0; i < ordered.length; i++) {
-        const who = ordered[i];
-        const share = SHARES[i] ?? 0.004;
-        const basePts = Number(ev.points);
-        if (!Number.isFinite(basePts) || basePts <= 0) continue; // team events: no Race points
-        // Renew mid/bottom pack so 52-week expiry does not collapse AI below #100.
-        // Tuned so ~#100 stays ~250–300 pts and ~#250 ~120–150 with weekly play.
-        const tierMul = basePts <= 25 ? 1.55 : basePts <= 100 ? 1.85 : basePts <= 250 ? 1.2 : 1.0;
-        const award = Math.max(1, Math.round(basePts * share * tierMul));
-        // Comme pour le joueur : le résultat de la même semaine un an plus tôt est remplacé, jamais cumulé.
-        who.pointHistory = (who.pointHistory || []).filter(x => Math.floor(x.dayIndex / 7) !== Math.floor(state.dayIndex / 7) - 52);
-        who.pointHistory.push({ dayIndex: state.dayIndex, points: award });
-        who.racePointHistory ||= []; who.racePointHistory.push({ dayIndex: state.dayIndex, points: award });
-        who.points = rankingPoints(who, state.dayIndex);
-        who.wins = (who.wins || 0) + (i === 0 ? 1 : 0);
-        who.losses = (who.losses || 0) + (i > 0 ? 1 : 0);
-        who.energy = clamp((who.energy ?? 80) - (8 + Math.min(10, Math.round(fieldSize / 8))), 0, 100);
-        who.form = clamp((who.form ?? 50) + (i === 0 ? 1.5 : i < 4 ? 0.4 : -0.6), 20, 100);
-        who.matchesThisWeek = (who.matchesThisWeek || 0) + 1;
-        if (i === 0 && ordered[1]) results.push({ event: ev.name, winner: who.name, loser: ordered[1].name, points: award, level: ev.level });
-      }
+      // Tournoi que le joueur dispute encore : résultats du circuit en attente jusqu'à sa sortie (settleWorldEvent).
+      if (state.activeTournament?.id === ev.id && state.lastTournamentWeek === week && state.lastTournamentSeason === state.season)
+        state.pendingWorldEvent = { id: ev.id, dayIndex: state.dayIndex, order: ordered.map(o => o.id) };
+      else results.push(...awardWorldEvent(state, ev, ordered, state.dayIndex));
       ev.worldMatches = (ev.worldMatches || 0) + 1;
     }
     for (const o of state.opponents) o.matchesThisWeek = 0;

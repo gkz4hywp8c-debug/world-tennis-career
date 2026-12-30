@@ -88,6 +88,8 @@ export function inspectSave(data) {
     if (typeof r.name !== 'string') { r.name = String(r.name ?? 'Adversaire'); fixed('rivalries'); }
     list(r, 'meetings', 'rivalries');
   }
+  if (data.pendingWorldEvent != null && !(isObj(data.pendingWorldEvent) && typeof data.pendingWorldEvent.id === 'string' && finite(data.pendingWorldEvent.dayIndex) && Array.isArray(data.pendingWorldEvent.order))) { data.pendingWorldEvent = null; fixed('résultat en attente'); }
+  if (data.invitationUntilWeek != null) number(data, 'invitationUntilWeek', 'invitation');
   if (data.travel) number(data.travel, 'consecutiveWeeksAway', 'travel', undefined, 0);
   if (data.saveUpdatedAt != null && !validStamp(data.saveUpdatedAt)) { data.saveUpdatedAt = 0; fixed('horodatage'); }
 
@@ -123,7 +125,7 @@ export function inspectSave(data) {
     for (const key of ['attrs', 'adaptation', 'career']) object(o, key, `adversaires.${key}`);
     if (o.attrs) for (const key of Object.keys(o.attrs)) number(o.attrs, key, 'adversaires.attrs', 45, 0, 100);
     if (o.adaptation) for (const key of Object.keys(o.adaptation)) number(o.adaptation, key, 'adversaires.adaptation', 0);
-    if (o.career) { number(o.career, 'peakLevel', 'adversaires.career'); number(o.career, 'seasons', 'adversaires.career'); }
+    if (o.career) { number(o.career, 'peakLevel', 'adversaires.career'); number(o.career, 'seasons', 'adversaires.career'); number(o.career, 'potential', 'adversaires.career'); }
     for (const key of ['pointHistory', 'racePointHistory']) points(o, key, `adversaires.${key}`);
     list(o, 'rankingHistory', 'adversaires.rankingHistory');
   }
