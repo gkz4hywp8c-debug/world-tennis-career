@@ -709,6 +709,9 @@ export function grantRacePoints(player, pts, dayIndex=0) {
   if (!award || !player) return 0;
   player.pointHistory ||= [];
   player.racePointHistory ||= [];
+  // Le résultat de la même semaine un an plus tôt est remplacé, jamais cumulé ; sans nouveau résultat il expire normalement après 364 jours.
+  const week = Math.floor(dayIndex / 7);
+  player.pointHistory = player.pointHistory.filter(x => Math.floor(x.dayIndex / 7) !== week - 52);
   player.pointHistory.push({dayIndex, points: award});
   player.racePointHistory.push({dayIndex, points: award});
   player.points = rankingPoints(player, dayIndex);
