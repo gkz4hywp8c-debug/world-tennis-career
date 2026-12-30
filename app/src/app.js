@@ -6,7 +6,7 @@ import {storeKey,backupKey,previousKey,preImportKey,preImportStagingKey,preImpor
 import {decodeSave} from './save-codec.js';
 import {inspectSave} from './save-guard.js';
 import {showRescue,showConflict} from './rescue.js';
-import {makePlayer,makeOpponent,createMatch,playPoint,playPointResolved,simulateGame,applyMatchResult,rankPlayers,TOURNAMENTS,scoreText,clamp,advanceWorldDay,createTournamentDraw,tournamentPoints,racePointsForFinish,grantRacePoints,displayEventPoints,opponentProfile,weeklyTournamentOffers,skillUpgradeCost,spendSkillXP,advanceWorldWeek,seasonRacePoints,raceLeaderboard,createSeasonObjectives,validateSaveData,migrateSaveData,seasonObjectiveValue,settleSeasonObjectives,finishMatchSafely,balancedOpponentPool,winChance,staffBonus,pointSituation,isHighlightSituation,recommendedStrategy,travelDistanceBetween,resetTournamentStatuses,isServeFaultPending,roundLabel as engineRoundLabel,maybeOpponentStanceShift,planMatchupBonus,surfaceParams,processSponsorPayment} from './engine.js';
+import {makePlayer,makeOpponent,createMatch,playPoint,playPointResolved,simulateGame,applyMatchResult,rankPlayers,TOURNAMENTS,scoreText,clamp,advanceWorldDay,createTournamentDraw,tournamentPoints,racePointsForFinish,grantRacePoints,displayEventPoints,opponentProfile,weeklyTournamentOffers,skillUpgradeCost,spendSkillXP,advanceWorldWeek,seasonRacePoints,raceLeaderboard,createSeasonObjectives,validateSaveData,migrateSaveData,seasonObjectiveValue,settleSeasonObjectives,finishMatchSafely,balancedOpponentPool,winChance,staffBonus,pointSituation,isHighlightSituation,recommendedStrategy,travelDistanceBetween,resetTournamentStatuses,isServeFaultPending,roundLabel as engineRoundLabel,nextRound,maybeOpponentStanceShift,planMatchupBonus,surfaceParams,processSponsorPayment} from './engine.js';
 const $=s=>document.querySelector(s);
 // Clés, écriture vérifiée, quota, onglets et journal d'import : voir save-store.js.
 const SAVE_VERSION='10.5.7';
@@ -408,7 +408,7 @@ function tournamentPanel(){
  const duel=quali?null:at.draw?.bracket?.find(m=>m.players.includes(p.id));
  const opp=duel&&state.opponents.find(o=>o.id===duel.players.find(id=>id!==p.id));
  const h2h=opp&&headToHead(state.rivalries?.[opp.id]);
- const lost=racePointsForFinish(t,{won:false,roundReached:quali?0:at.round}),title=displayEventPoints(t);
+ const lost=racePointsForFinish(t,{won:false,roundReached:quali?0:securedRound(at)}),title=displayEventPoints(t);
  const fact=(name,value)=>`<div><small>${name}</small><b>${value}</b></div>`;
  return `<header class="page-head lean"><h1>Tournoi en cours</h1></header>
 <section class="panel tour-now"><div class="section-title"><h3>${esc(t.name)}</h3><span class="tag green">${quali?'Qualifications':roundName(at.round)}</span></div>
@@ -423,7 +423,7 @@ function bracketPanel(){
  const at=state.activeTournament, list=at?.draw?.bracket;
  if(!list?.length)return '';
  const size=at.drawSize||at.draw.size, left=at.round||size, quali=at.qualMatchesLeft>0;
- const steps=[];for(let n=size;n>=2;n=Math.floor(n/2))steps.push(n);
+ const steps=[];for(let n=size;n>=2;n=Math.floor(nextRound(n)))steps.push(n);
  const name=state.tournaments.find(t=>t.id===at.id)?.name||'Tableau';
  const rank=id=>{const o=id===player().id?player():state.opponents.find(x=>x.id===id);return o?.ranking?`#${o.ranking}`:'';};
  const side=(m,k)=>`<p class="${m.winner?(m.winner===m.players[k]?'won':'out'):''}"><span>${esc(state.opponents.find(x=>x.id===m.players[k])?.name||m.names[k])}</span><small>${rank(m.players[k])}</small></p>`;
@@ -433,7 +433,7 @@ function bracketPanel(){
   const label=n===2?'Finale':n===4?'Demi':n===8?'Quarts':roundName(n);
   const stateCls=quali?'':(n===left?'now':n>left?'done':'todo');
   const highlight=(!quali&&n===left)?' next-opp':'';
-  return `<li class="path-step ${stateCls}${highlight}"><b>${label}</b>${(!quali&&n===left&&mine)?`<span>${esc(mine.names?.find((_,i)=>mine.players[i]!==player().id)||currentOpponent?.name||'Adversaire')}</span>`:''}</li>`;
+  return `<li class="path-step ${stateCls}${highlight}"><b>${label}</b>${(!quali&&n===left&&mine)?`<span>${esc(mine.names?.find((_,i)=>mine.players[i]!==player().id)||currentOpponent?.name||'Adversaire')}</span>`:at.bye&&n===size?'<span>Exempté</span>':''}</li>`;
  }).join('<li class="path-sep" aria-hidden="true">→</li>');
  return `<section class="panel bracket bracket-path"><header><b>${esc(name)}</b><span class="tag green">${quali?'Qualifications':roundName(left)}</span></header>
  <ol class="bracket-path-list" aria-label="Parcours jusqu'à la finale">${path}</ol>
@@ -547,6 +547,8 @@ function enterTournament(id, options={}){
  const fromCountry=state.travel?.lastCountry||player().country;
  const quals=t.category==='finals'?0:(options.invitation?0:(draw.entry==='Qualifications'?(/Futures/.test(t.level||'')?1:2):0));
  state.activeTournament={id:t.id,entry:options.invitation?'Wild card':draw.entry,drawSize:draw.size,round:draw.size,qualMatchesLeft:quals,roundsWon:0,roundReached:draw.size,draw,country:t.country||player().country,travelDistance:travelDistanceBetween(fromCountry,t.country||player().country)};
+ // Tête de série d'un tableau de 48 ou 96 : le 1er tour se joue sans le joueur, qui entre au 2e.
+ if(quals===0&&draw.byes?.includes(player().id)){const at=state.activeTournament;advanceBracket(at,true);at.bye=true;at.round=at.roundReached=nextRound(at.round);state.events.unshift({date:todayLabel(),text:`${t.name} : tête de série, vous êtes exempté de 1er tour.`});}
  state.lastTournamentWeek=state.week; state.lastTournamentSeason=state.season;
  applyTournamentTravel(t);
  if(options.invitation){state.invitationAvailable=false;state.invitationTournamentId=null;}
@@ -694,7 +696,7 @@ function completeMatch(){
    if(!r.win){active.qualMatchesLeft=0;active.roundReached=0;const run=finishTournamentRun(false,0);tournamentPts=run?.points||0;message='Élimination en qualifications.';}
    else {active.qualMatchesLeft--;if(active.qualMatchesLeft===0){active.entry='Qualifications réussies';active.round=active.drawSize;active.roundReached=active.drawSize;const first=active.draw.bracket[0];first.players[0]=player().id;first.names[0]=`${player().firstName} ${player().lastName}`;first.playerMatch=true;message='Qualifications réussies : entrée dans le tableau principal.';}else message='Une victoire supplémentaire est nécessaire pour se qualifier.';}
  } else if(active){
-   if(r.win){active.roundsWon++;advanceBracket(active,true);active.round=active.round/2;active.roundReached=active.round; if(active.round<=1){titleCreated=finishTournamentRun(true,1,{opponent:currentOpponent.name,score:matchScore,surface:match.surface});tournamentPts=titleCreated?.points||currentTournament?.points||0;message='Vous remportez le tournoi !';}else{message=`Qualification pour ${roundLabel(active.round)}.`;}}
+   if(r.win){active.roundsWon++;advanceBracket(active,true);active.round=nextRound(active.round);active.roundReached=active.round; if(active.round<=1){titleCreated=finishTournamentRun(true,1,{opponent:currentOpponent.name,score:matchScore,surface:match.surface});tournamentPts=titleCreated?.points||currentTournament?.points||0;message='Vous remportez le tournoi !';}else{message=`Qualification pour ${roundLabel(active.round)}.`;}}
    else {const run=finishTournamentRun(false,active.round);tournamentPts=run?.points||0;message=`Élimination en ${roundLabel(active.round)}.`;}
  }
  if(tournamentPts>0){r.points=tournamentPts;if(player().history[0])player().history[0].points=tournamentPts;}
@@ -746,14 +748,18 @@ function advanceBracket(active,playerWon){
    if(m.players.includes(playerId)){const otherId=m.players.find(id=>id!==playerId);m.winner=playerWon?playerId:otherId;winners.push(m.winner);}
    else {const a=state.opponents.find(o=>o.id===m.players[0]),b=state.opponents.find(o=>o.id===m.players[1]);const sa=(a?.level||50)*.7+(a?.form||50)*.3,sb=(b?.level||50)*.7+(b?.form||50)*.3;m.winner=Math.random()<(sa/(sa+sb))?m.players[0]:m.players[1];winners.push(m.winner);}
  }
+ // 1er tour à 48 ou 96 : chaque tête de série exemptée attend le vainqueur du match voisin.
+ if(!draw.rounds.length&&draw.byes?.length===winners.length)winners.splice(0,winners.length,...winners.flatMap((id,i)=>[id,draw.byes[i]]));
  draw.rounds.push(current.map(m=>({...m})));if(!playerWon)return;
  if(winners.length<=1)return;
  const next=[];for(let i=0;i<winners.length;i+=2){const ids=[winners[i],winners[i+1]];const name=id=>id===playerId?`${player().firstName} ${player().lastName}`:(state.opponents.find(o=>o.id===id)?.name||'Joueur qualifié');next.push({id:`r${draw.roundIndex+1}-${i/2}`,players:ids,names:ids.map(name),winner:null,playerMatch:ids.includes(playerId)});}
  draw.bracket=next;draw.roundIndex++;
 }
 
+/** Tour qui fixe les points acquis : une tête de série exemptée qui perd d'entrée touche ceux du 1er tour. */
+function securedRound(active){return active.bye&&!active.roundsWon?active.drawSize:active.round;}
 function roundLabel(n,drawSize){if(state?.activeTournament?.qualMatchesLeft>0)return 'Qualifications';const ds=drawSize||state?.activeTournament?.drawSize||currentTournament?.drawSize||32;return engineRoundLabel(n,ds);}
-function finishTournamentRun(won,roundReached,finalContext={}){const active=state.activeTournament;if(!active)return null;const pts=racePointsForFinish(currentTournament,{won,roundReached});state.racePoints=(state.racePoints||0)+pts;grantRacePoints(player(),pts,state.dayIndex);const t=state.tournaments.find(x=>x.id===currentTournament.id);if(t){t.status=won?'Champion':`Éliminé · ${roundLabel(roundReached)}`;t.statusSeason=state.season;}/* Une compétition par équipes garde son trophée, mais n'est pas un titre individuel. */const title=won&&currentTournament.category!=='team'?1:0;player().stats.titles+=title;player().seasonStats ||= {played:0,wins:0,losses:0,titles:0};player().seasonStats.titles+=title;let titleResult=null;if(won){titleResult=addTournamentTrophy(state,{tournament:currentTournament.name,level:currentTournament.level,season:state.season,week:state.week,surface:currentTournament.surface,opponent:finalContext.opponent,score:finalContext.score,date:todayLabel()});}state.events.unshift({date:todayLabel(),text:`${currentTournament.name} : ${won?'titre remporté':`parcours terminé en ${roundLabel(roundReached)}`} · ${pts} points WTT simulés.`});state.activeTournament=null;settleSeasonObjectives(state);return {...(titleResult||{}),points:pts,won};}
+function finishTournamentRun(won,roundReached,finalContext={}){const active=state.activeTournament;if(!active)return null;const pts=racePointsForFinish(currentTournament,{won,roundReached:!won&&roundReached>0?securedRound(active):roundReached});state.racePoints=(state.racePoints||0)+pts;grantRacePoints(player(),pts,state.dayIndex);const t=state.tournaments.find(x=>x.id===currentTournament.id);if(t){t.status=won?'Champion':`Éliminé · ${roundLabel(roundReached)}`;t.statusSeason=state.season;}/* Une compétition par équipes garde son trophée, mais n'est pas un titre individuel. */const title=won&&currentTournament.category!=='team'?1:0;player().stats.titles+=title;player().seasonStats ||= {played:0,wins:0,losses:0,titles:0};player().seasonStats.titles+=title;let titleResult=null;if(won){titleResult=addTournamentTrophy(state,{tournament:currentTournament.name,level:currentTournament.level,season:state.season,week:state.week,surface:currentTournament.surface,opponent:finalContext.opponent,score:finalContext.score,date:todayLabel()});}state.events.unshift({date:todayLabel(),text:`${currentTournament.name} : ${won?'titre remporté':`parcours terminé en ${roundLabel(roundReached)}`} · ${pts} points WTT simulés.`});state.activeTournament=null;settleSeasonObjectives(state);return {...(titleResult||{}),points:pts,won};}
 
 function upgradeSkill(attribute){const result=spendSkillXP(player(),attribute);if(!result.ok){alert(result.reason+(result.cost?` · Coût : ${result.cost} XP`:''));return;}persist();renderView();alert(`${label(attribute)} amélioré : niveau ${result.level}.\n-${result.cost} XP · Solde : ${result.remaining} XP`);}
 function trainingGain(attr,value){const v=Number(value)||0;if(attr==='recovery')return 28;if(attr==='speed')return 2;return 2;}
@@ -767,7 +773,7 @@ function leaveTournament(){
  const active=state.activeTournament,t=state.tournaments.find(x=>x.id===active?.id);
  if(t){
   const reached=active.qualMatchesLeft>0?0:active.round,name=roundLabel(reached),before=player().ranking||9999;
-  const pts=racePointsForFinish(t,{won:false,roundReached:reached});
+  const pts=racePointsForFinish(t,{won:false,roundReached:reached>0?securedRound(active):0});
   state.racePoints=(state.racePoints||0)+pts;grantRacePoints(player(),pts,state.dayIndex);
   // Ancien tournoi resté ouvert d'une saison à l'autre : l'édition de la nouvelle saison reste jouable.
   if(state.lastTournamentSeason==null||state.lastTournamentSeason===state.season){t.status=`Éliminé · ${name} (abandon)`;t.statusSeason=state.season;}
@@ -783,7 +789,7 @@ async function confirmLeave(action,next){
  if(leaving)return;
  const active=state.activeTournament,t=state.tournaments.find(x=>x.id===active.id);
  if(t){
-  const quali=active.qualMatchesLeft>0,pts=racePointsForFinish(t,{won:false,roundReached:quali?0:active.round});
+  const quali=active.qualMatchesLeft>0,pts=racePointsForFinish(t,{won:false,roundReached:quali?0:securedRound(active)});
   leaving=true;
   const ok=await askConfirm(`Votre tournoi n’est pas terminé.\n\n${t.name} · ${roundLabel(active.round)}\n\n${action} vaut abandon. Vous gardez ${pts} point${pts>1?'s':''}, mais vous ne pourrez plus jouer la suite.`).finally(()=>{leaving=false;});
   if(!ok||state.activeTournament!==active||(match&&!match.finished))return;

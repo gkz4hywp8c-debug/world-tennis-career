@@ -144,6 +144,8 @@ function soundTournament(t) {
   if (!t.draw.bracket.length || !t.draw.bracket.every(m => isObj(m) && Array.isArray(m.players) && m.players.length === 2 && Array.isArray(m.names))) return false;
   if (!Array.isArray(t.draw.rounds)) t.draw.rounds = [];
   if (!Array.isArray(t.draw.qualifyingPool)) t.draw.qualifyingPool = [];
+  // Exemptions illisibles : retirées, la migration les recalcule.
+  if (t.draw.byes != null && !(Array.isArray(t.draw.byes) && t.draw.byes.every(id => typeof id === 'string'))) delete t.draw.byes;
   if (t.draw.qualifyingPool.some(o => !isObj(o) || typeof o.id !== 'string')) return false;
   return finite(t.round) && [t.qualMatchesLeft, t.roundsWon, t.drawSize].every(v => v == null || finite(v));
 }

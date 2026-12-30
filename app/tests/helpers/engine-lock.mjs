@@ -1,3 +1,5 @@
+import {readFileSync} from 'node:fs';
+
 /**
  * Verrou du moteur : liste FERMÉE des écarts autorisés du lot 1 par rapport à la référence V10.5.3
  * (tests/fixtures/engine-logic-v1053.stripped.js, inchangée). Tout autre caractère modifié dans
@@ -49,8 +51,57 @@ export const LOT1 = [
     "prospère${retired.length>1?'nt':''} arrive"],
 ];
 
-/** engine.js avec les seuls écarts du lot 1 ramenés à la référence. */
+/**
+ * Lot 2 : même principe, écarts inscrits dans l'ordre où ils ont été appliqués, défaits dans l'ordre inverse.
+ * Les anciennes références (fixture V10.5.3, progression de carrière) restent ainsi vérifiées à l'identique.
+ */
+export const LOT2 = [
+  ["B01",
+    "/** Joueurs en lice après une victoire. À 48 et 96, un tiers du tableau (les têtes de série) est exempté de 1er tour. */\nexport const nextRound = round => round === 48 ? 32 : round === 96 ? 64 : round / 2;\n/** Round label from remaining draw size and actual drawSize (32/64/128). */\n",
+    "/** Round label from remaining draw size and actual drawSize (32/64/128). */\n"],
+  ["B01",
+    "while(size>n && size>16){ size=nextRound(size); round++; }",
+    "while(size>n && size>16){ size/=2; round++; }"],
+  ["B01",
+    "  const lvl = String(tournament?.level || '');\n  // Contender (48 joueurs) : 1er tour 10 %, 2e tour 12 % — un tour de plus rapporte toujours davantage.\n  const early = /Contender/.test(lvl) ? {48:.1,32:.12}[rawRound] : null;\n  let pts = Math.max(0, Math.round(base * (early ?? multiplier)));\n  // Futures ~1.15× (titles ≈17/29). Contender ~2.15× so climbing tiers beats Futures-only.\n",
+    "  let pts = Math.max(0, Math.round(base * multiplier));\n  // Futures ~1.15× (titles ≈17/29). Contender ~2.15× so climbing tiers beats Futures-only.\n  const lvl = String(tournament?.level || '');\n"],
+  ["B01",
+    "  const round = Math.max(1, Number(roundReached) || 32);\n  // Tableaux de 48 et 96 : primes d'avant la correction des tours, en attendant la validation économique.\n  if ([48,96].includes(tournament?.drawSize) && !(win && round <= 2)) return Math.round(pool * (win ? 0.004 : 0.0025));\n  // Loss payout",
+    "  const round = Math.max(1, Number(roundReached) || 32);\n  // Loss payout"],
+  ["B01",
+    "  let slots = new Array(size);\n  const take = offset",
+    "  const slots = new Array(size);\n  const take = offset"],
+  ["B01",
+    "  // 48 et 96 : grille de 64 et 128 dont une case sur quatre reste vide (exemption de la tête de série voisine).\n  const grid = size === 48 || size === 96 ? size * 4 / 3 : size;\n  let filled = 2;\n  for (let start=2, round=1; start<grid; start*=2, round++)\n    for (let i=start; i<start*2 && i<grid; i++) if (grid === size || i % 4 !== 3) slots[filled++] = take(base + round*1.2);\n",
+    "  for (let start=2, round=1; start<size; start*=2, round++)\n    for (let i=start; i<start*2 && i<size; i++) slots[i] = take(base + round*1.2);\n"],
+  ["B01",
+    "  const nameOf = x => x===player ? `${player.firstName} ${player.lastName}` : x.name;\n  const byes = grid === size ? null : seedByes(slots, player);\n  if (byes) slots = byes.playing;\n  const bracket = [];\n  for (let i=0;i<size;i+=2) {",
+    "  const nameOf = x => x===player ? `${player.firstName} ${player.lastName}` : x.name;\n  const bracket = [];\n  for (let i=0;i<size;i+=2) {"],
+  ["B01",
+    "playerAlive:isDirect||isWildCard,playerRound:0,rounds:[],createdDay:0,...(byes ? {byes:byes.seeds.map(o=>o.id)} : {})};\n}\n\n/**\n * Exemptions de 1er tour : le tiers le mieux classé du tableau attend au tour suivant le vainqueur d'un match.\n * Trois cases par section (un match, une tête de série). Chaque section garde le niveau que le tirage lui donnait :\n * la difficulté de chaque tour reste celle d'avant, pour le joueur (section 0) comme pour ses adversaires suivants.\n */\nfunction seedByes(slots, player) {\n  if (slots.some(x => !x)) return null;\n  const rankOf = x => Number(x.ranking) || 9999;\n  const levelOf = x => x === player ? playerSkillLevel(player) : Number(x.level) || 50;\n  const order = [...slots].sort((a, b) => rankOf(a) - rankOf(b));\n  const free = {seeds: order.slice(0, slots.length / 3), others: order.slice(slots.length / 3)};\n  const nearest = (kind, level) => {\n    const pick = free[kind].reduce((best, x) => Math.abs(levelOf(x) - level) < Math.abs(levelOf(best) - level) ? x : best);\n    free[kind] = free[kind].filter(x => x !== pick);\n    return pick;\n  };\n  const keep = x => { free.others = free.others.filter(o => o !== x); return x; };\n  const seeds = [], playing = [];\n  if (free.seeds.includes(player)) {\n    free.seeds = free.seeds.filter(x => x !== player); seeds.push(player);\n    playing.push(nearest('others', levelOf(slots[2])), nearest('others', levelOf(slots[2])));\n  } else {\n    const [first, second] = [slots[0], slots[1]].map(x => free.others.includes(x) && keep(x));\n    playing.push(first || nearest('others', levelOf(slots[0])), second || nearest('others', levelOf(slots[1])));\n    seeds.push(nearest('seeds', levelOf(slots[2])));\n  }\n  for (let i = 3; i < slots.length; i += 3) {\n    const level = (levelOf(slots[i]) + levelOf(slots[i + 1]) + levelOf(slots[i + 2])) / 3;\n    playing.push(nearest('others', level), nearest('others', level));\n    seeds.push(nearest('seeds', level));\n  }\n  return {seeds, playing};\n}\n\n/**\n * Tournoi à 48 ou 96 joueurs enregistré avant les exemptions (24, 12, 6, 3 puis 1,5 « joueurs ») : la carrière\n * garde le même match et les tours déjà joués ; seules les places manquantes du tour en cours sont complétées.\n */\nfunction repairFormerDraw(state) {\n  const active = state.activeTournament, draw = active?.draw, size = Number(draw?.size) || Number(active?.drawSize);\n  if (![48, 96].includes(size) || !Array.isArray(draw?.bracket) || draw.byes || !(active.round > 0)) return;\n  let round = size;\n  for (let won = Math.round(Math.log2(size / active.round)); won > 0; won--) round = nextRound(round);\n  const me = state.player.id, qualifying = active.qualMatchesLeft > 0;\n  const find = id => (state.opponents || []).find(o => o.id === id);\n  const own = draw.bracket.find(m => m.players.includes(me)) || (qualifying ? draw.bracket[0] : {players: [me, null]});\n  const live = state.liveMatch && !state.liveMatch.resultSettled && !qualifying && find(state.liveOpponentId) ? state.liveOpponentId : null;\n  const hero = own.players.map(id => id === me || !live ? id : live);\n  const present = new Set([...hero, ...draw.bracket.flatMap(m => m.players)].filter(id => id === me || find(id)));\n  const known = new Set([...present, ...(draw.rounds || []).flat().flatMap(m => m?.players || [])]);\n  const levels = [...present].map(id => Number(find(id)?.level)).filter(Number.isFinite);\n  const average = levels.reduce((a, b) => a + b, 0) / Math.max(1, levels.length) || 50;\n  const missing = round - present.size - (qualifying ? 0 : hero.includes(me) && !present.has(me) ? 1 : 0);\n  const added = (state.opponents || []).filter(o => !known.has(o.id))\n    .sort((a, b) => Math.abs((a.level || 50) - average) - Math.abs((b.level || 50) - average) || (a.ranking || 9999) - (b.ranking || 9999))\n    .slice(0, Math.max(0, missing)).map(o => o.id);\n  if (missing < 0 || added.length < missing) return;\n  const first = hero.map(id => present.has(id) ? id : added.shift());\n  let others = [...present, ...added].filter(id => !first.includes(id)), byes = [];\n  if (round === size) {\n    byes = [...others].sort((a, b) => (find(a).ranking || 9999) - (find(b).ranking || 9999)).slice(0, size / 3);\n    others = others.filter(id => !byes.includes(id));\n    byes.sort((a, b) => (find(a).level || 50) - (find(b).level || 50));\n  }\n  const name = id => id === me ? `${state.player.firstName} ${state.player.lastName}` : find(id).name;\n  const ids = [...first, ...others];\n  draw.bracket = Array.from({length: ids.length / 2}, (_, i) => {\n    const players = ids.slice(i * 2, i * 2 + 2);\n    return {id: `r${draw.roundIndex || 1}-${i}`, players, names: players.map(name), winner: null, playerMatch: players.includes(me)};\n  });\n  draw.byes = byes; active.round = round; active.roundReached = round;\n}\n",
+    "playerAlive:isDirect||isWildCard,playerRound:0,rounds:[],createdDay:0};\n}\n"],
+  ["B01",
+    "  rebuildTournamentCalendar(migrated);\n  repairFormerDraw(migrated);\n  return migrated;",
+    "  rebuildTournamentCalendar(migrated);\n  return migrated;"],
+  // fin lot 2
+];
+
+/** engine.js tel qu'il était avant le lot 2. */
+export function withoutLot2(source) {
+  for (const [bug, now, before] of [...LOT2].reverse()) {
+    const found = source.split(now).length - 1;
+    if (found !== 1) throw new Error(`${bug} : écart autorisé trouvé ${found} fois au lieu d’une`);
+    source = source.replace(now, () => before);
+  }
+  return source;
+}
+const ENGINE = new URL('../../src/engine.js', import.meta.url);
+/** Le moteur d'avant le lot 2, chargé pour comparaison (engine.js n'importe aucun autre fichier). */
+export const beforeLot2 = () => import('data:text/javascript;base64,' + Buffer.from(withoutLot2(readFileSync(ENGINE, 'utf8'))).toString('base64'));
+
+/** engine.js avec les seuls écarts des lots 1 et 2 ramenés à la référence. */
 export function withoutLot1(source) {
+  source = withoutLot2(source);
   for (const [bug, now, before] of LOT1) {
     const found = source.split(now).length - 1;
     if (found !== 1) throw new Error(`${bug} : écart autorisé trouvé ${found} fois au lieu d’une`);

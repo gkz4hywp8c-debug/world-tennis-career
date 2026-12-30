@@ -107,3 +107,30 @@ test('B01 — libellés des tours, sans demi-joueur', () => {
   assert.deepEqual([96, 64, 32, 16].map(n => E.roundLabel(n, 96)), ['1er tour', '2e tour', '3e tour', '8e de finale']);
 });
 
+test('B01 — les exemptions ne rendent pas le parcours plus facile : même niveau d’adversaire à chaque tour qu’avant', async () => {
+  const {seeded} = await import('./helpers/browser.mjs');
+  const {beforeLot2} = await import('./helpers/engine-lock.mjs');
+  const old = await beforeLot2();
+  const firstRounds = (engine, level, skill, ranking) => seeded(9, () => {
+    const opponents = Array.from({length: 500}, (_, i) => engine.makeOpponent(i)), find = id => opponents.find(o => o.id === id);
+    const p = engine.makePlayer({attrs: Object.fromEntries(Object.keys(engine.DEFAULT_ATTRS).map(k => [k, skill]))}); p.id = 'moi'; p.ranking = ranking;
+    const events = engine.TOURNAMENTS.filter(t => t.level === level), found = [[], [], []];
+    for (let n = 0; n < 24; n++) {
+      const draw = engine.createTournamentDraw(events[n % events.length], p, opponents, ranking);
+      let matches = draw.bracket.map(m => m.players), byes = draw.byes, bye = byes?.includes('moi');
+      for (let r = 0; r < 3; r++) {
+        const mine = matches.find(m => m.includes('moi'));
+        if (mine) found[r].push(find(mine.find(id => id !== 'moi')).level); else assert.ok(bye && r === 0);
+        let ids = matches.map(m => m.includes('moi') ? 'moi' : Math.random() < find(m[0]).level / (find(m[0]).level + find(m[1]).level) ? m[0] : m[1]);
+        if (byes) ids = ids.flatMap((id, i) => [id, byes[i]]);
+        byes = null; matches = Array.from({length: Math.floor(ids.length / 2)}, (_, i) => ids.slice(i * 2, i * 2 + 2));
+      }
+    }
+    return found.map(x => x.length ? x.reduce((a, b) => a + b, 0) / x.length : null);
+  });
+  for (const [level, skill, ranking] of [['WTT 1000', 90, 3], ['WTT 1000', 84, 15], ['WTT 1000', 84, 40], ['WTT Contender 50', 50, 300], ['WTT Contender 50', 60, 150], ['WTT Contender 100', 70, 80]]) {
+    const before = firstRounds(old, level, skill, ranking), now = firstRounds(E, level, skill, ranking);
+    // Exempté, le joueur rencontre d'abord un vainqueur du 1er tour, jamais une autre tête de série : 5,5 points au plus.
+    now.forEach((x, r) => x !== null && assert.ok(x > before[r] - (now[0] === null ? 5.5 : 1.5), `${level} #${ranking}, tour ${r + 1} : ${x.toFixed(1)} contre ${before[r].toFixed(1)} avant`));
+  }
+});

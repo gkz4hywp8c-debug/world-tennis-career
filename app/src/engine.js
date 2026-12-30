@@ -559,6 +559,8 @@ export function matchPrizeMoney(tournament, {win=false, roundReached=32, qualify
   const pool = Math.max(0, Number(tournament?.prize) || 500);
   if (qualifying) return Math.round(pool * (win ? 0.0012 : 0.00035));
   const round = Math.max(1, Number(roundReached) || 32);
+  // Tableaux de 48 et 96 : primes d'avant la correction des tours, en attendant la validation économique.
+  if ([48,96].includes(tournament?.drawSize) && !(win && round <= 2)) return Math.round(pool * (win ? 0.004 : 0.0025));
   // Loss payout by round reached (players left in the draw).
   const elimShare = ({2:0.08,4:0.045,8:0.025,16:0.014,32:0.008,64:0.0045,128:0.0025})[round] ?? 0.0025;
   if (!win) return Math.round(pool * elimShare);
@@ -653,6 +655,8 @@ export function rankPlayers(player, opponents, dayIndex = 0) {
 }
 
 export const ROUND_NAMES = {128:'1er tour',64:'2e tour',32:'3e tour',16:'Huitièmes',8:'Quarts de finale',4:'Demi-finales',2:'Finale',1:'Champion'};
+/** Joueurs en lice après une victoire. À 48 et 96, un tiers du tableau (les têtes de série) est exempté de 1er tour. */
+export const nextRound = round => round === 48 ? 32 : round === 96 ? 64 : round / 2;
 /** Round label from remaining draw size and actual drawSize (32/64/128). */
 export function roundLabel(playersLeft, drawSize=32){
   const n=Number(playersLeft);
@@ -664,7 +668,7 @@ export function roundLabel(playersLeft, drawSize=32){
   if(n===16) return '8e de finale';
   const draw=Math.max(2, Number(drawSize)||32);
   let size=draw, round=1;
-  while(size>n && size>16){ size/=2; round++; }
+  while(size>n && size>16){ size=nextRound(size); round++; }
   if(size===n){
     if(round===1) return '1er tour';
     if(round===2) return '2e tour';
@@ -682,9 +686,11 @@ export function tournamentPoints(tournament, roundReached) {
   if (base <= 0) return 0;
   // Contender early rounds (48/24) must pay; Futures titles capped so grind never hits top 50.
   const multiplier = ({128:.015,96:.025,64:.055,48:.12,32:.1,24:.22,16:.17,8:.27,4:.43,2:.67,1:1})[rawRound] ?? .01;
-  let pts = Math.max(0, Math.round(base * multiplier));
-  // Futures ~1.15× (titles ≈17/29). Contender ~2.15× so climbing tiers beats Futures-only.
   const lvl = String(tournament?.level || '');
+  // Contender (48 joueurs) : 1er tour 10 %, 2e tour 12 % — un tour de plus rapporte toujours davantage.
+  const early = /Contender/.test(lvl) ? {48:.1,32:.12}[rawRound] : null;
+  let pts = Math.max(0, Math.round(base * (early ?? multiplier)));
+  // Futures ~1.15× (titles ≈17/29). Contender ~2.15× so climbing tiers beats Futures-only.
   if (/Futures 15/.test(lvl)) pts = Math.round(pts * 0.92);
   else if (/Futures 25/.test(lvl)) pts = Math.round(pts * 0.92);
   else if (/Contender/.test(lvl)) pts = Math.round(pts * 2.35);
@@ -823,7 +829,7 @@ export function createTournamentDraw(tournament, player, opponents, ranking=9999
     : isContender ? Math.min(76, Math.max(54, pSkill + (/Contender 50/.test(lvl) ? 0.5 : 2)))
     : null;
   const poolOpts = tierCap != null ? {tierCap} : {};
-  const slots = new Array(size);
+  let slots = new Array(size);
   const take = offset => {
     const o = balancedOpponentPool(player, available, 1, offset, poolOpts)[0];
     if (o) available = available.filter(x => x !== o);
@@ -837,17 +843,95 @@ export function createTournamentDraw(tournament, player, opponents, ranking=9999
     : 0;
   slots[1] = take(base + r1Ease);
   slots[0] = isDirect || isWildCard ? player : take(base);
-  for (let start=2, round=1; start<size; start*=2, round++)
-    for (let i=start; i<start*2 && i<size; i++) slots[i] = take(base + round*1.2);
+  // 48 et 96 : grille de 64 et 128 dont une case sur quatre reste vide (exemption de la tête de série voisine).
+  const grid = size === 48 || size === 96 ? size * 4 / 3 : size;
+  let filled = 2;
+  for (let start=2, round=1; start<grid; start*=2, round++)
+    for (let i=start; i<start*2 && i<grid; i++) if (grid === size || i % 4 !== 3) slots[filled++] = take(base + round*1.2);
   const qualifyingPool = balancedOpponentPool(player, available, qualifiers*2, base-1, poolOpts);
   const nameOf = x => x===player ? `${player.firstName} ${player.lastName}` : x.name;
+  const byes = grid === size ? null : seedByes(slots, player);
+  if (byes) slots = byes.playing;
   const bracket = [];
   for (let i=0;i<size;i+=2) {
     const a=slots[i], b=slots[i+1];
     if(!a || !b) continue;
     bracket.push({id:`r1-${i/2}`,players:[a.id,b.id],names:[nameOf(a),nameOf(b)],winner:null,playerMatch:a===player||b===player});
   }
-  return {size,entry,qualifiers,wildCards:wildCardCount,qualifyingPool:qualifyingPool.map(o=>({...o})),round:size,roundIndex:1,bracket,playerAlive:isDirect||isWildCard,playerRound:0,rounds:[],createdDay:0};
+  return {size,entry,qualifiers,wildCards:wildCardCount,qualifyingPool:qualifyingPool.map(o=>({...o})),round:size,roundIndex:1,bracket,playerAlive:isDirect||isWildCard,playerRound:0,rounds:[],createdDay:0,...(byes ? {byes:byes.seeds.map(o=>o.id)} : {})};
+}
+
+/**
+ * Exemptions de 1er tour : le tiers le mieux classé du tableau attend au tour suivant le vainqueur d'un match.
+ * Trois cases par section (un match, une tête de série). Chaque section garde le niveau que le tirage lui donnait :
+ * la difficulté de chaque tour reste celle d'avant, pour le joueur (section 0) comme pour ses adversaires suivants.
+ */
+function seedByes(slots, player) {
+  if (slots.some(x => !x)) return null;
+  const rankOf = x => Number(x.ranking) || 9999;
+  const levelOf = x => x === player ? playerSkillLevel(player) : Number(x.level) || 50;
+  const order = [...slots].sort((a, b) => rankOf(a) - rankOf(b));
+  const free = {seeds: order.slice(0, slots.length / 3), others: order.slice(slots.length / 3)};
+  const nearest = (kind, level) => {
+    const pick = free[kind].reduce((best, x) => Math.abs(levelOf(x) - level) < Math.abs(levelOf(best) - level) ? x : best);
+    free[kind] = free[kind].filter(x => x !== pick);
+    return pick;
+  };
+  const keep = x => { free.others = free.others.filter(o => o !== x); return x; };
+  const seeds = [], playing = [];
+  if (free.seeds.includes(player)) {
+    free.seeds = free.seeds.filter(x => x !== player); seeds.push(player);
+    playing.push(nearest('others', levelOf(slots[2])), nearest('others', levelOf(slots[2])));
+  } else {
+    const [first, second] = [slots[0], slots[1]].map(x => free.others.includes(x) && keep(x));
+    playing.push(first || nearest('others', levelOf(slots[0])), second || nearest('others', levelOf(slots[1])));
+    seeds.push(nearest('seeds', levelOf(slots[2])));
+  }
+  for (let i = 3; i < slots.length; i += 3) {
+    const level = (levelOf(slots[i]) + levelOf(slots[i + 1]) + levelOf(slots[i + 2])) / 3;
+    playing.push(nearest('others', level), nearest('others', level));
+    seeds.push(nearest('seeds', level));
+  }
+  return {seeds, playing};
+}
+
+/**
+ * Tournoi à 48 ou 96 joueurs enregistré avant les exemptions (24, 12, 6, 3 puis 1,5 « joueurs ») : la carrière
+ * garde le même match et les tours déjà joués ; seules les places manquantes du tour en cours sont complétées.
+ */
+function repairFormerDraw(state) {
+  const active = state.activeTournament, draw = active?.draw, size = Number(draw?.size) || Number(active?.drawSize);
+  if (![48, 96].includes(size) || !Array.isArray(draw?.bracket) || draw.byes || !(active.round > 0)) return;
+  let round = size;
+  for (let won = Math.round(Math.log2(size / active.round)); won > 0; won--) round = nextRound(round);
+  const me = state.player.id, qualifying = active.qualMatchesLeft > 0;
+  const find = id => (state.opponents || []).find(o => o.id === id);
+  const own = draw.bracket.find(m => m.players.includes(me)) || (qualifying ? draw.bracket[0] : {players: [me, null]});
+  const live = state.liveMatch && !state.liveMatch.resultSettled && !qualifying && find(state.liveOpponentId) ? state.liveOpponentId : null;
+  const hero = own.players.map(id => id === me || !live ? id : live);
+  const present = new Set([...hero, ...draw.bracket.flatMap(m => m.players)].filter(id => id === me || find(id)));
+  const known = new Set([...present, ...(draw.rounds || []).flat().flatMap(m => m?.players || [])]);
+  const levels = [...present].map(id => Number(find(id)?.level)).filter(Number.isFinite);
+  const average = levels.reduce((a, b) => a + b, 0) / Math.max(1, levels.length) || 50;
+  const missing = round - present.size - (qualifying ? 0 : hero.includes(me) && !present.has(me) ? 1 : 0);
+  const added = (state.opponents || []).filter(o => !known.has(o.id))
+    .sort((a, b) => Math.abs((a.level || 50) - average) - Math.abs((b.level || 50) - average) || (a.ranking || 9999) - (b.ranking || 9999))
+    .slice(0, Math.max(0, missing)).map(o => o.id);
+  if (missing < 0 || added.length < missing) return;
+  const first = hero.map(id => present.has(id) ? id : added.shift());
+  let others = [...present, ...added].filter(id => !first.includes(id)), byes = [];
+  if (round === size) {
+    byes = [...others].sort((a, b) => (find(a).ranking || 9999) - (find(b).ranking || 9999)).slice(0, size / 3);
+    others = others.filter(id => !byes.includes(id));
+    byes.sort((a, b) => (find(a).level || 50) - (find(b).level || 50));
+  }
+  const name = id => id === me ? `${state.player.firstName} ${state.player.lastName}` : find(id).name;
+  const ids = [...first, ...others];
+  draw.bracket = Array.from({length: ids.length / 2}, (_, i) => {
+    const players = ids.slice(i * 2, i * 2 + 2);
+    return {id: `r${draw.roundIndex || 1}-${i}`, players, names: players.map(name), winner: null, playerMatch: players.includes(me)};
+  });
+  draw.byes = byes; active.round = round; active.roundReached = round;
 }
 
 export function recommendedStrategy(opponent, surface='hard') {
@@ -1255,6 +1339,7 @@ export function migrateSaveData(data) {
     }
   }
   rebuildTournamentCalendar(migrated);
+  repairFormerDraw(migrated);
   return migrated;
 }
 

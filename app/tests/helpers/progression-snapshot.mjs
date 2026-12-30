@@ -2,12 +2,18 @@
  * Shared fixed-seed career progression simulator (same logic as visual-v1032).
  * Used for V10.5.7 non-regression vs V10.5.2 snapshot.
  */
-import {
+import {beforeLot2} from './engine-lock.mjs';
+
+/*
+ * Lot 2 : la référence V10.5.2 ci-dessous, inchangée, a été enregistrée avec les bugs B01, B02, B03, B08 et B16.
+ * Elle est donc rejouée sur le moteur d'avant le lot 2 (écarts autorisés défaits, voir engine-lock.mjs).
+ */
+const {
   migrateSaveData, makePlayer, makeOpponent, TOURNAMENTS,
   applyMatchResult, createMatch, rankPlayers, rankingPoints, defendingPointHistory,
   racePointsForFinish, grantRacePoints, advanceWorldWeek, createTournamentDraw,
   winChance, weeklyTournamentOffers, DEFAULT_ATTRS
-} from '../../src/engine.js';
+} = await beforeLot2();
 
 function mulberry32(a) {
   return function () {
