@@ -1462,6 +1462,23 @@ export function settleSeasonObjectives(state) {
 
 
 /** Age AI, drift match attributes, retire veterans, inject newcomers (pool stays 500). */
+/** Courbe de niveau du circuit d'origine : #1 = 94, #100 = 76, #250 = 58, #500 = 44 (celle de makeOpponent). */
+const naturalLevel = rank => 44 + 50 * Math.pow(Math.max(0, 500 - rank) / 499, 1.8);
+const MATURE_AGE = 24;
+/**
+ * Potentiels des recrues : les places laissées vides dans la courbe d'origine, de la plus haute à la plus basse.
+ * Aucun hasard, et rien du joueur : seuls comptent les adversaires restés en activité.
+ */
+function vacantPotentials(keep, count) {
+  const have = keep.map(o => Number(o.career?.potential) || Math.max(Number(o.level) || 44, Number(o.career?.peakLevel) || 44)).sort((a, b) => b - a);
+  const vacant = [];
+  for (let rank = 1, i = 0; rank <= 500 && vacant.length < count; rank++) {
+    if (have[i] !== undefined && have[i] >= naturalLevel(rank) - 1) i++;
+    else vacant.push(naturalLevel(rank));
+  }
+  while (vacant.length < count) vacant.push(naturalLevel(500));
+  return vacant;
+}
 export function refreshOpponentPoolForNewSeason(state) {
   const opponents = state.opponents || [];
   for (const o of opponents) {
@@ -1471,9 +1488,12 @@ export function refreshOpponentPoolForNewSeason(state) {
     const young = o.age < 24, vet = o.age > 31;
     const drift = young ? 0.9 : vet ? -1.1 : 0.15;
     o.attrs ||= {};
+    // Recrue : atteint son potentiel à 24 ans, puis suit la même évolution que les autres.
+    const growth = Number.isFinite(o.career.potential) && o.age <= MATURE_AGE
+      ? Math.max(0, (o.career.potential - skillOf(o.attrs)) / (MATURE_AGE + 1 - o.age)) : drift;
     for (const k of Object.keys(DEFAULT_ATTRS)) {
       const noise = (Math.random() - .5) * 1.2;
-      o.attrs[k] = clamp(Number(o.attrs[k] || 45) + drift + noise, 20, 99);
+      o.attrs[k] = clamp(Number(o.attrs[k] || 45) + growth + noise, 20, 99);
     }
     o.level = clamp(skillOf(o.attrs), 35, 99);
     o.career.peakLevel = Math.max(o.career.peakLevel || 50, o.level);
@@ -1487,6 +1507,7 @@ export function refreshOpponentPoolForNewSeason(state) {
   }
   let nextIdx = 0;
   const usedNames = new Set(keep.map(o => o.name));
+  const kept = keep.length, potentials = vacantPotentials(keep, Math.max(0, 500 - kept));
   while (keep.length < 500) {
     let neo;
     do {
@@ -1499,6 +1520,12 @@ export function refreshOpponentPoolForNewSeason(state) {
       neo.racePointHistory = [];
     } while (usedNames.has(neo.name) && nextIdx < 5000);
     usedNames.add(neo.name);
+    // Arrive entre 17 et 21 ans sous son potentiel : 2,6 points de niveau par année restant avant sa maturité.
+    const potential = potentials[keep.length - kept];
+    const shift = Math.max(40, potential - 2.6 * (MATURE_AGE - neo.age)) - skillOf(neo.attrs);
+    for (const k of Object.keys(neo.attrs)) neo.attrs[k] = clamp(neo.attrs[k] + shift, 20, 99);
+    neo.level = clamp(skillOf(neo.attrs), 35, 99);
+    neo.career = { peakLevel: neo.level, seasons: 1, potential };
     neo.id = `opp-s${state.season}-n${nextIdx}`;
     keep.push(neo);
   }
