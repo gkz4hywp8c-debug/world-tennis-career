@@ -1,0 +1,5 @@
+/** Stockage plein : pour quelles limites la sauvegarde échoue-t-elle ? JEU=... node quota.mjs */
+import {JEU, moteur, carriere, demarrer, stockage, ouvrir, pause, hasard, CLE} from './lib.mjs';
+const E = await moteur(); hasard(5); const base = await demarrer(carriere(E, {semaine: 5})); for (let w = 0; w < 20; w++) { base.api.advanceWeek(); await pause(1); base.vider(); } const brut = base.store.getItem(CLE), t = brut.length * 2;
+for (const f of [1.3, 1.6, 1.9, 2.02, 2.1, 2.2, 2.4, 2.8, 3.1, 3.5]) { const st = stockage({[CLE]: brut}, t * f); const p = await ouvrir(st); const e = [], tailles = []; for (let w = 0; w < 4; w++) { p.api.advanceWeek(); await pause(1); e.push(p.api.saveStatus); tailles.push(['', ':backup', ':previous'].map(x => ((st.getItem(CLE + x)?.length || 0) * 2 / t).toFixed(2)).join('+')); p.vider(); } const r = await ouvrir(stockage(st.tout())); console.log(`limite ${f} × : ${e.join(',')} | copies ${tailles.at(-1)} | jouée ${p.api.state.week} relue ${r.api.state.week}`); }
+process.exit(0);

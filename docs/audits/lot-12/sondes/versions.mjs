@@ -1,0 +1,15 @@
+/** Carrière créée dans une ancienne version, puis ouverte dans la version finale à la même adresse.  node versions.mjs <nouvelle app> <ancienne app>... */
+import {createRequire} from 'node:module'; import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
+const {chromium} = createRequire(import.meta.url)('playwright'), [,, after, ...olds] = process.argv; let root;
+const T = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.png': 'image/png'};
+const srv = http.createServer((q, r) => fs.readFile(path.join(root, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html')), (e, d) => { r.writeHead(e ? 404 : 200, {'cache-control': 'no-store', 'content-type': T[path.extname(q.url.split('?')[0]) || '.html'] || 'text/plain'}); r.end(d); })); await new Promise(r => srv.listen(0, r));
+const url = `http://localhost:${srv.address().port}/`, b = await chromium.launch(); let bad = 0;
+for (const old of olds) { const c = await b.newContext({viewport: {width: 390, height: 844}, serviceWorkers: 'block'}), p = await c.newPage(), err = []; let phase = 0; p.on('pageerror', e => phase && err.push(e.message)); p.on('dialog', d => d.accept());
+  root = old; await p.goto(url); await p.fill('#playerName', 'Camille Martin'); await p.click('#createCareer'); await p.waitForTimeout(700);
+  const raw = await p.evaluate(() => Object.entries(localStorage).filter(([k]) => /wtc|career/i.test(k)).map(([k, v]) => [k, v.length])); const parse = v => { try { return JSON.parse(v); } catch { return null; } };
+  const was = parse(await p.evaluate(() => localStorage.getItem('wtc-v60-career'))); phase = 1; root = after; await p.goto(url); await p.waitForTimeout(900);
+  const now = await p.evaluate(async () => { const {decodeSave} = await import('./src/save-codec.js'); const v = localStorage.getItem('wtc-v60-career'); const s = v && decodeSave(v); return {v: document.querySelector('meta[name="application-version"]').content, jeu: !document.querySelector('#app').hidden, s: s && {version: s.version, nom: s.player.firstName + ' ' + s.player.lastName, argent: s.player.money, xp: s.player.xp || 0, semaine: s.week, saison: s.season, n: s.opponents.length, attrs: s.player.attrs, match: s.liveMatch?.sets}}; });
+  const same = was && now.s && was.player.money === now.s.argent && (was.player.xp || 0) === now.s.xp && was.week === now.s.semaine && Object.keys(was.player.attrs).every(k => was.player.attrs[k] === now.s.attrs[k]);
+  await p.evaluate(() => document.querySelector('[data-view="tournaments"]').click()); await p.waitForTimeout(200); const ok = now.jeu && same && !err.length; bad += !ok;
+  console.log(ok ? 'OK ' : 'À VOIR', path.basename(path.dirname(old)) || old, `${was?.version} → ${now.s?.version}`, `ouverte ${now.jeu}, argent, XP, semaine et qualités identiques ${!!same}, adversaires ${was?.opponents?.length} → ${now.s?.n}`, err.slice(0, 2).join('|')); await c.close(); }
+console.log(bad ? `${bad} à voir` : 'Toutes les versions s’ouvrent sans perte'); await b.close(); process.exit();

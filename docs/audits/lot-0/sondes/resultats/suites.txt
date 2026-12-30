@@ -1,0 +1,16 @@
+main run1 exit=0 61s
+# tests 428 # pass 428 # fail 0 # cancelled 0 # skipped 0 # todo 0 
+lot1 run1 exit=0 63s
+# tests 463 # pass 463 # fail 0 # cancelled 0 # skipped 0 # todo 0 
+lot2 run1 exit=0 150s
+# tests 573 # pass 573 # fail 0 # cancelled 0 # skipped 0 # todo 0 
+lot3a run1 exit=0 144s
+# tests 594 # pass 594 # fail 0 # cancelled 0 # skipped 0 # todo 0 
+main run2 exit=0 76s
+# tests 428 # pass 428 # fail 0 # cancelled 0 # skipped 0 # todo 0 
+lot1 run2 exit=0 80s
+# tests 463 # pass 463 # fail 0 # cancelled 0 # skipped 0 # todo 0 
+lot2 run2 exit=0 184s
+# tests 573 # pass 573 # fail 0 # cancelled 0 # skipped 0 # todo 0 
+lot3a run2 exit=0 175s
+# tests 594 # pass 594 # fail 0 # cancelled 0 # skipped 0 # todo 0 

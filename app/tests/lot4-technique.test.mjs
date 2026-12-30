@@ -126,7 +126,7 @@ test('R08 : la publication ne contient que le jeu, et tout ce que le mode hors l
 
 test('N2 : les branches de travail lancent les tests, sans aucun droit de publication', () => {
   const yml = read('../../.github/workflows/verify-v10.5.7.yml');
-  assert.match(yml, /branches: \["fix\/\*\*", "feat\/\*\*", "audit\/\*\*"\]/);
+  assert.match(yml, /branches: \["fix\/\*\*", "feat\/\*\*", "audit\/\*\*", "release\/\*\*"\]/);
   assert.match(yml, /permissions:\n {2}contents: read\n/); assert.doesNotMatch(yml, /pages: write|deploy-pages|contents: write/);
 });
 

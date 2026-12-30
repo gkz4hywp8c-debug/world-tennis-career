@@ -1,0 +1,614 @@
+[
+ {
+  "id": "B05-semaine",
+  "detecte": true,
+  "nb": 3,
+  "etape": "tests du lot",
+  "tests": [
+   "B05 — semaine suivante pendant un tournoi : avertissement, et « Annuler » ne change rien",
+   "B05 — « Confirmer » : tournoi clôturé, points acquis versés une seule fois, semaine suivante, réinscription possible",
+   "B05 — en qualifications : abandon à 0 point ; sans tournoi en cours : aucune question"
+  ]
+ },
+ {
+  "id": "B06",
+  "detecte": true,
+  "nb": 3,
+  "etape": "tests du lot",
+  "tests": [
+   "B06 — titre défendu à 363, 364 ou 365 jours : jamais compté deux fois",
+   "B06 — moins bon résultat : il remplace l’ancien ; les autres semaines restent comptées",
+   "B06 — le même tournoi gagné cinq saisons de suite : total et record toujours exacts"
+  ]
+ },
+ {
+  "id": "B14-moment",
+  "detecte": true,
+  "nb": 1,
+  "etape": "tests du lot",
+  "tests": [
+   "B14 — compétition par équipes gagnée : trophée conservé, mais ni titre, ni finale, ni « Premier titre » individuels"
+  ]
+ },
+ {
+  "id": "B19-journal",
+  "detecte": true,
+  "nb": 1,
+  "etape": "tests du lot",
+  "tests": [
+   "B19 — dernière semaine de la saison 1 : tout est daté S1 · S52"
+  ]
+ },
+ {
+  "id": "B19-voyage",
+  "detecte": false,
+  "nb": 0,
+  "etape": "suite complète, sans échec de comportement",
+  "tests": []
+ },
+ {
+  "id": "B21-ambiance",
+  "detecte": true,
+  "nb": 1,
+  "etape": "tests du lot",
+  "tests": [
+   "B21 — « jeunes prospects arrivent » et « AMBIANCE TENDUE »"
+  ]
+ },
+ {
+  "id": "R01-suite",
+  "detecte": true,
+  "nb": 1,
+  "etape": "tests du lot",
+  "tests": [
+   "R01 — aucune publication sans tests réussis : tâche de publication liée à la suite complète"
+  ]
+ },
+ {
+  "id": "B04",
+  "detecte": true,
+  "nb": 5,
+  "etape": "tests du lot",
+  "tests": [
+   "B04 — les imprévus continuent d’une saison à l’autre, avec toujours trois semaines d’écart",
+   "B04 — imprévu en semaine 48 : le suivant arrive trois semaines plus tard, pas avant",
+   "B04 — imprévu en semaine 49 : le suivant arrive trois semaines plus tard, pas avant"
+  ]
+ },
+ {
+  "id": "B05-inscription",
+  "detecte": true,
+  "nb": 1,
+  "etape": "tests du lot",
+  "tests": [
+   "B05 — carrière où un tournoi abandonné traîne encore : nouvelle inscription avec avertissement, points versés, édition de la saison intacte"
+  ]
+ },
+ {
+  "id": "B14-titre",
+  "detecte": true,
+  "nb": 1,
+  "etape": "tests du lot",
+  "tests": [
+   "B14 — compétition par équipes gagnée : trophée conservé, mais ni titre, ni finale, ni « Premier titre » individuels"
+  ]
+ },
+ {
+  "id": "B14-memoire",
+  "detecte": true,
+  "nb": 1,
+  "etape": "tests du lot",
+  "tests": [
+   "B14 — compétition par équipes gagnée : trophée conservé, mais ni titre, ni finale, ni « Premier titre » individuels"
+  ]
+ },
+ {
+  "id": "B19-sponsor",
+  "detecte": true,
+  "nb": 2,
+  "etape": "tests du lot",
+  "tests": [
+   "B19 — dernière semaine de la saison 1 : tout est daté S1 · S52",
+   "B19 — repos à cheval sur deux saisons : le paiement sponsor garde sa saison ; en cours de saison, rien ne change"
+  ]
+ },
+ {
+  "id": "B20",
+  "detecte": true,
+  "nb": 1,
+  "etape": "tests du lot",
+  "tests": [
+   "B20 — le journal compte des tournois, avec l’accord au singulier"
+  ]
+ },
+ {
+  "id": "B22",
+  "detecte": true,
+  "nb": 1,
+  "etape": "tests du lot",
+  "tests": [
+   "B22 — image de partage : adresse complète du site publié, fichier présent aux dimensions annoncées"
+  ]
+ },
+ {
+  "id": "B01-tours",
+  "detecte": true,
+  "nb": 29,
+  "etape": "tests du lot",
+  "tests": [
+   "Primes — WTT Contender 50 : montant de chaque tour, en défaite et en victoire",
+   "Primes — WTT Contender 75 : montant de chaque tour, en défaite et en victoire",
+   "Primes — WTT Contender 100 : montant de chaque tour, en défaite et en victoire"
+  ]
+ },
+ {
+  "id": "B04-delai",
+  "detecte": true,
+  "nb": 8,
+  "etape": "tests du lot",
+  "tests": [
+   "B04 — les imprévus continuent d’une saison à l’autre, avec toujours trois semaines d’écart",
+   "B04 — imprévu en semaine 47 : le suivant arrive trois semaines plus tard, pas avant",
+   "B04 — imprévu en semaine 48 : le suivant arrive trois semaines plus tard, pas avant"
+  ]
+ },
+ {
+  "id": "B05-points",
+  "detecte": true,
+  "nb": 2,
+  "etape": "tests du lot",
+  "tests": [
+   "B05 — « Confirmer » : tournoi clôturé, points acquis versés une seule fois, semaine suivante, réinscription possible",
+   "B05 — carrière où un tournoi abandonné traîne encore : nouvelle inscription avec avertissement, points versés, édition de la saison intacte"
+  ]
+ },
+ {
+  "id": "B14-finale",
+  "detecte": true,
+  "nb": 1,
+  "etape": "tests du lot",
+  "tests": [
+   "B14 — compétition par équipes gagnée : trophée conservé, mais ni titre, ni finale, ni « Premier titre » individuels"
+  ]
+ },
+ {
+  "id": "B15",
+  "detecte": true,
+  "nb": 2,
+  "etape": "tests du lot",
+  "tests": [
+   "B15 — match sur indoor rangé sous indoor, et nulle part ailleurs",
+   "B15 — anciens totaux conservés tels quels, nouveaux matchs indoor à part, face-à-face sans doublon"
+  ]
+ },
+ {
+  "id": "B19-imprevu",
+  "detecte": true,
+  "nb": 1,
+  "etape": "tests du lot",
+  "tests": [
+   "B19 — dernière semaine de la saison 1 : tout est daté S1 · S52"
+  ]
+ },
+ {
+  "id": "B21-jeunes",
+  "detecte": true,
+  "nb": 1,
+  "etape": "tests du lot",
+  "tests": [
+   "B21 — « jeunes prospects arrivent » et « AMBIANCE TENDUE »"
+  ]
+ },
+ {
+  "id": "R01",
+  "detecte": true,
+  "nb": 1,
+  "etape": "tests du lot",
+  "tests": [
+   "R01 — aucune publication sans tests réussis : tâche de publication liée à la suite complète"
+  ]
+ },
+ {
+  "id": "B09-controle",
+  "detecte": true,
+  "nb": 1,
+  "etape": "tests du lot",
+  "tests": [
+   "lot2-semaine non terminé après une dizaine de minutes, arrêté : panne visible, sans message clair"
+  ]
+ },
+ {
+  "id": "Numeros-date",
+  "detecte": true,
+  "nb": 1,
+  "etape": "tests du lot",
+  "tests": [
+   "Bloc B — match d’une ancienne version terminé mais non réglé : payé une fois, et les suivants aussi"
+  ]
+ },
+ {
+  "id": "Garde-parcours",
+  "detecte": false,
+  "nb": 0,
+  "etape": "suite complète, sans échec de comportement",
+  "tests": []
+ },
+ {
+  "id": "L06",
+  "detecte": true,
+  "nb": 1,
+  "etape": "tests du lot",
+  "tests": [
+   "L06 — la courbe montre les 26 dernières semaines, dans l’ordre : une progression monte"
+  ]
+ },
+ {
+  "id": "L10-effet",
+  "detecte": true,
+  "nb": 1,
+  "etape": "tests du lot",
+  "tests": [
+   "L10 — chaque interview annonce ses effets, et ce sont ceux qu’elle applique"
+  ]
+ },
+ {
+  "id": "B01-bareme",
+  "detecte": true,
+  "nb": 3,
+  "etape": "tests du lot",
+  "tests": [
+   "B01 — WTT Contender 50 : points versés à chaque tour, toujours croissants",
+   "B01 — WTT Contender 75 : points versés à chaque tour, toujours croissants",
+   "B01 — WTT Contender 100 : points versés à chaque tour, toujours croissants"
+  ]
+ },
+ {
+  "id": "B01-exempte-points",
+  "detecte": true,
+  "nb": 1,
+  "etape": "tests du lot",
+  "tests": [
+   "B01 — joueur tête de série : exempté de 1er tour, points du 1er tour s’il perd son premier match"
+  ]
+ },
+ {
+  "id": "B09-limite",
+  "detecte": true,
+  "nb": 2,
+  "etape": "tests du lot",
+  "tests": [
+   "B09 — 52 semaines × 9 rangs : seulement la catégorie fermée juste au-dessus, dans la limite",
+   "B09 — \\#501 : jamais WTT 1000, 500, 250 ou Majeur, même avec une ancienne offre enregistrée"
+  ]
+ },
+ {
+  "id": "Race-points",
+  "detecte": true,
+  "nb": 1,
+  "etape": "tests du lot",
+  "tests": [
+   "B02 — adversaires : en fin de saison, classement mondial = Race"
+  ]
+ },
+ {
+  "id": "Race-finals-forfait",
+  "detecte": false,
+  "nb": 0,
+  "etape": "suite complète, sans échec de comportement",
+  "tests": []
+ },
+ {
+  "id": "B03-croissance",
+  "detecte": true,
+  "nb": 5,
+  "etape": "tests du lot",
+  "tests": [
+   "B03 — 30 saisons, graine 1 : le niveau du circuit ne s’effondre plus",
+   "B03 — 30 saisons, graine 2 : le niveau du circuit ne s’effondre plus",
+   "B03 — 30 saisons, graine 3 : le niveau du circuit ne s’effondre plus"
+  ]
+ },
+ {
+  "id": "Finaliste-vainqueur",
+  "detecte": true,
+  "nb": 22,
+  "etape": "tests du lot",
+  "tests": [
+   "Bloc A — WTT Futures 15 : finale perdue, un seul champion, un seul finaliste",
+   "Bloc A — WTT Futures 25 : finale perdue, un seul champion, un seul finaliste",
+   "Bloc A — WTT Contender 50 : finale perdue, un seul champion, un seul finaliste"
+  ]
+ },
+ {
+  "id": "Finaliste-abandon",
+  "detecte": true,
+  "nb": 1,
+  "etape": "tests du lot",
+  "tests": [
+   "Bloc A — finale perdue après le 7e jour, et finale abandonnée : même règle"
+  ]
+ },
+ {
+  "id": "Primes-1000",
+  "detecte": true,
+  "nb": 6,
+  "etape": "tests du lot",
+  "tests": [
+   "Primes — WTT 1000 : montant de chaque tour, en défaite et en victoire",
+   "Primes — tout le calendrier : pourcentages d’origine inchangés, seul le barème du WTT 1000 diffère",
+   "Primes — WTT 1000 joué dans l’application : perte à chaque tour après rechargement, puis titre"
+  ]
+ },
+ {
+  "id": "Garde-exemptions",
+  "detecte": false,
+  "nb": 0,
+  "etape": "suite complète, sans échec de comportement",
+  "tests": []
+ },
+ {
+  "id": "L08",
+  "detecte": true,
+  "nb": 1,
+  "etape": "tests du lot",
+  "tests": [
+   "L08 — Top 100 et Top 10 atteints restent accomplis après une baisse"
+  ]
+ },
+ {
+  "id": "L11-stress",
+  "detecte": true,
+  "nb": 1,
+  "etape": "tests du lot",
+  "tests": [
+   "L11 — les boutons Repos annoncent la baisse de stress réellement appliquée"
+  ]
+ },
+ {
+  "id": "A1-seuil",
+  "detecte": true,
+  "nb": 1,
+  "etape": "tests du lot",
+  "tests": [
+   "A1 — énergie, stress, confiance et forme affichés avec leurs vraies valeurs"
+  ]
+ },
+ {
+  "id": "A6-race",
+  "detecte": false,
+  "nb": 0,
+  "etape": "suite complète, sans échec de comportement",
+  "tests": []
+ },
+ {
+  "id": "R2-export",
+  "detecte": false,
+  "nb": 0,
+  "etape": "suite complète, sans échec de comportement",
+  "tests": []
+ },
+ {
+  "id": "B01-difficulte",
+  "detecte": true,
+  "nb": 1,
+  "etape": "tests du lot",
+  "tests": [
+   "B01 — les exemptions ne rendent pas le parcours plus facile : même niveau d’adversaire à chaque tour qu’avant"
+  ]
+ },
+ {
+  "id": "B10-match",
+  "detecte": true,
+  "nb": 1,
+  "etape": "tests du lot",
+  "tests": [
+   "B10 — pendant un match : repos refusé, rien ne change"
+  ]
+ },
+ {
+  "id": "B09-duree",
+  "detecte": true,
+  "nb": 1,
+  "etape": "tests du lot",
+  "tests": [
+   "B09 — validité : quatre semaines, puis l’invitation disparaît ; ancienne invitation sans date : quatre semaines dès la reprise"
+  ]
+ },
+ {
+  "id": "Race-double",
+  "detecte": true,
+  "nb": 1,
+  "etape": "tests du lot",
+  "tests": [
+   "Progression — carrière de référence du lot 2 (l’ancienne, inchangée, reste vérifiée dans v1053 et v1054)"
+  ]
+ },
+ {
+  "id": "B08",
+  "detecte": true,
+  "nb": 2,
+  "etape": "tests du lot",
+  "tests": [
+   "B08 — une recrue ne reçoit plus les points d’un rang lu dans les chiffres de son identifiant",
+   "Progression — carrière de référence du lot 2 (l’ancienne, inchangée, reste vérifiée dans v1053 et v1054)"
+  ]
+ },
+ {
+  "id": "B16-attente",
+  "detecte": true,
+  "nb": 2,
+  "etape": "tests du lot",
+  "tests": [
+   "B16 — tournoi encore en cours le 7e jour : résultat du circuit en attente, puis un seul champion",
+   "Bloc A — finale perdue après le 7e jour, et finale abandonnée : même règle"
+  ]
+ },
+ {
+  "id": "Finaliste-occupe",
+  "detecte": true,
+  "nb": 2,
+  "etape": "tests du lot",
+  "tests": [
+   "Bloc A — semaine complète : le vainqueur du joueur ne dispute aucun autre tournoi, et le résultat survit à un rechargement",
+   "Bloc A — finale perdue après le 7e jour, et finale abandonnée : même règle"
+  ]
+ },
+ {
+  "id": "Numeros-clos",
+  "detecte": true,
+  "nb": 1,
+  "etape": "tests du lot",
+  "tests": [
+   "Bloc B — A payé, B payé, restauration de la sauvegarde de A : la carrière revient à A, déjà payé une seule fois"
+  ]
+ },
+ {
+  "id": "Garde-attente",
+  "detecte": false,
+  "nb": 0,
+  "etape": "suite complète, sans échec de comportement",
+  "tests": []
+ },
+ {
+  "id": "L05-energie",
+  "detecte": true,
+  "nb": 1,
+  "etape": "tests du lot",
+  "tests": [
+   "L05 — l’accueil montre l’énergie réelle, et plus la fatigue parmi les chiffres clés"
+  ]
+ },
+ {
+  "id": "L10-texte",
+  "detecte": true,
+  "nb": 1,
+  "etape": "tests du lot",
+  "tests": [
+   "L10 — chaque interview annonce ses effets, et ce sont ceux qu’elle applique"
+  ]
+ },
+ {
+  "id": "L11-energie",
+  "detecte": true,
+  "nb": 1,
+  "etape": "suite complète",
+  "tests": [
+   "repos +16% / avance le jour / désactivable à 100% (career-fixes-v990, test antérieur aux lots)"
+  ]
+ },
+ {
+  "id": "A3-fenetre",
+  "detecte": true,
+  "nb": 3,
+  "etape": "tests du lot",
+  "tests": [
+   "A3 — points à défendre : même semaine, un an plus tôt, sur quatre semaines",
+   "A3 — sans nouveau résultat, le total baisse exactement du montant affiché ; un résultat le remplace",
+   "A3 — affiché au classement et au calendrier"
+  ]
+ },
+ {
+  "id": "R1-volontaire",
+  "detecte": true,
+  "nb": 1,
+  "etape": "tests du lot",
+  "tests": [
+   "R1 — protection du stockage : demandée seulement si le joueur touche le bouton"
+  ]
+ },
+ {
+  "id": "SW-precache",
+  "detecte": true,
+  "nb": 1,
+  "etape": "tests du lot",
+  "tests": [
+   "career-status.js : lecture seule, et disponible hors ligne"
+  ]
+ },
+ {
+  "id": "L14-css",
+  "detecte": false,
+  "nb": 0,
+  "etape": "suite complète, sans échec de comportement",
+  "tests": []
+ },
+ {
+  "id": "A6-suite",
+  "detecte": true,
+  "nb": 2,
+  "etape": "tests du lot",
+  "tests": [
+   "A6 — l’historique s’ouvre sur 20 matchs et reste entièrement consultable, dans l’ordre",
+   "A6 — rivalités et adversaires du classement : 20 lignes, puis la suite"
+  ]
+ },
+ {
+  "id": "R2-delai",
+  "detecte": true,
+  "nb": 2,
+  "etape": "tests du lot",
+  "tests": [
+   "R2 — rappel d’export : 12 semaines sans export, puis un an après le dernier ; « Plus tard » le repousse de 8 semaines",
+   "R2 — « Plus tard » n’écrit que sa propre clé : la carrière enregistrée ne change pas"
+  ]
+ },
+ {
+  "id": "Race-finals",
+  "detecte": true,
+  "nb": 1,
+  "etape": "tests du lot",
+  "tests": [
+   "B02 — WTT Finals simulées : les huit premiers de la Race, pas du classement mondial"
+  ]
+ },
+ {
+  "id": "B03-potentiel",
+  "detecte": true,
+  "nb": 1,
+  "etape": "tests du lot",
+  "tests": [
+   "Progression — carrière de référence du lot 2 (l’ancienne, inchangée, reste vérifiée dans v1053 et v1054)"
+  ]
+ },
+ {
+  "id": "B16-champion",
+  "detecte": true,
+  "nb": 24,
+  "etape": "tests du lot",
+  "tests": [
+   "B16 — le joueur gagne : un seul champion, les adversaires se partagent les places suivantes",
+   "B16 — tournoi encore en cours le 7e jour : résultat du circuit en attente, puis un seul champion",
+   "Bloc A — WTT Futures 15 : finale perdue, un seul champion, un seul finaliste"
+  ]
+ },
+ {
+  "id": "Finaliste-ancien",
+  "detecte": true,
+  "nb": 1,
+  "etape": "tests du lot",
+  "tests": [
+   "Bloc A — ancienne sauvegarde : finale déjà perdue avant la correction, une seule place de finaliste"
+  ]
+ },
+ {
+  "id": "B01-ancienne",
+  "detecte": true,
+  "nb": 2,
+  "etape": "tests du lot",
+  "tests": [
+   "B01 — ancienne sauvegarde en plein WTT Contender 50, à chaque tour : même match, tableau complété, titre possible",
+   "B01 — ancienne sauvegarde en plein WTT 1000, à chaque tour : même match, tableau complété, titre possible"
+  ]
+ },
+ {
+  "id": "B10-semaine",
+  "detecte": true,
+  "nb": 6,
+  "etape": "tests du lot",
+  "tests": [
+   "B10 — 4 jours passés puis 3 de repos : question ; Annuler ne fait avancer aucun jour",
+   "B10 — 5 jours passés puis 3 de repos : question ; Annuler ne fait avancer aucun jour",
+   "B10 — 6 jours passés puis 1 de repos : question ; Annuler ne fait avancer aucun jour"
+  ]
+ }
+]

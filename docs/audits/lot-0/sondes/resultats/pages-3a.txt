@@ -1,0 +1,57 @@
+375 home [Jo Testeur] 1941px petits SMALL:9.9:Accueil,SMALL:9.9:Calendrier,SMALL:9.9:Match,SMALL:9.9:Entraînement
+375 player [Fiche joueur] 2780px petits SMALL:9.9:Accueil,SMALL:9.9:Calendrier,SMALL:9.9:Match,SMALL:9.9:Entraînement
+375 tournaments [Calendrier & tournois] 1265px petits SMALL:9.9:Accueil,SMALL:9.9:Calendrier,SMALL:9.9:Match,SMALL:9.9:Entraînement
+375 ranking [Classement] 1409px petits SMALL:9.9:Accueil,SMALL:9.9:Calendrier,SMALL:9.9:Match,SMALL:9.9:Entraînement | contrastes 4.50 I.down « ▼13 » 12px ; 3.10 I.down « ▼13 » 12px
+375 race [Race WTT] 2696px petits SMALL:9.9:Accueil,SMALL:9.9:Calendrier,SMALL:9.9:Match,SMALL:9.9:Entraînement
+375 training [Entraînement] 1439px petits SMALL:9.9:Accueil,SMALL:9.9:Calendrier,SMALL:9.9:Match,SMALL:9.9:Entraînement
+375 stats [Statistiques] 2744px petits SMALL:9.9:Accueil,SMALL:9.9:Calendrier,SMALL:9.9:Match,SMALL:9.9:Entraînement
+375 finance [Statistiques] 2744px petits SMALL:9.9:Accueil,SMALL:9.9:Calendrier,SMALL:9.9:Match,SMALL:9.9:Entraînement
+375 team [Carrière & finances] 2097px petits SMALL:9.9:Accueil,SMALL:9.9:Calendrier,SMALL:9.9:Match,SMALL:9.9:Entraînement
+375 news [Actualités & médias] 2300px petits SMALL:9.9:Accueil,SMALL:9.9:Calendrier,SMALL:9.9:Match,SMALL:9.9:Entraînement
+375 rivalries [Rivalités] 2066px petits SMALL:9.9:Accueil,SMALL:9.9:Calendrier,SMALL:9.9:Match,SMALL:9.9:Entraînement
+375 honors [Palmarès & records] 2285px petits SMALL:9.9:Accueil,SMALL:9.9:Calendrier,SMALL:9.9:Match,SMALL:9.9:Entraînement
+375 legacy [Palmarès & records] 2285px petits SMALL:9.9:Accueil,SMALL:9.9:Calendrier,SMALL:9.9:Match,SMALL:9.9:Entraînement
+375 objectives [Objectifs] 649px petits SMALL:9.9:Accueil,SMALL:9.9:Calendrier,SMALL:9.9:Match,SMALL:9.9:Entraînement
+375 settings [Options] 750px petits SMALL:9.9:Accueil,SMALL:9.9:Calendrier,SMALL:9.9:Match,SMALL:9.9:Entraînement
+375 travel [Options] 750px petits SMALL:9.9:Accueil,SMALL:9.9:Calendrier,SMALL:9.9:Match,SMALL:9.9:Entraînement
+375 legal [Mentions légales] 1017px petits SMALL:9.9:Accueil,SMALL:9.9:Calendrier,SMALL:9.9:Match,SMALL:9.9:Entraînement
+375 match [undefined] 262px petits SMALL:9.9:Accueil,SMALL:9.9:Calendrier,SMALL:9.9:Match,SMALL:9.9:Entraînement
+375 erreurs JS : 0 []
+390 home [Jo Testeur] 1919px petits SMALL:9.9:Accueil,SMALL:9.9:Calendrier,SMALL:9.9:Match,SMALL:9.9:Entraînement
+390 player [Fiche joueur] 2780px petits SMALL:9.9:Accueil,SMALL:9.9:Calendrier,SMALL:9.9:Match,SMALL:9.9:Entraînement
+390 tournaments [Calendrier & tournois] 1246px petits SMALL:9.9:Accueil,SMALL:9.9:Calendrier,SMALL:9.9:Match,SMALL:9.9:Entraînement
+390 ranking [Classement] 1390px petits SMALL:9.9:Accueil,SMALL:9.9:Calendrier,SMALL:9.9:Match,SMALL:9.9:Entraînement | contrastes 4.50 I.down « ▼13 » 12px ; 3.10 I.down « ▼13 » 12px
+390 race [Race WTT] 2696px petits SMALL:9.9:Accueil,SMALL:9.9:Calendrier,SMALL:9.9:Match,SMALL:9.9:Entraînement
+390 training [Entraînement] 1439px petits SMALL:9.9:Accueil,SMALL:9.9:Calendrier,SMALL:9.9:Match,SMALL:9.9:Entraînement
+390 stats [Statistiques] 2744px petits SMALL:9.9:Accueil,SMALL:9.9:Calendrier,SMALL:9.9:Match,SMALL:9.9:Entraînement
+390 finance [Statistiques] 2744px petits SMALL:9.9:Accueil,SMALL:9.9:Calendrier,SMALL:9.9:Match,SMALL:9.9:Entraînement
+390 team [Carrière & finances] 2076px petits SMALL:9.9:Accueil,SMALL:9.9:Calendrier,SMALL:9.9:Match,SMALL:9.9:Entraînement
+390 news [Actualités & médias] 2300px petits SMALL:9.9:Accueil,SMALL:9.9:Calendrier,SMALL:9.9:Match,SMALL:9.9:Entraînement
+390 rivalries [Rivalités] 2066px petits SMALL:9.9:Accueil,SMALL:9.9:Calendrier,SMALL:9.9:Match,SMALL:9.9:Entraînement
+390 honors [Palmarès & records] 2285px petits SMALL:9.9:Accueil,SMALL:9.9:Calendrier,SMALL:9.9:Match,SMALL:9.9:Entraînement
+390 legacy [Palmarès & records] 2285px petits SMALL:9.9:Accueil,SMALL:9.9:Calendrier,SMALL:9.9:Match,SMALL:9.9:Entraînement
+390 objectives [Objectifs] 649px petits SMALL:9.9:Accueil,SMALL:9.9:Calendrier,SMALL:9.9:Match,SMALL:9.9:Entraînement
+390 settings [Options] 750px petits SMALL:9.9:Accueil,SMALL:9.9:Calendrier,SMALL:9.9:Match,SMALL:9.9:Entraînement
+390 travel [Options] 750px petits SMALL:9.9:Accueil,SMALL:9.9:Calendrier,SMALL:9.9:Match,SMALL:9.9:Entraînement
+390 legal [Mentions légales] 1017px petits SMALL:9.9:Accueil,SMALL:9.9:Calendrier,SMALL:9.9:Match,SMALL:9.9:Entraînement
+390 match [undefined] 262px petits SMALL:9.9:Accueil,SMALL:9.9:Calendrier,SMALL:9.9:Match,SMALL:9.9:Entraînement
+390 erreurs JS : 0 []
+430 home [Jo Testeur] 1903px petits SMALL:9.9:Accueil,SMALL:9.9:Calendrier,SMALL:9.9:Match,SMALL:9.9:Entraînement
+430 player [Fiche joueur] 2668px petits SMALL:9.9:Accueil,SMALL:9.9:Calendrier,SMALL:9.9:Match,SMALL:9.9:Entraînement
+430 tournaments [Calendrier & tournois] 1246px petits SMALL:9.9:Accueil,SMALL:9.9:Calendrier,SMALL:9.9:Match,SMALL:9.9:Entraînement
+430 ranking [Classement] 1394px petits SMALL:9.9:Accueil,SMALL:9.9:Calendrier,SMALL:9.9:Match,SMALL:9.9:Entraînement | contrastes 4.50 I.down « ▼13 » 12px ; 3.10 I.down « ▼13 » 12px
+430 race [Race WTT] 2678px petits SMALL:9.9:Accueil,SMALL:9.9:Calendrier,SMALL:9.9:Match,SMALL:9.9:Entraînement
+430 training [Entraînement] 1304px petits SMALL:9.9:Accueil,SMALL:9.9:Calendrier,SMALL:9.9:Match,SMALL:9.9:Entraînement
+430 stats [Statistiques] 2748px petits SMALL:9.9:Accueil,SMALL:9.9:Calendrier,SMALL:9.9:Match,SMALL:9.9:Entraînement
+430 finance [Statistiques] 2748px petits SMALL:9.9:Accueil,SMALL:9.9:Calendrier,SMALL:9.9:Match,SMALL:9.9:Entraînement
+430 team [Carrière & finances] 1940px petits SMALL:9.9:Accueil,SMALL:9.9:Calendrier,SMALL:9.9:Match,SMALL:9.9:Entraînement
+430 news [Actualités & médias] 2285px petits SMALL:9.9:Accueil,SMALL:9.9:Calendrier,SMALL:9.9:Match,SMALL:9.9:Entraînement
+430 rivalries [Rivalités] 2070px petits SMALL:9.9:Accueil,SMALL:9.9:Calendrier,SMALL:9.9:Match,SMALL:9.9:Entraînement
+430 honors [Palmarès & records] 2292px petits SMALL:9.9:Accueil,SMALL:9.9:Calendrier,SMALL:9.9:Match,SMALL:9.9:Entraînement
+430 legacy [Palmarès & records] 2292px petits SMALL:9.9:Accueil,SMALL:9.9:Calendrier,SMALL:9.9:Match,SMALL:9.9:Entraînement
+430 objectives [Objectifs] 653px petits SMALL:9.9:Accueil,SMALL:9.9:Calendrier,SMALL:9.9:Match,SMALL:9.9:Entraînement
+430 settings [Options] 732px petits SMALL:9.9:Accueil,SMALL:9.9:Calendrier,SMALL:9.9:Match,SMALL:9.9:Entraînement
+430 travel [Options] 732px petits SMALL:9.9:Accueil,SMALL:9.9:Calendrier,SMALL:9.9:Match,SMALL:9.9:Entraînement
+430 legal [Mentions légales] 937px petits SMALL:9.9:Accueil,SMALL:9.9:Calendrier,SMALL:9.9:Match,SMALL:9.9:Entraînement
+430 match [undefined] 262px petits SMALL:9.9:Accueil,SMALL:9.9:Calendrier,SMALL:9.9:Match,SMALL:9.9:Entraînement
+430 erreurs JS : 0 []
