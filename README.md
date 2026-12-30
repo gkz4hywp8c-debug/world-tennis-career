@@ -2,36 +2,46 @@
 
 Projet de jeu de gestion et de simulation de carrière de tennis, développé sous forme de PWA.
 
-> **État du dépôt au 29 décembre 2026 :** l'archive de référence la plus récente présente ici est **V10.5.5**. Le fichier `index.html` à la racine est encore l'ancienne application **V6.0**. Il n'est donc pas correct de présenter le site servi depuis la racine comme étant V10.5.5.
+> **Version actuelle : V10.5.7.** Son code source est dans le dossier `app/`, publié sur <https://gkz4hywp8c-debug.github.io/world-tennis-career/>.
 
 ## Quelle version utiliser ?
 
-- **Dernière archive documentée :** [WORLD TENNIS CAREER V10.5.5](archives/world-tennis-career/world-tennis-career-v10.5.5.zip)
-- **Audit V10.5.5 :** [rapport d'audit](docs/audits/AUDIT-V10.5.5.md)
-- **Changelog V10.5.5 :** [modifications](docs/audits/CHANGELOG-V10.5.5.md)
-- **Points restant à contrôler :** [éléments non résolus](docs/audits/UNRESOLVED-V10.5.5.md)
+- **Jouer :** [version en ligne](https://gkz4hywp8c-debug.github.io/world-tennis-career/).
+- **Code de la V10.5.7 :** [`app/`](app/README.md) et son [changelog](app/CHANGELOG-V10.5.7.md).
+- **Essais iPhone à faire :** [liste de contrôle](app/TESTS-IPHONE-V10.5.7.md). Les essais finaux sur un véritable iPhone (Safari et application installée) restent à effectuer.
+- **Dernière archive ZIP :** [V10.5.5](archives/world-tennis-career/world-tennis-career-v10.5.5.zip), avec son [rapport d'audit](docs/audits/AUDIT-V10.5.5.md).
 
-Les archives sont conservées pour retracer l'évolution du projet. Elles ne sont pas toutes des versions prêtes à publier. L'audit V10.5.5 signale notamment que les essais finaux sur un véritable iPhone Safari / PWA restent à effectuer.
+Les archives sont conservées pour retracer l'évolution du projet. Elles ne sont pas toutes des versions prêtes à publier.
 
 ## Organisation
 
+- `app/` : code source, tests et ressources de la version actuelle. C'est le seul dossier publié.
 - `archives/world-tennis-career/` : archives ZIP des versions du jeu principal.
 - `archives/break-point-arena/` : archives du mini-jeu Break Point Arena.
 - `archives/tie-break-tactique/` : archives du mini-jeu Tie-Break Tactique.
 - `docs/audits/` : audits, changelogs, résultats et listes de contrôle.
 - `docs/prompts/` : prompts et missions correctives.
 - `.github/workflows/` : contrôles automatiques à chaque modification.
-- `index.html`, `manifest.webmanifest`, `sw.js` : ancienne application V6.0 conservée à la racine pour référence, pas la V10.5.5.
+- `index.html`, `manifest.webmanifest`, `sw.js` : ancienne application V6.0 conservée à la racine pour référence. Elle n'est pas publiée.
 
-## Lancer / publier
+## Lancer en local
 
-Pour l'instant, ne configure pas GitHub Pages sur cette racine en prétendant servir V10.5.5 : le point d'entrée présent (`index.html`) est estampillé V6.0. La V10.5.5 doit d'abord être extraite et vérifiée comme application complète avant de remplacer le point d'entrée ou d'activer une nouvelle publication.
+    cd app
+    python3 -m http.server 8000
 
-Pour tester une archive, télécharger le ZIP correspondant, l'extraire, puis ouvrir le fichier HTML d'entrée dans un navigateur compatible. Pour une PWA installable, le site doit être servi en HTTPS et son manifeste / service worker doivent être servis depuis le bon chemin.
+Ouvrir ensuite <http://localhost:8000>. Le jeu doit être servi par un serveur : ouvrir directement le fichier HTML ne suffit pas.
 
-## Qualité
+## Tester
 
-Le rapport V10.5.5 fourni dans le dépôt annonce 330 tests réussis sur 330, sur trois exécutions. Ce résultat est **un résultat documenté**, pas une preuve que le dépôt GitHub l'a relancé lui-même. Le workflow GitHub Actions ajouté ici extrait l'archive V10.5.5, exécute les tests npm disponibles et vérifie la syntaxe des fichiers JavaScript trouvés.
+Node.js 22.15 ou plus récent, et Pillow (Python 3) pour les tests d'images :
+
+    cd app
+    npm ci
+    npm test
+
+## Publier
+
+Toute modification de `app/` fusionnée dans `main` déclenche `.github/workflows/deploy-v10.5.5.yml` (le nom du fichier est historique). Ce workflow lance d'abord la suite de tests complète ; **si un seul test échoue, rien n'est publié**. Ne jamais travailler directement sur `main`.
 
 ## Sauvegardes et confidentialité
 
@@ -39,4 +49,4 @@ Ne jamais committer une sauvegarde de carrière, un export JSON personnel, un fi
 
 ## Historique
 
-Les versions précédentes et les mini-jeux sont gardés dans `archives/`. Les rapports correspondants sont dans `docs/audits/`. Les fichiers d'archive sont des instantanés ; le dépôt n'est pas encore une base de code source V10.5.5 décompressée et prête à être publiée.
+Les versions précédentes et les mini-jeux sont gardés dans `archives/`. Les rapports correspondants sont dans `docs/audits/`.
