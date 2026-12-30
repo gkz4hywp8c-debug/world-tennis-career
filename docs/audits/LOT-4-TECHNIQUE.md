@@ -20,7 +20,7 @@ Branche `fix/lot-4-technique`, partie de `fix/lot-3a-v10.5.7`. Rien n'est fusion
 ## Constats
 
 - **N3, sauvegardes V4.4 :** cette version utilisait un autre format et un autre emplacement. Le jeu actuel ne peut pas la convertir. Essai fait avec une vraie sauvegarde V4.4 : l'import est refusé, la carrière en cours et l'ancienne sauvegarde restent intactes.
-- **R5, stockage :** avec 45 matchs par saison, toutes les copies occupent 1,54 Mio sur 5 après 30 saisons. Le test existant à 2 400 matchs reste sous 4 Mio. Aucune limite n'est nécessaire aujourd'hui. **Mesure refaite au lot 12** sur une carrière réelle de 30 saisons, environ 65 matchs par saison : 2,86 Mio.
+- **R5, stockage :** avec 45 matchs par saison, toutes les copies occupent 1,54 Mio sur 5 après 30 saisons. Le test existant à 2 400 matchs reste sous 4 Mio. Aucune limite n'est nécessaire aujourd'hui. **Mesure refaite au lot 12** sur une carrière réelle de 30 saisons, environ 71 matchs par saison : 2,86 Mio.
 - **N4, reste à faire :** l'ordre des titres et quelques repères de page ne suivent pas les bonnes pratiques (gravité modérée). Aucun problème critique ou sérieux ne reste dans le contrôle automatique. **Aucun essai avec un vrai lecteur d'écran ni un vrai iPhone.**
 
 ## Effet sur le sport

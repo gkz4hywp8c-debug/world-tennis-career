@@ -26,7 +26,7 @@ Les deux P1 éteints : la forme des adversaires bloquée à 95 (WTC-002) et le s
 
 | Contrôle | Résultat |
 |---|---|
-| Suite complète sur GitHub | TESTS_ICI |
+| Suite complète sur GitHub | 673 tests réussis sur 673 (commit `74c8ea7`, seuls des documents ont changé depuis). En local, la suite a aussi réussi quatre fois de suite, 672 tests à chaque fois ; GitHub compte en plus un fichier d'aide |
 | Installation neuve depuis la branche finale | `git clone`, `npm ci`, 672 tests réussis sur 672, démarrage et parcours complet réussis |
 | Chances de gagner, comparées à la version en ligne | 3 360 matchs : mêmes scores, mêmes vainqueurs, même suite du hasard. Seul le bilan de match est ajouté |
 | Parcours complet à l'écran, de la création à la retraite | Réussi, aucune erreur |
