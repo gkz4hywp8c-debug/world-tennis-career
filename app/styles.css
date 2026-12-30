@@ -33,7 +33,7 @@ button{cursor:pointer;border:0;background:none}button:disabled{opacity:.4;cursor
 .primary-nav button{padding:10px 14px;border-radius:10px;color:var(--mute);font-weight:650;min-height:44px;white-space:nowrap}
 .primary-nav button.active{background:var(--neon);color:#07111f}
 .top-tools{display:flex;align-items:center;gap:8px;margin-left:auto}
-.season-chip{padding:6px 10px;border-radius:999px;background:#ffffff12;border:1px solid var(--line);font-size:.68rem;font-weight:700;letter-spacing:.04em;color:var(--mute)}
+.season-chip{padding:6px 10px;border-radius:999px;background:#ffffff12;border:1px solid var(--line);font-size:.7rem;font-weight:700;letter-spacing:.04em;color:var(--mute)}
 .icon-btn{width:40px;height:40px;min-height:40px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
 .side-save{display:grid;gap:8px;margin-top:12px}.side-save button,.side-import{display:flex;align-items:center;justify-content:center;min-height:44px;border:1px solid var(--gold);border-radius:12px;color:var(--ink);background:transparent;cursor:pointer;font-size:.9rem}.side-import input{display:none}
 main{min-width:0}
@@ -1982,3 +1982,5 @@ body.view-match .coach-plans .plan-btn.on,body.view-match .coach-plans .plan-btn
 /* Lot 10 — fin de carrière */
 .retire-actions{display:grid;gap:10px;margin-top:10px}.retire-actions button,.retire-panel button{width:100%}
 .career-summary .report-line span{padding-right:8px}
+
+.quali-note{display:block;color:#ffd9a0}

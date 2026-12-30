@@ -1264,6 +1264,15 @@ export function weeklyTournamentOffers(tournaments, week, ranking, raceRanking=r
   return [...special,...regular].slice(0,3);
 }
 
+/** Le joueur devra-t-il passer par les qualifications ? Même calcul que createTournamentDraw. */
+export function needsQualifying(tournament, ranking) {
+  if (tournament.category === 'finals' || tournament.category === 'team') return false;
+  const size = tournament.drawSize || 32, level = String(tournament.level || ''), direct = Math.max(0, size - (tournament.qualifiers ?? Math.max(8, size / 8)) - (tournament.wildCards ?? 2));
+  if (/Futures/.test(level)) return ranking > Math.max(tournament.maxRank ?? 9999, 650);
+  if (/Majeur/.test(level)) { const cut = Math.min(size - tournament.qualifiers, 104); return ranking > cut + Math.max(48, tournament.qualifiers * 4); }
+  if (/Contender/.test(level)) return ranking > Math.min(tournament.maxRank ?? 9999, Math.max(direct, Math.min(tournament.maxRank ?? 9999, 220)) + 120);
+  return ranking > direct + 150;
+}
 // Avance exactement une journée de carrière et simule le circuit sans dépendance réseau.
 /** Semaine absolue (0 = saison 1, semaine 1) et durée de validité d'une invitation. */
 export const absoluteWeek = state => Math.floor((Number(state.dayIndex) || 0) / 7);

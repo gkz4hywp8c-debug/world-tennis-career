@@ -299,8 +299,8 @@ export const LOT6 = [
     "  if (rules.draw && !special) return rankedDraw({ player, opponents, ranking, level: lvl, size, entry, qualifiers, wildCards: wildCardCount, direct: isDirect || isWildCard });\n  let slots = new Array(size);\n",
     "  let slots = new Array(size);\n"],
 ];
-/** Lot 11 — numéro de version. */
-export const LOT11 = [["R6", "migrated.version='10.6.0'", "migrated.version='10.5.7'"]];
+/** Lot 11 — numéro de version et avertissement de qualifications (affichage). */
+export const LOT11 = [["T7", "/** Le joueur devra-t-il passer par les qualifications ? Même calcul que createTournamentDraw. */\nexport function needsQualifying(tournament, ranking) {\n  if (tournament.category === 'finals' || tournament.category === 'team') return false;\n  const size = tournament.drawSize || 32, level = String(tournament.level || ''), direct = Math.max(0, size - (tournament.qualifiers ?? Math.max(8, size / 8)) - (tournament.wildCards ?? 2));\n  if (/Futures/.test(level)) return ranking > Math.max(tournament.maxRank ?? 9999, 650);\n  if (/Majeur/.test(level)) { const cut = Math.min(size - tournament.qualifiers, 104); return ranking > cut + Math.max(48, tournament.qualifiers * 4); }\n  if (/Contender/.test(level)) return ranking > Math.min(tournament.maxRank ?? 9999, Math.max(direct, Math.min(tournament.maxRank ?? 9999, 220)) + 120);\n  return ranking > direct + 150;\n}\n// Avance exactement une journée de carrière et simule le circuit sans dépendance réseau.\n", "// Avance exactement une journée de carrière et simule le circuit sans dépendance réseau.\n"], ["R6", "migrated.version='10.6.0'", "migrated.version='10.5.7'"]];
 export const withoutLot11 = source => undo(source, LOT11);
 /** Lot 7 — effet des neuf qualités et tirage du premier serveur, inactifs tant que `rules` est vide. */
 export const LOT7 = [
