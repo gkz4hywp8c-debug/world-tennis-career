@@ -60,3 +60,11 @@ B+C7+D+E+V est la meilleure : hausse des victoires de 11 % et 24 %, critère 3 m
 Autre constat : le critère 4 échoue aussi parce que les profils « mal géré » et « référence » gagnent 15 à 18 % de matchs de moins que l'attendu. Cela vient de leur fatigue et de leur stress, pas des petits tournois. Le critère ne change pas ; ce point sera expliqué.
 
 Le choix pour la confirmation suit la même règle : critères remplis, puis nombre d'échecs au critère 3, puis hausse des victoires la plus faible.
+
+## Choix pour la confirmation (écrit avant tout calcul de confirmation)
+
+- **B+C5+D+E+V** : quatre critères remplis sur cinq en exploration (1, 2, 3 et 5).
+- **B+C7+D+E+V** : trois critères, un seul écart d'une place au critère 3, hausse des victoires la plus faible.
+- **B+C7+D+E2+V** est écartée : elle fait échouer le critère 1.
+
+Comparées au jeu actuel A et au réglage B : 30 saisons, graines 501 à 505, 11 profils plus 65m, soit 240 carrières. Puis carrières existantes : A et les deux combinaisons, 5 profils, graines 601 à 603, 12 saisons, soit 45 carrières.
