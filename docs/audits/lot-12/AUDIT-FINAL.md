@@ -27,15 +27,23 @@ Les deux P1 éteints : la forme des adversaires bloquée à 95 (WTC-002) et le s
 | Contrôle | Résultat |
 |---|---|
 | Suite complète sur GitHub | TESTS_ICI |
-| Installation neuve depuis la branche finale | INSTALL_ICI |
+| Installation neuve depuis la branche finale | `git clone`, `npm ci`, 672 tests réussis sur 672, démarrage et parcours complet réussis |
 | Chances de gagner, comparées à la version en ligne | 3 360 matchs : mêmes scores, mêmes vainqueurs, même suite du hasard. Seul le bilan de match est ajouté |
 | Parcours complet à l'écran, de la création à la retraite | Réussi, aucune erreur |
 | Carrières des anciennes versions | 11 versions, de la V9.0.3 à la V10.5.5, ouvertes sans perte |
 | Sauvegarde V4.4 | Non convertible, comme aujourd'hui : refusée avec un message, rien n'est effacé |
 | Mise à jour V10.5.7 vers V10.6.0 en plein match | Carrière identique, jeu disponible hors ligne |
 | Affichage à 320, 375, 430 et 768 px | Aucun débordement, aucune erreur |
-| Longue carrière, téléphone lent simulé | LONGUE_ICI |
+| Longue carrière, téléphone lent simulé | 30 saisons : 2,86 Mio sur 5, ouverture en 0,9 seconde, pages en moins de 0,1 seconde |
 | Version en ligne et `main` | Inchangés : 23 fichiers en ligne identiques, `main` à `ccd2fab` |
+
+## Trouvé et corrigé pendant cet audit
+
+- **Lien parasite :** `app/node_modules`, un lien propre à la machine de travail, était entré dans la branche. L'installation neuve l'a révélé. Il est retiré et ne peut plus revenir.
+- **Test instable :** un test des sauvegardes échouait environ une fois sur quatre, sans défaut du jeu. Il supposait que trois copies tenaient au départ, ce qui dépendait du hasard. Il le garantit maintenant.
+- **Test renforcé :** ce même test ne voyait pas une suppression interdite de la copie de secours. Il la détecte.
+
+**À savoir :** `npm audit` signale trois alertes dans `linkedom`, un outil de test. Il n'est pas dans le jeu livré. La correction proposée installerait une version incompatible, je ne l'ai pas appliquée.
 
 **Non vérifié :** vrai iPhone, Safari, lecteur d'écran réel, et exécution réelle du workflow de publication.
 

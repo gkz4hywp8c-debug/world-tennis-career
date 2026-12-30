@@ -87,17 +87,24 @@ test('ancienne sauvegarde JSON déjà au bord du quota : reprise sans perte ni �
 
 test(':previous est retirée seulement si une copie plus récente est écrite, relue et valide', async () => {
   // Trois copies au départ ; la carrière grossit, il n'en tient plus que deux : :previous doit céder.
-  const s = career('Serré', 'serre'), one = encodeSave(s).length * 2;
-  const storage = makeStorage({quotaBytes: Math.round(one * 3.85)});
+  // Taille mesurée après deux semaines : les historiques du circuit se remplissent alors d'un coup, de façon variable.
+  const s = career('Serré', 'serre'); for (let w = 0; w < 2; w++) playWeek(s, w);
+  const one = encodeSave(s).length * 2, storage = makeStorage({quotaBytes: Math.round(one * 3.1)});
   const {api} = await openTab(storage);
   api.state = s;
+  // Le jeu rattrape les erreurs levées pendant un effacement : les fautes sont notées ici et vérifiées à la fin.
+  const faults = [];
   storage.onOp = (kind, key) => {
     if (kind !== 'remove') return;
-    assert.equal(key, P, 'aucune autre copie ne peut être retirée');
+    if (key !== P) return faults.push(`${key} retirée`);
     const kept = [K, B].map(k => storage.getItem(k)).filter(Boolean).map(decodeSave).filter(d => inspectSave(d).ok);
-    assert.ok(kept.some(d => d.saveUpdatedAt >= read(storage, P).saveUpdatedAt), 'copie plus récente valide présente');
+    if (!kept.some(d => d.saveUpdatedAt >= read(storage, P).saveUpdatedAt)) faults.push('aucune copie plus récente valide');
   };
-  for (let w = 0; w < 40; w++) { playWeek(s, w); assert.equal(api.persist(), true, `semaine ${w} : ${api.saveStatus}`); }
+  for (let w = 2; w < 42; w++) {
+    playWeek(s, w); assert.equal(api.persist(), true, `semaine ${w} : ${api.saveStatus}`);
+    if (w === 3) assert.ok(inspectSave(read(storage, P)).ok, 'les trois copies tiennent au départ');
+  }
+  assert.deepEqual(faults, [], 'seule :previous est retirée, et une copie plus récente valide existe');
   assert.ok(storage.ops.some(([k, key]) => k === 'remove' && key === P), 'le cas a bien été exercé');
   assert.equal(days(storage)[0], s.dayIndex); assert.equal(days(storage)[1], s.dayIndex);
 });
