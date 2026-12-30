@@ -5,6 +5,9 @@ const uniqueBy = (items, keyOf) => {
   return items.filter(item => { const key = keyOf(item); if (seen.has(key)) return false; seen.add(key); return true; });
 };
 
+/** Compétitions par équipes : trophée conservé, mais ni titre ni finale individuels. */
+const isTeam = x => x?.category === 'team' || x?.level === 'Compétition par équipes';
+
 export function ensureCareerMemory(state) {
   const p = state.player;
   state.careerMoments = Array.isArray(state.careerMoments) ? state.careerMoments : [];
@@ -15,17 +18,17 @@ export function ensureCareerMemory(state) {
     const h = wins[0];
     state.careerMoments.push({id:momentId('first-win'),type:'first-win',title:'Première victoire',context:[h.tournament,h.opponent,h.score].filter(Boolean).join(' · '),date:h.date||'',season:null,week:null});
   }
-  const finalHistory=[...(p.history||[])].filter(h=>Number(h.round)===2).sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
+  const finalHistory=[...(p.history||[])].filter(h=>Number(h.round)===2&&!isTeam(h)).sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
   if(finalHistory.length&&!state.careerMoments.some(m=>m.type==='first-final')){const h=finalHistory[0];state.careerMoments.push({id:momentId('first-final'),type:'first-final',title:'Première finale',context:[h.tournament,h.opponent,h.score].filter(Boolean).join(' · '),date:h.date||''});}
   const top100Win=[...(p.history||[])].filter(h=>h.win&&Number(h.opponentRanking)<=100).sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')))[0];
   if(top100Win&&!state.careerMoments.some(m=>m.type==='top-100-win'))state.careerMoments.push({id:momentId('top-100-win'),type:'top-100-win',title:'Premier Top 100 battu',context:[top100Win.tournament,top100Win.opponent,top100Win.score].filter(Boolean).join(' · '),date:top100Win.date||''});
-  const comeback=[...(p.history||[])].filter(h=>h.win&&Number(h.round)===2&&h.firstSetLost).sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')))[0];
+  const comeback=[...(p.history||[])].filter(h=>h.win&&Number(h.round)===2&&h.firstSetLost&&!isTeam(h)).sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')))[0];
   if(comeback&&!state.careerMoments.some(m=>m.type==='comeback-final'))state.careerMoments.push({id:momentId('comeback-final'),type:'comeback-final',title:'Finale renversée',context:[comeback.tournament,comeback.opponent,comeback.score].filter(Boolean).join(' · '),date:comeback.date||''});
   // Existing trophy records are preserved; missing finalist or score details stay absent.
   p.trophyHistory = uniqueBy(p.trophyHistory, t => t.id || `${t.season||''}|${t.week||''}|${t.tournament||''}|${t.surface||''}`);
   for (const t of p.trophyHistory) {
     t.id ||= `title:${t.season||0}:${t.week||0}:${clean(t.tournament)}:${clean(t.surface)}`;
-    if (!state.careerMoments.some(m => m.id === momentId('first-title'))) {
+    if (!isTeam(t) && !state.careerMoments.some(m => m.id === momentId('first-title'))) {
       state.careerMoments.push({id:momentId('first-title'),type:'first-title',title:'Premier titre',context:[t.tournament,t.opponent,t.score].filter(Boolean).join(' · '),season:t.season,week:t.week,date:t.date||''});
     }
   }
@@ -103,7 +106,8 @@ export function recordRankingMilestones(state, previousRank, nextRank) {
 }
 
 export function recordCompletedMatch(state, data) {
-  const {win,opponent,opponentRanking,tournament,score,surface,round,firstSetLost,previousRank,nextRank}=data;
+  const {win,opponent,opponentRanking,tournament,score,surface,firstSetLost,previousRank,nextRank}=data;
+  const round=isTeam(data)?0:data.round;
   const context=[tournament,opponent,score].filter(Boolean).join(' · ');
   const created=[];
   if (win && !(state.careerMoments||[]).some(m=>m.type==='first-win')) {
@@ -129,7 +133,7 @@ export function addTournamentTrophy(state, data) {
   if(existing) return {trophy:existing,created:false,moment:null};
   const trophy={id,tournament:data.tournament,level:data.level||'Tournoi',season:data.season,week:data.week,surface:data.surface,opponent:data.opponent||'',score:data.score||'',date:data.date||''};
   p.trophyHistory.unshift(trophy);
-  const moment=addMoment(state,'first-title','Premier titre',[trophy.tournament,trophy.opponent,trophy.score].filter(Boolean).join(' · '),{id:momentId('first-title')});
+  const moment=isTeam(trophy)?null:addMoment(state,'first-title','Premier titre',[trophy.tournament,trophy.opponent,trophy.score].filter(Boolean).join(' · '),{id:momentId('first-title')});
   return {trophy,created:true,moment};
 }
 
