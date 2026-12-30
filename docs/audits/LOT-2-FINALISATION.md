@@ -48,7 +48,7 @@ Le bilan de 543 tests annoncé auparavant a été vérifié : 543 + 30 = 573. Ce
 - même résultat après un rechargement, si le tournoi finit après le 7e jour, ou en cas d'abandon ;
 - ancienne sauvegarde dont la finale est déjà perdue : la règle s'applique aussi.
 
-Avant la correction, les 23 tests de ce bloc échouaient. Les premiers échecs portaient sur le champion ou les points attendus. Quatre défauts de mes propres tests ont été corrigés en cours de route ; aucun ne concernait le jeu.
+Rejoués sur le code d'avant (`84e6817`), les 23 tests de ce bloc échouent.
 
 ## 4. Bloc B — Paiement après restauration
 
@@ -83,6 +83,8 @@ Avant la correction, les 23 tests de ce bloc échouaient. Les premiers échecs p
 | B payé | 100 108 € | 169 | 37 |
 | A restauré, drapeau effacé | 99 958 € | 168 | 28 |
 | Nouvel essai, rechargement, second onglet | 99 958 € | 168 | 28 |
+
+Rejoués sur le code d'avant, 4 des 7 tests de ce bloc échouent. Les 3 autres sont des garde-fous : deux onglets, compteur abîmé, match sans numéro.
 
 **À savoir :** restaurer une ancienne sauvegarde ramène toute la carrière à ce moment-là. Le match B n'existe plus dans cette carrière et peut être rejoué. C'est le principe d'une restauration, pas un double paiement.
 
