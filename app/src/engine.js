@@ -1304,7 +1304,7 @@ export const objectiveTier = ranking => ranking <= 50 ? 3 : ranking <= 200 ? 2 :
 const OBJECTIVES = {
   1: [['wins','Remporter 12 matchs',12],['played','Disputer 18 matchs',18],['titles','Remporter un titre',1]],
   2: [['wins','Remporter 18 matchs',18],['top100Wins','Battre 5 joueurs du Top 100',5],['titles','Remporter un titre',1]],
-  3: [['wins','Remporter 25 matchs',25],['top20Wins','Battre 3 joueurs du Top 20',3],['titles','Remporter un titre',1]]
+  3: [['wins','Remporter 25 matchs',25],['top20Wins','Battre 2 joueurs du Top 20',2],['titles','Remporter un titre',1]]
 };
 export function createSeasonObjectives(season=1, ranking=9999) {
   const rewards = [300, 450, 1500];
