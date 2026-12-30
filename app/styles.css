@@ -1972,3 +1972,9 @@ body.view-match .coach-actions .primary,body.view-match .coach-actions button[da
 body.view-match .coach-plans .plan-btn.on,body.view-match .coach-plans .plan-btn.on .plan-ico,body.view-match .coach-plans .plan-btn.on .plan-label{color:#07111f!important;text-shadow:none!important}
 .rk.you i.down,.rk-you i.down,.rk .you i.down{color:#ffd0c2!important}
 .mobile-nav small,.primary-nav small,.icon-btn.cam-toggle{font-size:11px!important}
+/* Lot 8 — bilan de match */
+.match-report{text-align:left;margin:10px 0;padding:10px 12px;border-radius:12px;background:#0a1526;border:1px solid #ffffff18;font-size:.86rem;line-height:1.4}
+.match-report h4{margin:0 0 6px;font-size:.92rem}.match-report p{margin:4px 0}.match-report .report h4{margin-top:12px}
+.match-report details{margin-top:6px}.match-report summary,.history-report>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--cyan,#5fd9ff);text-decoration:underline}
+.report-line{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid #ffffff14}.report-line b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.history-report>summary{font-size:.78rem}

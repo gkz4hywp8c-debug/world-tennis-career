@@ -265,6 +265,53 @@ function pointProbability(player, opponent, match, tactics={}) {
   const playerMods = tactical.edge*.001 - errorDrag - habitDrag + mom + attitude + plan + matchup + stratMatch + rallyBoost + fatigueGap;
   return clamp(SERVE_BASE + (match.server === 0 ? edge : -edge) + toServer*playerMods + serveBoost, .34, .86);
 }
+/** Causes expliquées dans le bilan de match, dans l'ordre où elles sont enregistrées. */
+export const FACTORS = ['level','form','confidence','results','energy','stress','surface','tactics','momentum','limit'];
+/**
+ * Détail de pointProbability : ce que chaque cause ajoute ou retire à la probabilité que LE JOUEUR gagne ce point.
+ * Lecture seule. Somme des causes + base du service = pointProbability, vérifié point par point dans les tests.
+ */
+export function pointFactors(player, opponent, match, tactics={}) {
+  const k = .004, me = boosted(player), keys = SURFACE_KEYS[match.surface] || SURFACE_KEYS.hard, side = match.server === 0 ? 1 : -1;
+  const strategy = tactics.strategy || match.strategy || 'balanced', planId = tactics.playPlan || match.playPlan || match.detailed?.playPlan || 'baseline';
+  const form = ((me.form ?? 50) - 50) * .08, confidence = ((me.confidence ?? 50) - 50) * .05;
+  const [bonus, error] = STRATEGY_BIAS[strategy] || STRATEGY_BIAS.balanced;
+  const adapt = strategy === 'balanced' ? 0 : Math.min(2.5, opponent.adaptation?.[strategy] || 0);
+  const gaps = {
+    level: skillOf(me.attrs) - skillOf(opponent.attrs),
+    form: form - ((opponent.form ?? 50) - 50) * .08,
+    confidence: confidence - ((opponent.confidence ?? 50) - 50) * .05,
+    results: playerSkillLevel(me) - skillOf(me.attrs) - form - confidence,
+    energy: -(100 - (match.fatigue[0] ?? 100)) * .06,
+    stress: -Math.max(0, (me.stress ?? 20) - 20) * .035,
+    surface: (rating(me.attrs, keys) - rating(opponent.attrs, keys)) * .25,
+    tactics: bonus - Math.max(0, error) * .5 - adapt
+  };
+  const f = Object.fromEntries(FACTORS.map(x => [x, (gaps[x] || 0) * k]));
+  const gap = Object.values(gaps).reduce((a, b) => a + b, 0);
+  f.limit = (clamp(gap, -25, 25) - gap) * k;
+  const t = tacticalPointEffect(tactics, match.server), surf = surfaceParams(match.surface || 'hard');
+  const habitKey = [tactics.intent||'balanced',tactics.target||'center',match.server===0?(tactics.serveTarget||'body'):(tactics.returnPlan||'deep')].join('|');
+  const planned = tactics.playPlan || match.playPlan;
+  const habit = Math.min(planned ? 4 : 7, opponent.adaptation?.[habitKey] || 0) * (planned ? .55 : 1);
+  f.tactics += t.edge * .001 - t.error * .0022 - habit * .002 + (({offensive:.008,solid:.002,net:.006,defense:-.004})[match.setAttitude] || 0)
+    + (({servevolley:.004,baseline:.004,variation:.004})[planId] || 0) + planMatchupBonus(planId, opponent?.style) + strategyMatchupBonus(strategy, opponent?.style, match.surface || 'hard');
+  f.surface += (surf.serve - 1) * .035 + (planId === 'baseline' ? (surf.rally - 1) * .006 : planId === 'servevolley' ? (1 - surf.rally) * .005 : planId === 'variation' ? (surf.rally - 1) * .002 : 0);
+  f.energy += ((match.fatigue?.[0] ?? 100) - (match.fatigue?.[1] ?? 100)) * .00035;
+  f.momentum = (Number(match.momentum?.[0]) || 0) * .0012;
+  const raw = SERVE_BASE + side * Object.values(f).reduce((a, b) => a + b, 0);
+  f.limit += side * (clamp(raw, .34, .86) - raw);
+  return f;
+}
+/** Compteurs du bilan de match : aucun tirage au sort, aucune valeur lue par le moteur. side : qui sert ; winner : qui gagne le point. */
+function countPoint(match, winner, kind, factors) {
+  const r = match.report ||= {points: 0, sums: FACTORS.map(() => 0), serve: [0, 0], receive: [0, 0], aces: [0, 0], doubles: [0, 0], start: [...match.fatigue]};
+  const own = match.server === 0 ? r.serve : r.receive;
+  own[1]++; if (winner === 0) own[0]++;
+  if (kind === 'ace') r.aces[0]++; else if (kind === 'ace-against') r.aces[1]++; else if (kind === 'double-fault') r.doubles[match.server]++;
+  if (factors) { r.points++; FACTORS.forEach((x, i) => { r.sums[i] += factors[x]; }); }
+}
+
 /** First-serve fault / second-serve double-fault chances from aim + fatigue (no UI %). */
 export function serveFaultChance(match, tactics={}, attempt=1, side=0) {
   const target=tactics.serveTarget||match.detailed?.serveTarget||'body';
@@ -460,6 +507,7 @@ export function playPoint(player, opponent, match, tactics={}, opts={}) {
       const attemptUsed=2;
       const dfWinner=1-server;
       match.serveAttempt=1;
+      countPoint(match,dfWinner,'double-fault');
       awardPoint(match,dfWinner);
       updateMomentum(match,dfWinner,situation);
       const after=pointSituation(match);
@@ -482,7 +530,7 @@ export function playPoint(player, opponent, match, tactics={}, opts={}) {
   }
 
   const attemptUsed=match.serveAttempt||1;
-  const prob=pointProbability(player,opponent,match,{...choices,strategy});
+  const prob=pointProbability(player,opponent,match,{...choices,strategy}),factors=pointFactors(player,opponent,match,{...choices,strategy});
   const winner=rand()<prob?server:1-server;
   const roll=rand(); let kind='rally-winner',label='Point gagnant';
   if(winner===server && server===0 && roll<.16 && choices.serveTarget!=='safe'){kind='ace';label='ACE !';}
@@ -502,6 +550,7 @@ export function playPoint(player, opponent, match, tactics={}, opts={}) {
   let shots=kind.startsWith('ace')||kind==='double-fault'?1:2+Math.floor(rand()*7);
   if(shots>1) shots=Math.max(2, Math.min(12, Math.round(shots*surfRally))); // clay stretches, grass shortens
   match.serveAttempt=1;
+  countPoint(match,winner,kind,factors);
   awardPoint(match,winner);
   updateMomentum(match,winner,situation);
   const after=pointSituation(match);

@@ -203,8 +203,26 @@ function undo(source, list) {
   }
   return source;
 }
+/** Lot 8 : compteurs du bilan de match, en lecture seule. Le hasard et les probabilités ne changent pas. */
+export const LOT8 = [
+  ["Bilan de match",
+    "/** Causes expliquées dans le bilan de match, dans l'ordre où elles sont enregistrées. */\nexport const FACTORS = ['level','form','confidence','results','energy','stress','surface','tactics','momentum','limit'];\n/**\n * Détail de pointProbability : ce que chaque cause ajoute ou retire à la probabilité que LE JOUEUR gagne ce point.\n * Lecture seule. Somme des causes + base du service = pointProbability, vérifié point par point dans les tests.\n */\nexport function pointFactors(player, opponent, match, tactics={}) {\n  const k = .004, me = boosted(player), keys = SURFACE_KEYS[match.surface] || SURFACE_KEYS.hard, side = match.server === 0 ? 1 : -1;\n  const strategy = tactics.strategy || match.strategy || 'balanced', planId = tactics.playPlan || match.playPlan || match.detailed?.playPlan || 'baseline';\n  const form = ((me.form ?? 50) - 50) * .08, confidence = ((me.confidence ?? 50) - 50) * .05;\n  const [bonus, error] = STRATEGY_BIAS[strategy] || STRATEGY_BIAS.balanced;\n  const adapt = strategy === 'balanced' ? 0 : Math.min(2.5, opponent.adaptation?.[strategy] || 0);\n  const gaps = {\n    level: skillOf(me.attrs) - skillOf(opponent.attrs),\n    form: form - ((opponent.form ?? 50) - 50) * .08,\n    confidence: confidence - ((opponent.confidence ?? 50) - 50) * .05,\n    results: playerSkillLevel(me) - skillOf(me.attrs) - form - confidence,\n    energy: -(100 - (match.fatigue[0] ?? 100)) * .06,\n    stress: -Math.max(0, (me.stress ?? 20) - 20) * .035,\n    surface: (rating(me.attrs, keys) - rating(opponent.attrs, keys)) * .25,\n    tactics: bonus - Math.max(0, error) * .5 - adapt\n  };\n  const f = Object.fromEntries(FACTORS.map(x => [x, (gaps[x] || 0) * k]));\n  const gap = Object.values(gaps).reduce((a, b) => a + b, 0);\n  f.limit = (clamp(gap, -25, 25) - gap) * k;\n  const t = tacticalPointEffect(tactics, match.server), surf = surfaceParams(match.surface || 'hard');\n  const habitKey = [tactics.intent||'balanced',tactics.target||'center',match.server===0?(tactics.serveTarget||'body'):(tactics.returnPlan||'deep')].join('|');\n  const planned = tactics.playPlan || match.playPlan;\n  const habit = Math.min(planned ? 4 : 7, opponent.adaptation?.[habitKey] || 0) * (planned ? .55 : 1);\n  f.tactics += t.edge * .001 - t.error * .0022 - habit * .002 + (({offensive:.008,solid:.002,net:.006,defense:-.004})[match.setAttitude] || 0)\n    + (({servevolley:.004,baseline:.004,variation:.004})[planId] || 0) + planMatchupBonus(planId, opponent?.style) + strategyMatchupBonus(strategy, opponent?.style, match.surface || 'hard');\n  f.surface += (surf.serve - 1) * .035 + (planId === 'baseline' ? (surf.rally - 1) * .006 : planId === 'servevolley' ? (1 - surf.rally) * .005 : planId === 'variation' ? (surf.rally - 1) * .002 : 0);\n  f.energy += ((match.fatigue?.[0] ?? 100) - (match.fatigue?.[1] ?? 100)) * .00035;\n  f.momentum = (Number(match.momentum?.[0]) || 0) * .0012;\n  const raw = SERVE_BASE + side * Object.values(f).reduce((a, b) => a + b, 0);\n  f.limit += side * (clamp(raw, .34, .86) - raw);\n  return f;\n}\n/** Compteurs du bilan de match : aucun tirage au sort, aucune valeur lue par le moteur. side : qui sert ; winner : qui gagne le point. */\nfunction countPoint(match, winner, kind, factors) {\n  const r = match.report ||= {points: 0, sums: FACTORS.map(() => 0), serve: [0, 0], receive: [0, 0], aces: [0, 0], doubles: [0, 0], start: [...match.fatigue]};\n  const own = match.server === 0 ? r.serve : r.receive;\n  own[1]++; if (winner === 0) own[0]++;\n  if (kind === 'ace') r.aces[0]++; else if (kind === 'ace-against') r.aces[1]++; else if (kind === 'double-fault') r.doubles[match.server]++;\n  if (factors) { r.points++; FACTORS.forEach((x, i) => { r.sums[i] += factors[x]; }); }\n}\n\n/** First-serve fault / second-serve double-fault chances from aim + fatigue (no UI %). */\n",
+    "/** First-serve fault / second-serve double-fault chances from aim + fatigue (no UI %). */\n"],
+  ["Bilan de match",
+    "      match.serveAttempt=1;\n      countPoint(match,dfWinner,'double-fault');\n      awardPoint(match,dfWinner);",
+    "      match.serveAttempt=1;\n      awardPoint(match,dfWinner);"],
+  ["Bilan de match",
+    "  const prob=pointProbability(player,opponent,match,{...choices,strategy}),factors=pointFactors(player,opponent,match,{...choices,strategy});\n",
+    "  const prob=pointProbability(player,opponent,match,{...choices,strategy});\n"],
+  ["Bilan de match",
+    "  match.serveAttempt=1;\n  countPoint(match,winner,kind,factors);\n  awardPoint(match,winner);",
+    "  match.serveAttempt=1;\n  awardPoint(match,winner);"],
+];
+/** engine.js tel qu'il était avant le lot 8. */
+export const withoutLot8 = source => undo(source, LOT8);
+export const beforeLot8 = () => import('data:text/javascript;base64,' + Buffer.from(withoutLot8(readFileSync(ENGINE, 'utf8'))).toString('base64'));
 /** engine.js tel qu'il était avant le lot 4. */
-export const withoutLot4 = source => undo(source, LOT4);
+export const withoutLot4 = source => undo(withoutLot8(source), LOT4);
 export const beforeLot4 = () => import('data:text/javascript;base64,' + Buffer.from(withoutLot4(readFileSync(ENGINE, 'utf8'))).toString('base64'));
 
 /** engine.js tel qu'il était avant le lot 2. */
