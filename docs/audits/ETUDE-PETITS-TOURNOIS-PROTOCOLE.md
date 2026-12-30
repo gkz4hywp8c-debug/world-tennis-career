@@ -68,3 +68,37 @@ Le choix pour la confirmation suit la même règle : critères remplis, puis nom
 - **B+C7+D+E2+V** est écartée : elle fait échouer le critère 1.
 
 Comparées au jeu actuel A et au réglage B : 30 saisons, graines 501 à 505, 11 profils plus 65m, soit 240 carrières. Puis carrières existantes : A et les deux combinaisons, 5 profils, graines 601 à 603, 12 saisons, soit 45 carrières.
+
+# Deuxième partie (écrite après la première confirmation, avant ses propres calculs)
+
+La première confirmation ne valide aucune solution. À votre demande, l'étude continue. **Les cinq critères ne changent pas** et l'outil de lecture reste le même.
+
+## Ce que la première partie a appris
+
+- Les défauts des débutants apparaissent entre les saisons 12 et 20. L'exploration à 12 saisons ne pouvait pas les voir : elle se fait maintenant sur 30 saisons.
+- Les adversaires plus relevés (V) sont suspects dans la hausse des bilans négatifs.
+- Le critère 4 échoue par la fatigue des joueurs mal gérés et par les bonus du staff du joueur bien géré, pas par les petits tournois.
+- Les adversaires simulés gagnent leurs points avec l'ancien barème, le joueur avec le nouveau.
+- Cinq carrières par profil laissent trop de place au hasard : la nouvelle confirmation en utilise dix.
+
+## Réglages ajoutés
+
+| Code | Réglage |
+|---|---|
+| V2 | Moitié de V : tableaux des WTT 250 et 500 un peu plus relevés |
+| K8 | Au plus huit résultats de Contender comptés |
+| O | Les adversaires reçoivent les points du même barème que le joueur |
+| N, N3 | Le joueur récupère 1,5 ou 3 points d'énergie de plus par jour |
+| P, P5 | Bonus du staff en match réduits à 70 % ou 50 % |
+
+N et P agissent sur la force du joueur en match. Ils ne sont essayés que dans la copie jetable. Leur intégration éventuelle demanderait un accord particulier.
+
+## Étapes
+
+1. **Contrôle :** la nouvelle copie, sans ces réglages, redonne exactement une carrière de la première confirmation.
+2. **Essais courts** de chaque réglage sur les profils qu'il vise, graines 701 et 702.
+3. **Exploration :** 11 profils, 30 saisons, graines 701 et 702.
+4. **Confirmation :** 11 profils, 30 saisons, dix graines neuves (801 à 810), avec le jeu actuel. Une ou deux solutions, choisies par nombre de critères remplis, puis d'échecs au critère 3, puis de bilans négatifs dans le Top 100.
+5. **Carrières existantes :** graines 901 à 903.
+
+En plus des critères, pour information : bilans négatifs dans le Top 100 de tous les profils, et part du hasard dans l'écart grands / petits tournois.
