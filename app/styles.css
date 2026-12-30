@@ -1978,3 +1978,7 @@ body.view-match .coach-plans .plan-btn.on,body.view-match .coach-plans .plan-btn
 .match-report details{margin-top:6px}.match-report summary,.history-report>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--cyan,#5fd9ff);text-decoration:underline}
 .report-line{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid #ffffff14}.report-line b{white-space:nowrap;font-variant-numeric:tabular-nums}
 .history-report>summary{font-size:.78rem}
+
+/* Lot 10 — fin de carrière */
+.retire-actions{display:grid;gap:10px;margin-top:10px}.retire-actions button,.retire-panel button{width:100%}
+.career-summary .report-line span{padding-right:8px}

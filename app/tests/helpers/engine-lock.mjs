@@ -227,8 +227,23 @@ export const LOT9 = [
     "    state.seasonObjectives=createSeasonObjectives(state.season,state.player.ranking||9999);",
     "    state.seasonObjectives=createSeasonObjectives(state.season);"],
 ];
+/** Lot 10 : grands joueurs notés à leur départ. Aucun hasard ajouté. */
+export const LOT10 = [
+  ["A9",
+    "    o.career.seasons = (o.career.seasons || 1) + 1;\n    if ((o.ranking || 9999) <= 10) { o.career.topTen = (o.career.topTen || 0) + 1; o.career.best = Math.min(o.career.best || 9999, o.ranking); }\n",
+    "    o.career.seasons = (o.career.seasons || 1) + 1;\n"],
+  ["A9",
+    "    else keep.push(o);\n  }\n  // Grands joueurs : ceux qui ont fini au moins une saison dans le Top 10. Aucun hasard, aucun effet sur le circuit.\n  const leaving = retired.filter(o => o.career.topTen).sort((a, b) => a.career.best - b.career.best || b.career.topTen - a.career.topTen);\n  if (leaving.length) state.legends = [...leaving.map(o => ({name: o.name, age: o.age - 1, season: state.season - 1, best: o.career.best, topTen: o.career.topTen, titles: o.career.titles || 0})), ...(state.legends || [])].slice(0, 60);\n",
+    "    else keep.push(o);\n  }\n"],
+  ["A9",
+    "    who.wins = (who.wins || 0) + (place === 0 ? 1 : 0);\n    if (place === 0) { who.career ||= { peakLevel: who.level || 50, seasons: 1 }; who.career.titles = (who.career.titles || 0) + 1; }\n",
+    "    who.wins = (who.wins || 0) + (place === 0 ? 1 : 0);\n"],
+];
+/** engine.js tel qu'il était avant le lot 10. */
+export const withoutLot10 = source => undo(source, LOT10);
+export const beforeLot10 = () => import('data:text/javascript;base64,' + Buffer.from(withoutLot10(readFileSync(ENGINE, 'utf8'))).toString('base64'));
 /** engine.js tel qu'il était avant le lot 9. */
-export const withoutLot9 = source => undo(source, LOT9);
+export const withoutLot9 = source => undo(withoutLot10(source), LOT9);
 export const beforeLot9 = () => import('data:text/javascript;base64,' + Buffer.from(withoutLot9(readFileSync(ENGINE, 'utf8'))).toString('base64'));
 /** engine.js tel qu'il était avant le lot 8. */
 export const withoutLot8 = source => undo(withoutLot9(source), LOT8);

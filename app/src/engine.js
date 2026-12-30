@@ -1559,6 +1559,7 @@ export function refreshOpponentPoolForNewSeason(state) {
     o.age = (Number(o.age) || 20) + 1;
     o.career ||= { peakLevel: o.level || 50, seasons: 1 };
     o.career.seasons = (o.career.seasons || 1) + 1;
+    if ((o.ranking || 9999) <= 10) { o.career.topTen = (o.career.topTen || 0) + 1; o.career.best = Math.min(o.career.best || 9999, o.ranking); }
     const young = o.age < 24, vet = o.age > 31;
     const drift = young ? 0.9 : vet ? -1.1 : 0.15;
     o.attrs ||= {};
@@ -1579,6 +1580,9 @@ export function refreshOpponentPoolForNewSeason(state) {
     if (weakVet && Math.random() < (o.age >= 36 ? 0.85 : 0.45)) retired.push(o);
     else keep.push(o);
   }
+  // Grands joueurs : ceux qui ont fini au moins une saison dans le Top 10. Aucun hasard, aucun effet sur le circuit.
+  const leaving = retired.filter(o => o.career.topTen).sort((a, b) => a.career.best - b.career.best || b.career.topTen - a.career.topTen);
+  if (leaving.length) state.legends = [...leaving.map(o => ({name: o.name, age: o.age - 1, season: state.season - 1, best: o.career.best, topTen: o.career.topTen, titles: o.career.titles || 0})), ...(state.legends || [])].slice(0, 60);
   let nextIdx = 0;
   const usedNames = new Set(keep.map(o => o.name));
   // Jamais le nom d'un joueur en activité, du joueur lui-même ou d'un ancien rival.
@@ -1660,6 +1664,7 @@ function awardWorldEvent(state, ev, field, dayIndex) {
     who.racePointHistory ||= []; who.racePointHistory.push({ dayIndex: dayIndex, points: award });
     who.points = rankingPoints(who, dayIndex);
     who.wins = (who.wins || 0) + (place === 0 ? 1 : 0);
+    if (place === 0) { who.career ||= { peakLevel: who.level || 50, seasons: 1 }; who.career.titles = (who.career.titles || 0) + 1; }
     who.losses = (who.losses || 0) + (place > 0 ? 1 : 0);
     who.energy = clamp((who.energy ?? 80) - (8 + Math.min(10, Math.round(ordered.length / 8))), 0, 100);
     who.form = clamp((who.form ?? 50) + (place === 0 ? 1.5 : place < 4 ? 0.4 : -0.6), 20, 100);

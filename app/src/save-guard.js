@@ -13,7 +13,7 @@ const numeric = v => finite(v) || (typeof v === 'string' && v.trim() !== '' && N
 export const MAX_STAMP = 4102444800000;
 export const validStamp = v => { const n = Number(v); return Number.isFinite(n) && n > 0 && n < MAX_STAMP ? n : 0; };
 
-const STATE_LISTS = ['events', 'financeLedger', 'weeklyHistory', 'randomEvents', 'worldResults', 'pressHistory', 'careerMoments', 'careerObjectives', 'seasonArchive'];
+const STATE_LISTS = ['events', 'financeLedger', 'weeklyHistory', 'randomEvents', 'worldResults', 'pressHistory', 'careerMoments', 'careerObjectives', 'seasonArchive', 'legends'];
 const PLAYER_LISTS = ['history', 'trophyHistory', 'skillHistory', 'pressHistory'];
 const PLAYER_NUMBERS = {money: 0, energy: 100, form: 50, confidence: 50, ranking: 9999, bestRanking: 9999, points: 0, xp: 0};
 const PLAYER_OPTIONAL = ['fatigueLoad', 'stress', 'popularity', 'pressReputation', 'xpEarned', 'xpSpent', 'height', 'weight', 'birthYear', 'age'];
@@ -90,6 +90,7 @@ export function inspectSave(data) {
   }
   if (data.pendingWorldEvent != null && !(isObj(data.pendingWorldEvent) && typeof data.pendingWorldEvent.id === 'string' && finite(data.pendingWorldEvent.dayIndex) && Array.isArray(data.pendingWorldEvent.order))) { data.pendingWorldEvent = null; fixed('résultat en attente'); }
   if (data.pendingWeek != null && !(isObj(data.pendingWeek) && finite(data.pendingWeek.dayIndex) && Array.isArray(data.pendingWeek.events) && data.pendingWeek.events.every(e => isObj(e) && typeof e.id === 'string' && Array.isArray(e.order)))) { data.pendingWeek = null; fixed('résultats de la semaine'); }
+  if (data.retired != null && !(isObj(data.retired) && ['season', 'week', 'dayIndex', 'age'].every(k => finite(data.retired[k])))) { data.retired = null; fixed('retraite'); }
   if (data.playerRun != null && !(isObj(data.playerRun) && typeof data.playerRun.id === 'string' && Number.isInteger(data.playerRun.place) && data.playerRun.place >= 0)) { data.playerRun = null; fixed('dernier parcours'); }
   if (data.invitationUntilWeek != null) number(data, 'invitationUntilWeek', 'invitation');
   if (data.travel) number(data.travel, 'consecutiveWeeksAway', 'travel', undefined, 0);
