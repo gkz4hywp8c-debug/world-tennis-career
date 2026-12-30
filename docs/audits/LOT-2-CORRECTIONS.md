@@ -10,14 +10,14 @@
 
 | Contrôle | Résultat |
 |---|---|
-| Suite complète, clone neuf | **537 réussis sur 537** |
-| Tests ajoutés | 74, dont 27 pour les primes |
+| Suite complète, clone neuf | **543 réussis sur 543** |
+| Tests ajoutés | 80, dont 33 pour les primes |
 | Probabilités de match | **identiques** : même empreinte sur 3 600 matchs, à chaque étape |
 | Circuit sur 30 saisons | stable avec 3 graines simulées, et 4 dans les tests |
 | Anciennes carrières | 23 rouvertes ; seule la date limite d'une invitation en cours est ajoutée |
 
 **Trois points à connaître :**
-1. **Les nouvelles primes sont actives pour les Contender 50, 75 et 100 uniquement.** Toutes les autres catégories gardent leurs montants (§ 5).
+1. **Les nouvelles primes sont actives pour les Contender 50, 75, 100 et le WTT 1000.** Toutes les autres catégories gardent leurs montants (§ 5).
 2. **Les Contender sont légèrement plus difficiles**, car le joueur peut rencontrer une tête de série dès le 2e tour (§ 4).
 3. **Une carrière effondrée met 2 à 5 saisons à se rétablir**, avec une saison de classement désordonné (§ 3, B03).
 
@@ -36,6 +36,7 @@
 | `13832c2` | Nouvelle carrière de référence |
 | `f4cb2be` | Primes — un match ne peut être payé qu'une fois |
 | `8f58157` | Primes — montants par tour des Contender, et tests |
+| `8194354` | Primes — barème WTT 1000 |
 
 Fichiers du jeu modifiés : `engine.js`, `app.js`, `save-guard.js`.
 
@@ -53,7 +54,7 @@ Fichiers du jeu modifiés : `engine.js`, `app.js`, `save-guard.js`.
 | Contender 50, avant | 14 | 26 | 2 | 2 | 2 | 2 | 118 |
 | **Contender 50, après** | **12** | **14** | **21** | **33** | **52** | **80** | **118** |
 
-WTT 1000 : le barème est inchangé, mais il est maintenant réellement versé à chaque tour.
+WTT 1000 : le barème de points est inchangé, mais il est maintenant réellement versé à chaque tour.
 
 **Sauvegardes en plein tournoi :** testées à chaque tour, avant et après le match, y compris celles d'avant la correction. Le même match est conservé ; seules les places manquantes du tableau sont complétées.
 
@@ -141,7 +142,7 @@ L'écart reste inférieur aux variations d'une graine à l'autre.
 
 ## 5. Primes
 
-**Décision validée :** montants par tour activés pour les Contender 50, 75 et 100. Tout le reste est inchangé.
+**Décisions validées :** montants par tour pour les Contender 50, 75 et 100, puis nouveau barème pour le WTT 1000. Futures, WTT 250, WTT 500, Majeurs et WTT Finals sont inchangés.
 
 ### Montants définitifs
 
@@ -159,19 +160,25 @@ Gains cumulés, en euros, selon le tour où le joueur s'arrête. Le joueur est e
 | **Contender 100** | **275** | **1 320** | – | **3 080** | **6 160** | **11 660** | **21 560** | **30 360** |
 | WTT 250 | 5 200 | – | – | 15 600 | 33 800 | 66 300 | 124 800 | 176 800 |
 | WTT 500 | 7 200 | 21 600 | – | 47 200 | 92 000 | 172 000 | 316 000 | 444 000 |
-| WTT 1000 | 13 750 | 35 750 | 57 750 | 79 750 | 101 750 | 123 750 | 145 750 | 1 012 000 |
+| *WTT 1000, avant* | 13 750 | 35 750 | 57 750 | 79 750 | 101 750 | 123 750 | 145 750 | 1 012 000 |
+| **WTT 1000** | **13 750** | **35 750** | **57 750** | **99 000** | **176 000** | **321 750** | **541 750** | **1 012 000** |
+| *WTT 1000 exempté, avant* | – | 13 750 | 35 750 | 57 750 | 79 750 | 101 750 | 123 750 | 990 000 |
+| **WTT 1000 exempté** | – | **13 750** | **35 750** | **77 000** | **154 000** | **299 750** | **519 750** | **990 000** |
 | Majeur | 25 000 | 80 000 | 170 000 | 330 000 | 610 000 | 1 110 000 | 2 010 000 | 2 810 000 |
 | WTT Finals | – | – | – | – | 112 500 | 337 500 | 742 500 | 1 102 500 |
 
-Les WTT Finals suivent le tableau du jeu : quart, demi, finale. Une tête de série exemptée ne reçoit rien pour le tour qu'elle n'a pas joué : en Contender 50, elle touche 432 € si elle perd d'entrée.
+Les WTT Finals suivent le tableau du jeu : quart, demi, finale. 
+
+**Exemption :** ce n'est pas une victoire. Elle ne donne ni prime, ni point, ni match gagné. Une tête de série battue à son premier match touche la prime de ce match : 13 750 € en WTT 1000, 432 € en Contender 50.
 
 ### Cohérence
 
 - Dans chaque catégorie, chaque tour rapporte plus que le précédent.
 - Futures 15, Futures 25, Contender 50, 75, 100 puis WTT 250 : à stade égal, la catégorie supérieure paie toujours davantage. Avant, un finaliste de Contender 50 gagnait moins qu'un finaliste de Futures 25.
-- **Incohérence conservée, comme demandé :** en WTT 1000, un demi-finaliste ou un finaliste gagne moins qu'en WTT 500 (145 750 € contre 316 000 € en finale). À traiter dans un lot sur l'économie.
+- **WTT 1000 :** il paie plus que le WTT 500 et moins qu'un Majeur, à stade égal comme à nombre de victoires égal. Avant, un finaliste touchait 145 750 €, contre 316 000 € en WTT 500.
+- **Seule exception :** une tête de série battue d'entrée touche 13 750 €, contre 21 600 € au 2e tour d'un WTT 500. Elle n'a gagné aucun match, et ses points suivent la même règle.
 
-### Effet sur huit saisons
+### Effet des primes Contender sur huit saisons
 
 Trois graines par niveau. Les parcours sont strictement identiques avant et après ; seuls les gains en Contender changent.
 
@@ -184,6 +191,22 @@ Trois graines par niveau. Les parcours sont strictement identiques avant et apr�
 
 Le coup de pouce se voit surtout en première saison, de 2 à 17 %. Après huit saisons, il reste sous 1 %.
 
+### Effet du barème WTT 1000 sur 20 saisons
+
+Mêmes 20 carrières et mêmes graines que dans l'étude, rejouées avec le code définitif. Argent moyen, avant → après :
+
+| Niveau de départ | 1 saison | 5 saisons | 10 saisons | 20 saisons |
+|---:|---|---|---|---|
+| 50 | 73 244 € (=) | 2,57 → 2,59 M€ (+0,6 %) | 5,76 → 5,81 M€ (+0,8 %) | 12,23 → 12,32 M€ (+0,7 %) |
+| 60 | 21 990 € (=) | 2,47 → 2,49 M€ (+0,8 %) | 5,83 → 5,86 M€ (+0,6 %) | 12,47 → 12,57 M€ (+0,8 %) |
+| 70 | 182 706 € (=) | 2,81 → 2,84 M€ (+1,0 %) | 6,14 → 6,18 M€ (+0,7 %) | 12,78 → 12,87 M€ (+0,7 %) |
+| 80 | 540 090 € (=) | 3,19 → 3,21 M€ (+0,5 %) | 6,54 → 6,57 M€ (+0,4 %) | 13,88 → 14,28 M€ (+2,9 %) |
+| 90 | 2,09 → 2,23 M€ (+6,7 %) | 7,19 → 8,32 M€ (+15,6 %) | 16,47 → 18,79 M€ (+14,1 %) | 135,29 → 139,97 M€ (+3,5 %) |
+
+- Les 20 parcours sont identiques match par match : résultats, rangs et niveaux. Seules les primes WTT 1000 changent.
+- La hausse touche surtout les très bons joueurs, qui atteignent souvent les derniers tours.
+- Les simulations comptent voyages et sponsors, mais pas le staff, l'entraînement ni les achats.
+
 ### Versement
 
 - **Moment :** la prime est versée à la fin de chaque match, jamais à la fin du tournoi.
@@ -191,7 +214,7 @@ Le coup de pouce se voit surtout en première saison, de 2 à 17 %. Après huit 
 - **Forfait :** le jeu n'a pas de forfait distinct. Quitter un tournoi suit la règle de l'abandon.
 - **Reprise et rechargement :** même montant à chaque tour. Si l'application se ferme entre la fin du match et le versement, la prime est versée une seule fois à la reprise.
 - **Versement unique :** la protection reposait sur un drapeau. En le remettant à zéro dans un test, le même match était payé deux fois et le joueur avançait de deux tours. Aucun chemin normal de l'écran n'y menait. L'identifiant du dernier match payé est maintenant enregistré, ce qui bloque aussi les points, l'XP et les statistiques en double.
-- **Anciennes carrières :** aucun recalcul. Argent, total des primes, historique, journal financier et archives restent identiques. Un tournoi Contender en cours suit les nouveaux montants à partir du match suivant.
+- **Anciennes carrières :** aucun recalcul. Argent, total des primes, historique, journal financier et archives restent identiques. Un tournoi Contender ou WTT 1000 en cours suit les nouveaux montants à partir du match suivant.
 
 ### Ce qui n'a pas bougé
 
@@ -201,12 +224,13 @@ Le coup de pouce se voit surtout en première saison, de 2 à 17 %. Après huit 
 | Points simulés, tous les tournois et tous les tours | aucun écart |
 | Classement et évolution des adversaires, trois graines | identiques |
 | Saison entière dans l'application, trois graines | seul l'argent change |
+| 20 carrières de 20 saisons | parcours identiques |
 | 23 anciennes carrières, à l'ouverture puis après deux semaines | aucun écart |
 
 ## 6. Tests
 
 - Aucun test supprimé ni affaibli. Les fichiers de test existants ne sont pas modifiés ; deux de leurs outils communs sont adaptés.
-- **Primes :** 27 tests. Chaque catégorie est vérifiée à chaque tour, en défaite et en victoire. Neuf d'entre elles sont aussi jouées dans l'application, avec rechargement à chaque tour ; les WTT Finals sont vérifiées par le barème seul.
+- **Primes :** 33 tests. Chaque catégorie est vérifiée à chaque tour, en défaite et en victoire. Neuf d'entre elles sont aussi jouées dans l'application, avec rechargement à chaque tour ; les WTT Finals sont vérifiées par le barème seul. Les quatre catégories avec exemption sont rejouées comme tête de série. Un premier test d'exemption, limité au Contender 50, a été remplacé par ces quatre tests plus complets.
 - **Verrou du moteur** (`engine-lock.mjs`) : chaque écart du lot 2 est inscrit dans une liste fermée. Toute autre modification du moteur fait échouer les tests.
 - **Carrière de référence V10.5.2 :** conservée à l'identique. Elle contenait les bugs corrigés, elle est donc rejouée sur le moteur d'avant le lot 2.
 - **Nouvelle référence** pour le moteur actuel :
@@ -232,6 +256,7 @@ Le coup de pouce se voit surtout en première saison, de 2 à 17 %. Après huit 
 - **Écart d'un jour entre classement et Race :** un résultat vieux d'un an compte encore le jour anniversaire si l'adversaire n'a pas rejoué. C'est la règle du joueur depuis le lot 1.
 - **Libellé « Wild card » dans les tableaux :** l'entrée automatique des joueurs proches de la limite porte le même nom que l'invitation. Elle n'a pas changé.
 - **Forme à 95 :** non traitée, comme demandé.
+- **Argent abondant :** un joueur ordinaire accumule environ 600 000 € par saison, et un champion dépasse 100 M€ en 20 saisons. C'était déjà le cas avant ce lot ; le corriger demanderait de revoir les dépenses ou toutes les grosses primes.
 - **Version :** toujours 10.5.7. Elle devra être augmentée avant toute publication.
 - **Simulations :** les carrières de comparaison suivent une stratégie automatique. Une vraie partie donnera d'autres montants.
 
