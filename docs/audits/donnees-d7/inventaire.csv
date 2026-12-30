@@ -1,0 +1,700 @@
+identifiant,série,système,contexte,niveau de départ,rythme,départ à 1000 points,graine,saisons prévues,saisons simulées,statut
+D7-001,premier plan,A,jeu actuel,débutant (48),intensif,non,1,30,30,terminée
+D7-002,premier plan,B,jeu actuel,débutant (48),intensif,non,1,30,30,terminée
+D7-003,premier plan,C,jeu actuel,débutant (48),intensif,non,1,30,30,terminée
+D7-004,premier plan,D,jeu actuel,débutant (48),intensif,non,1,30,30,terminée
+D7-005,premier plan,Z,jeu actuel,débutant (48),intensif,non,1,30,30,terminée
+D7-006,premier plan,E,jeu actuel,débutant (48),intensif,non,1,30,30,terminée
+D7-007,premier plan,R,jeu actuel,débutant (48),intensif,non,1,30,30,terminée
+D7-008,premier plan,A,jeu actuel,débutant (48),raisonne,non,1,30,30,terminée
+D7-009,premier plan,B,jeu actuel,débutant (48),raisonne,non,1,30,30,terminée
+D7-010,premier plan,C,jeu actuel,débutant (48),raisonne,non,1,30,30,terminée
+D7-011,premier plan,D,jeu actuel,débutant (48),raisonne,non,1,30,30,terminée
+D7-012,premier plan,Z,jeu actuel,débutant (48),raisonne,non,1,30,30,terminée
+D7-013,premier plan,E,jeu actuel,débutant (48),raisonne,non,1,30,30,terminée
+D7-014,premier plan,R,jeu actuel,débutant (48),raisonne,non,1,30,30,terminée
+D7-015,premier plan,A,jeu actuel,intermédiaire (65),intensif,non,1,30,30,terminée
+D7-016,premier plan,B,jeu actuel,intermédiaire (65),intensif,non,1,30,30,terminée
+D7-017,premier plan,C,jeu actuel,intermédiaire (65),intensif,non,1,30,30,terminée
+D7-018,premier plan,D,jeu actuel,intermédiaire (65),intensif,non,1,30,30,terminée
+D7-019,premier plan,Z,jeu actuel,intermédiaire (65),intensif,non,1,30,30,terminée
+D7-020,premier plan,E,jeu actuel,intermédiaire (65),intensif,non,1,30,30,terminée
+D7-021,premier plan,R,jeu actuel,intermédiaire (65),intensif,non,1,30,30,terminée
+D7-022,premier plan,A,jeu actuel,intermédiaire (65),raisonne,non,1,30,30,terminée
+D7-023,premier plan,B,jeu actuel,intermédiaire (65),raisonne,non,1,30,30,terminée
+D7-024,premier plan,C,jeu actuel,intermédiaire (65),raisonne,non,1,30,30,terminée
+D7-025,premier plan,D,jeu actuel,intermédiaire (65),raisonne,non,1,30,30,terminée
+D7-026,premier plan,Z,jeu actuel,intermédiaire (65),raisonne,non,1,30,30,terminée
+D7-027,premier plan,E,jeu actuel,intermédiaire (65),raisonne,non,1,30,30,terminée
+D7-028,premier plan,R,jeu actuel,intermédiaire (65),raisonne,non,1,30,30,terminée
+D7-029,premier plan,A,jeu actuel,professionnel (80),intensif,non,1,30,30,terminée
+D7-030,premier plan,B,jeu actuel,professionnel (80),intensif,non,1,30,30,terminée
+D7-031,premier plan,C,jeu actuel,professionnel (80),intensif,non,1,30,30,terminée
+D7-032,premier plan,D,jeu actuel,professionnel (80),intensif,non,1,30,30,terminée
+D7-033,premier plan,Z,jeu actuel,professionnel (80),intensif,non,1,30,30,terminée
+D7-034,premier plan,E,jeu actuel,professionnel (80),intensif,non,1,30,30,terminée
+D7-035,premier plan,R,jeu actuel,professionnel (80),intensif,non,1,30,30,terminée
+D7-036,premier plan,A,jeu actuel,professionnel (80),raisonne,non,1,30,30,terminée
+D7-037,premier plan,B,jeu actuel,professionnel (80),raisonne,non,1,30,30,terminée
+D7-038,premier plan,C,jeu actuel,professionnel (80),raisonne,non,1,30,30,terminée
+D7-039,premier plan,D,jeu actuel,professionnel (80),raisonne,non,1,30,30,terminée
+D7-040,premier plan,Z,jeu actuel,professionnel (80),raisonne,non,1,30,30,terminée
+D7-041,premier plan,E,jeu actuel,professionnel (80),raisonne,non,1,30,30,terminée
+D7-042,premier plan,R,jeu actuel,professionnel (80),raisonne,non,1,30,30,terminée
+D7-043,premier plan,A,jeu actuel,professionnel (85),intensif,non,1,30,30,terminée
+D7-044,premier plan,B,jeu actuel,professionnel (85),intensif,non,1,30,30,terminée
+D7-045,premier plan,C,jeu actuel,professionnel (85),intensif,non,1,30,30,terminée
+D7-046,premier plan,D,jeu actuel,professionnel (85),intensif,non,1,30,30,terminée
+D7-047,premier plan,Z,jeu actuel,professionnel (85),intensif,non,1,30,30,terminée
+D7-048,premier plan,E,jeu actuel,professionnel (85),intensif,non,1,30,30,terminée
+D7-049,premier plan,R,jeu actuel,professionnel (85),intensif,non,1,30,30,terminée
+D7-050,premier plan,A,jeu actuel,professionnel (85),raisonne,non,1,30,30,terminée
+D7-051,premier plan,B,jeu actuel,professionnel (85),raisonne,non,1,30,30,terminée
+D7-052,premier plan,C,jeu actuel,professionnel (85),raisonne,non,1,30,30,terminée
+D7-053,premier plan,D,jeu actuel,professionnel (85),raisonne,non,1,30,30,terminée
+D7-054,premier plan,Z,jeu actuel,professionnel (85),raisonne,non,1,30,30,terminée
+D7-055,premier plan,E,jeu actuel,professionnel (85),raisonne,non,1,30,30,terminée
+D7-056,premier plan,R,jeu actuel,professionnel (85),raisonne,non,1,30,30,terminée
+D7-057,premier plan,A,jeu actuel,débutant (48),intensif,non,2,30,30,terminée
+D7-058,premier plan,B,jeu actuel,débutant (48),intensif,non,2,30,30,terminée
+D7-059,premier plan,C,jeu actuel,débutant (48),intensif,non,2,30,30,terminée
+D7-060,premier plan,D,jeu actuel,débutant (48),intensif,non,2,30,30,terminée
+D7-061,premier plan,Z,jeu actuel,débutant (48),intensif,non,2,30,30,terminée
+D7-062,premier plan,E,jeu actuel,débutant (48),intensif,non,2,30,30,terminée
+D7-063,premier plan,R,jeu actuel,débutant (48),intensif,non,2,30,30,terminée
+D7-064,premier plan,A,jeu actuel,débutant (48),raisonne,non,2,30,30,terminée
+D7-065,premier plan,B,jeu actuel,débutant (48),raisonne,non,2,30,30,terminée
+D7-066,premier plan,C,jeu actuel,débutant (48),raisonne,non,2,30,30,terminée
+D7-067,premier plan,D,jeu actuel,débutant (48),raisonne,non,2,30,30,terminée
+D7-068,premier plan,Z,jeu actuel,débutant (48),raisonne,non,2,30,30,terminée
+D7-069,premier plan,E,jeu actuel,débutant (48),raisonne,non,2,30,30,terminée
+D7-070,premier plan,R,jeu actuel,débutant (48),raisonne,non,2,30,30,terminée
+D7-071,premier plan,A,jeu actuel,intermédiaire (65),intensif,non,2,30,30,terminée
+D7-072,premier plan,B,jeu actuel,intermédiaire (65),intensif,non,2,30,30,terminée
+D7-073,premier plan,C,jeu actuel,intermédiaire (65),intensif,non,2,30,30,terminée
+D7-074,premier plan,D,jeu actuel,intermédiaire (65),intensif,non,2,30,30,terminée
+D7-075,premier plan,Z,jeu actuel,intermédiaire (65),intensif,non,2,30,30,terminée
+D7-076,premier plan,E,jeu actuel,intermédiaire (65),intensif,non,2,30,30,terminée
+D7-077,premier plan,R,jeu actuel,intermédiaire (65),intensif,non,2,30,30,terminée
+D7-078,premier plan,A,jeu actuel,intermédiaire (65),raisonne,non,2,30,30,terminée
+D7-079,premier plan,B,jeu actuel,intermédiaire (65),raisonne,non,2,30,30,terminée
+D7-080,premier plan,C,jeu actuel,intermédiaire (65),raisonne,non,2,30,30,terminée
+D7-081,premier plan,D,jeu actuel,intermédiaire (65),raisonne,non,2,30,30,terminée
+D7-082,premier plan,Z,jeu actuel,intermédiaire (65),raisonne,non,2,30,30,terminée
+D7-083,premier plan,E,jeu actuel,intermédiaire (65),raisonne,non,2,30,30,terminée
+D7-084,premier plan,R,jeu actuel,intermédiaire (65),raisonne,non,2,30,30,terminée
+D7-085,premier plan,A,jeu actuel,professionnel (80),intensif,non,2,30,30,terminée
+D7-086,premier plan,B,jeu actuel,professionnel (80),intensif,non,2,30,30,terminée
+D7-087,premier plan,C,jeu actuel,professionnel (80),intensif,non,2,30,30,terminée
+D7-088,premier plan,D,jeu actuel,professionnel (80),intensif,non,2,30,30,terminée
+D7-089,premier plan,Z,jeu actuel,professionnel (80),intensif,non,2,30,30,terminée
+D7-090,premier plan,E,jeu actuel,professionnel (80),intensif,non,2,30,30,terminée
+D7-091,premier plan,R,jeu actuel,professionnel (80),intensif,non,2,30,30,terminée
+D7-092,premier plan,A,jeu actuel,professionnel (80),raisonne,non,2,30,30,terminée
+D7-093,premier plan,B,jeu actuel,professionnel (80),raisonne,non,2,30,30,terminée
+D7-094,premier plan,C,jeu actuel,professionnel (80),raisonne,non,2,30,30,terminée
+D7-095,premier plan,D,jeu actuel,professionnel (80),raisonne,non,2,30,30,terminée
+D7-096,premier plan,Z,jeu actuel,professionnel (80),raisonne,non,2,30,30,terminée
+D7-097,premier plan,E,jeu actuel,professionnel (80),raisonne,non,2,30,30,terminée
+D7-098,premier plan,R,jeu actuel,professionnel (80),raisonne,non,2,30,30,terminée
+D7-099,premier plan,A,jeu actuel,professionnel (85),intensif,non,2,30,30,terminée
+D7-100,premier plan,B,jeu actuel,professionnel (85),intensif,non,2,30,30,terminée
+D7-101,premier plan,C,jeu actuel,professionnel (85),intensif,non,2,30,30,terminée
+D7-102,premier plan,D,jeu actuel,professionnel (85),intensif,non,2,30,30,terminée
+D7-103,premier plan,Z,jeu actuel,professionnel (85),intensif,non,2,30,30,terminée
+D7-104,premier plan,E,jeu actuel,professionnel (85),intensif,non,2,30,30,terminée
+D7-105,premier plan,R,jeu actuel,professionnel (85),intensif,non,2,30,30,terminée
+D7-106,premier plan,A,jeu actuel,professionnel (85),raisonne,non,2,30,30,terminée
+D7-107,premier plan,B,jeu actuel,professionnel (85),raisonne,non,2,30,30,terminée
+D7-108,premier plan,C,jeu actuel,professionnel (85),raisonne,non,2,30,30,terminée
+D7-109,premier plan,D,jeu actuel,professionnel (85),raisonne,non,2,30,30,terminée
+D7-110,premier plan,Z,jeu actuel,professionnel (85),raisonne,non,2,30,30,terminée
+D7-111,premier plan,E,jeu actuel,professionnel (85),raisonne,non,2,30,30,terminée
+D7-112,premier plan,R,jeu actuel,professionnel (85),raisonne,non,2,30,30,terminée
+D7-113,premier plan,A,jeu actuel,débutant (48),intensif,non,3,30,30,terminée
+D7-114,premier plan,B,jeu actuel,débutant (48),intensif,non,3,30,30,terminée
+D7-115,premier plan,C,jeu actuel,débutant (48),intensif,non,3,30,30,terminée
+D7-116,premier plan,D,jeu actuel,débutant (48),intensif,non,3,30,30,terminée
+D7-117,premier plan,Z,jeu actuel,débutant (48),intensif,non,3,30,30,terminée
+D7-118,premier plan,E,jeu actuel,débutant (48),intensif,non,3,30,30,terminée
+D7-119,premier plan,R,jeu actuel,débutant (48),intensif,non,3,30,30,terminée
+D7-120,premier plan,A,jeu actuel,débutant (48),raisonne,non,3,30,30,terminée
+D7-121,premier plan,B,jeu actuel,débutant (48),raisonne,non,3,30,30,terminée
+D7-122,premier plan,C,jeu actuel,débutant (48),raisonne,non,3,30,30,terminée
+D7-123,premier plan,D,jeu actuel,débutant (48),raisonne,non,3,30,30,terminée
+D7-124,premier plan,Z,jeu actuel,débutant (48),raisonne,non,3,30,30,terminée
+D7-125,premier plan,E,jeu actuel,débutant (48),raisonne,non,3,30,30,terminée
+D7-126,premier plan,R,jeu actuel,débutant (48),raisonne,non,3,30,30,terminée
+D7-127,premier plan,A,jeu actuel,intermédiaire (65),intensif,non,3,30,30,terminée
+D7-128,premier plan,B,jeu actuel,intermédiaire (65),intensif,non,3,30,30,terminée
+D7-129,premier plan,C,jeu actuel,intermédiaire (65),intensif,non,3,30,30,terminée
+D7-130,premier plan,D,jeu actuel,intermédiaire (65),intensif,non,3,30,30,terminée
+D7-131,premier plan,Z,jeu actuel,intermédiaire (65),intensif,non,3,30,30,terminée
+D7-132,premier plan,E,jeu actuel,intermédiaire (65),intensif,non,3,30,30,terminée
+D7-133,premier plan,R,jeu actuel,intermédiaire (65),intensif,non,3,30,30,terminée
+D7-134,premier plan,A,jeu actuel,intermédiaire (65),raisonne,non,3,30,30,terminée
+D7-135,premier plan,B,jeu actuel,intermédiaire (65),raisonne,non,3,30,30,terminée
+D7-136,premier plan,C,jeu actuel,intermédiaire (65),raisonne,non,3,30,30,terminée
+D7-137,premier plan,D,jeu actuel,intermédiaire (65),raisonne,non,3,30,30,terminée
+D7-138,premier plan,Z,jeu actuel,intermédiaire (65),raisonne,non,3,30,30,terminée
+D7-139,premier plan,E,jeu actuel,intermédiaire (65),raisonne,non,3,30,30,terminée
+D7-140,premier plan,R,jeu actuel,intermédiaire (65),raisonne,non,3,30,30,terminée
+D7-141,premier plan,A,jeu actuel,professionnel (80),intensif,non,3,30,30,terminée
+D7-142,premier plan,B,jeu actuel,professionnel (80),intensif,non,3,30,30,terminée
+D7-143,premier plan,C,jeu actuel,professionnel (80),intensif,non,3,30,30,terminée
+D7-144,premier plan,D,jeu actuel,professionnel (80),intensif,non,3,30,30,terminée
+D7-145,premier plan,Z,jeu actuel,professionnel (80),intensif,non,3,30,30,terminée
+D7-146,premier plan,E,jeu actuel,professionnel (80),intensif,non,3,30,30,terminée
+D7-147,premier plan,R,jeu actuel,professionnel (80),intensif,non,3,30,30,terminée
+D7-148,premier plan,A,jeu actuel,professionnel (80),raisonne,non,3,30,30,terminée
+D7-149,premier plan,B,jeu actuel,professionnel (80),raisonne,non,3,30,30,terminée
+D7-150,premier plan,C,jeu actuel,professionnel (80),raisonne,non,3,30,30,terminée
+D7-151,premier plan,D,jeu actuel,professionnel (80),raisonne,non,3,30,30,terminée
+D7-152,premier plan,Z,jeu actuel,professionnel (80),raisonne,non,3,30,30,terminée
+D7-153,premier plan,E,jeu actuel,professionnel (80),raisonne,non,3,30,30,terminée
+D7-154,premier plan,R,jeu actuel,professionnel (80),raisonne,non,3,30,30,terminée
+D7-155,premier plan,A,jeu actuel,professionnel (85),intensif,non,3,30,30,terminée
+D7-156,premier plan,B,jeu actuel,professionnel (85),intensif,non,3,30,30,terminée
+D7-157,premier plan,C,jeu actuel,professionnel (85),intensif,non,3,30,30,terminée
+D7-158,premier plan,D,jeu actuel,professionnel (85),intensif,non,3,30,30,terminée
+D7-159,premier plan,Z,jeu actuel,professionnel (85),intensif,non,3,30,30,terminée
+D7-160,premier plan,E,jeu actuel,professionnel (85),intensif,non,3,30,30,terminée
+D7-161,premier plan,R,jeu actuel,professionnel (85),intensif,non,3,30,30,terminée
+D7-162,premier plan,A,jeu actuel,professionnel (85),raisonne,non,3,30,30,terminée
+D7-163,premier plan,B,jeu actuel,professionnel (85),raisonne,non,3,30,30,terminée
+D7-164,premier plan,C,jeu actuel,professionnel (85),raisonne,non,3,30,30,terminée
+D7-165,premier plan,D,jeu actuel,professionnel (85),raisonne,non,3,30,30,terminée
+D7-166,premier plan,Z,jeu actuel,professionnel (85),raisonne,non,3,30,30,terminée
+D7-167,premier plan,E,jeu actuel,professionnel (85),raisonne,non,3,30,30,terminée
+D7-168,premier plan,R,jeu actuel,professionnel (85),raisonne,non,3,30,30,terminée
+D7-169,premier plan,A,corrections 3B simulées,débutant (48),intensif,non,1,10,10,terminée
+D7-170,premier plan,B,corrections 3B simulées,débutant (48),intensif,non,1,10,10,terminée
+D7-171,premier plan,D,corrections 3B simulées,débutant (48),intensif,non,1,10,10,terminée
+D7-172,premier plan,E,corrections 3B simulées,débutant (48),intensif,non,1,10,10,terminée
+D7-173,premier plan,A,corrections 3B simulées,intermédiaire (65),intensif,non,1,10,10,terminée
+D7-174,premier plan,B,corrections 3B simulées,intermédiaire (65),intensif,non,1,10,10,terminée
+D7-175,premier plan,D,corrections 3B simulées,intermédiaire (65),intensif,non,1,10,10,terminée
+D7-176,premier plan,E,corrections 3B simulées,intermédiaire (65),intensif,non,1,10,10,terminée
+D7-177,premier plan,A,corrections 3B simulées,professionnel (80),intensif,non,1,10,10,terminée
+D7-178,premier plan,B,corrections 3B simulées,professionnel (80),intensif,non,1,10,10,terminée
+D7-179,premier plan,D,corrections 3B simulées,professionnel (80),intensif,non,1,10,10,terminée
+D7-180,premier plan,E,corrections 3B simulées,professionnel (80),intensif,non,1,10,10,terminée
+D7-181,premier plan,A,corrections 3B simulées,débutant (48),intensif,non,2,10,10,terminée
+D7-182,premier plan,B,corrections 3B simulées,débutant (48),intensif,non,2,10,10,terminée
+D7-183,premier plan,D,corrections 3B simulées,débutant (48),intensif,non,2,10,10,terminée
+D7-184,premier plan,E,corrections 3B simulées,débutant (48),intensif,non,2,10,10,terminée
+D7-185,premier plan,A,corrections 3B simulées,intermédiaire (65),intensif,non,2,10,10,terminée
+D7-186,premier plan,B,corrections 3B simulées,intermédiaire (65),intensif,non,2,10,10,terminée
+D7-187,premier plan,D,corrections 3B simulées,intermédiaire (65),intensif,non,2,10,10,terminée
+D7-188,premier plan,E,corrections 3B simulées,intermédiaire (65),intensif,non,2,10,10,terminée
+D7-189,premier plan,A,corrections 3B simulées,professionnel (80),intensif,non,2,10,10,terminée
+D7-190,premier plan,B,corrections 3B simulées,professionnel (80),intensif,non,2,10,10,terminée
+D7-191,premier plan,D,corrections 3B simulées,professionnel (80),intensif,non,2,10,10,terminée
+D7-192,premier plan,E,corrections 3B simulées,professionnel (80),intensif,non,2,10,10,terminée
+D7-193,premier plan,A,corrections 3B simulées,débutant (48),intensif,non,3,10,10,terminée
+D7-194,premier plan,B,corrections 3B simulées,débutant (48),intensif,non,3,10,10,terminée
+D7-195,premier plan,D,corrections 3B simulées,débutant (48),intensif,non,3,10,10,terminée
+D7-196,premier plan,E,corrections 3B simulées,débutant (48),intensif,non,3,10,10,terminée
+D7-197,premier plan,A,corrections 3B simulées,intermédiaire (65),intensif,non,3,10,10,terminée
+D7-198,premier plan,B,corrections 3B simulées,intermédiaire (65),intensif,non,3,10,10,terminée
+D7-199,premier plan,D,corrections 3B simulées,intermédiaire (65),intensif,non,3,10,10,terminée
+D7-200,premier plan,E,corrections 3B simulées,intermédiaire (65),intensif,non,3,10,10,terminée
+D7-201,premier plan,A,corrections 3B simulées,professionnel (80),intensif,non,3,10,10,terminée
+D7-202,premier plan,B,corrections 3B simulées,professionnel (80),intensif,non,3,10,10,terminée
+D7-203,premier plan,D,corrections 3B simulées,professionnel (80),intensif,non,3,10,10,terminée
+D7-204,premier plan,E,corrections 3B simulées,professionnel (80),intensif,non,3,10,10,terminée
+D7-205,premier plan,T,jeu actuel,débutant (48),intensif,non,1,30,30,terminée
+D7-206,premier plan,T,jeu actuel,débutant (48),raisonne,non,1,30,30,terminée
+D7-207,premier plan,T,jeu actuel,intermédiaire (65),intensif,non,1,30,30,terminée
+D7-208,premier plan,T,jeu actuel,intermédiaire (65),raisonne,non,1,30,30,terminée
+D7-209,premier plan,T,jeu actuel,professionnel (80),intensif,non,1,30,30,terminée
+D7-210,premier plan,T,jeu actuel,professionnel (80),raisonne,non,1,30,30,terminée
+D7-211,premier plan,T,jeu actuel,professionnel (85),intensif,non,1,30,30,terminée
+D7-212,premier plan,T,jeu actuel,professionnel (85),raisonne,non,1,30,30,terminée
+D7-213,premier plan,T,corrections 3B simulées,débutant (48),intensif,non,1,10,10,terminée
+D7-214,premier plan,T,corrections 3B simulées,intermédiaire (65),intensif,non,1,10,10,terminée
+D7-215,premier plan,T,corrections 3B simulées,professionnel (80),intensif,non,1,10,10,terminée
+D7-216,premier plan,T,jeu actuel,débutant (48),intensif,non,2,30,30,terminée
+D7-217,premier plan,T,jeu actuel,débutant (48),raisonne,non,2,30,30,terminée
+D7-218,premier plan,T,jeu actuel,intermédiaire (65),intensif,non,2,30,30,terminée
+D7-219,premier plan,T,jeu actuel,intermédiaire (65),raisonne,non,2,30,30,terminée
+D7-220,premier plan,T,jeu actuel,professionnel (80),intensif,non,2,30,30,terminée
+D7-221,premier plan,T,jeu actuel,professionnel (80),raisonne,non,2,30,30,terminée
+D7-222,premier plan,T,jeu actuel,professionnel (85),intensif,non,2,30,30,terminée
+D7-223,premier plan,T,jeu actuel,professionnel (85),raisonne,non,2,30,30,terminée
+D7-224,premier plan,T,corrections 3B simulées,débutant (48),intensif,non,2,10,10,terminée
+D7-225,premier plan,T,corrections 3B simulées,intermédiaire (65),intensif,non,2,10,10,terminée
+D7-226,premier plan,T,corrections 3B simulées,professionnel (80),intensif,non,2,10,10,terminée
+D7-227,premier plan,T,jeu actuel,débutant (48),intensif,non,3,30,30,terminée
+D7-228,premier plan,T,jeu actuel,débutant (48),raisonne,non,3,30,30,terminée
+D7-229,premier plan,T,jeu actuel,intermédiaire (65),intensif,non,3,30,30,terminée
+D7-230,premier plan,T,jeu actuel,intermédiaire (65),raisonne,non,3,30,30,terminée
+D7-231,premier plan,T,jeu actuel,professionnel (80),intensif,non,3,30,30,terminée
+D7-232,premier plan,T,jeu actuel,professionnel (80),raisonne,non,3,30,30,terminée
+D7-233,premier plan,T,jeu actuel,professionnel (85),intensif,non,3,30,30,terminée
+D7-234,premier plan,T,jeu actuel,professionnel (85),raisonne,non,3,30,30,terminée
+D7-235,premier plan,T,corrections 3B simulées,débutant (48),intensif,non,3,10,10,terminée
+D7-236,premier plan,T,corrections 3B simulées,intermédiaire (65),intensif,non,3,10,10,terminée
+D7-237,premier plan,T,corrections 3B simulées,professionnel (80),intensif,non,3,10,10,terminée
+D7-238,principale,A,jeu actuel,débutant (48),avise,non,1,30,30,terminée
+D7-239,principale,B,jeu actuel,débutant (48),avise,non,1,30,30,terminée
+D7-240,principale,C,jeu actuel,débutant (48),avise,non,1,30,30,terminée
+D7-241,principale,D,jeu actuel,débutant (48),avise,non,1,30,30,terminée
+D7-242,principale,E,jeu actuel,débutant (48),avise,non,1,30,30,terminée
+D7-243,principale,S,jeu actuel,débutant (48),avise,non,1,30,30,terminée
+D7-244,principale,U,jeu actuel,débutant (48),avise,non,1,30,30,terminée
+D7-245,principale,A,jeu actuel,intermédiaire (65),avise,non,1,30,30,terminée
+D7-246,principale,B,jeu actuel,intermédiaire (65),avise,non,1,30,30,terminée
+D7-247,principale,C,jeu actuel,intermédiaire (65),avise,non,1,30,30,terminée
+D7-248,principale,D,jeu actuel,intermédiaire (65),avise,non,1,30,30,terminée
+D7-249,principale,E,jeu actuel,intermédiaire (65),avise,non,1,30,30,terminée
+D7-250,principale,S,jeu actuel,intermédiaire (65),avise,non,1,30,30,terminée
+D7-251,principale,U,jeu actuel,intermédiaire (65),avise,non,1,30,30,terminée
+D7-252,principale,A,jeu actuel,professionnel (80),avise,non,1,30,30,terminée
+D7-253,principale,B,jeu actuel,professionnel (80),avise,non,1,30,30,terminée
+D7-254,principale,C,jeu actuel,professionnel (80),avise,non,1,30,30,terminée
+D7-255,principale,D,jeu actuel,professionnel (80),avise,non,1,30,30,terminée
+D7-256,principale,E,jeu actuel,professionnel (80),avise,non,1,30,30,terminée
+D7-257,principale,S,jeu actuel,professionnel (80),avise,non,1,30,30,terminée
+D7-258,principale,U,jeu actuel,professionnel (80),avise,non,1,30,30,terminée
+D7-259,principale,A,jeu actuel,professionnel (85),avise,non,1,30,30,terminée
+D7-260,principale,B,jeu actuel,professionnel (85),avise,non,1,30,30,terminée
+D7-261,principale,C,jeu actuel,professionnel (85),avise,non,1,30,30,terminée
+D7-262,principale,D,jeu actuel,professionnel (85),avise,non,1,30,30,terminée
+D7-263,principale,E,jeu actuel,professionnel (85),avise,non,1,30,30,terminée
+D7-264,principale,S,jeu actuel,professionnel (85),avise,non,1,30,30,terminée
+D7-265,principale,U,jeu actuel,professionnel (85),avise,non,1,30,30,terminée
+D7-266,principale,A,jeu actuel,débutant (48),avise,non,2,30,30,terminée
+D7-267,principale,B,jeu actuel,débutant (48),avise,non,2,30,30,terminée
+D7-268,principale,C,jeu actuel,débutant (48),avise,non,2,30,30,terminée
+D7-269,principale,D,jeu actuel,débutant (48),avise,non,2,30,30,terminée
+D7-270,principale,E,jeu actuel,débutant (48),avise,non,2,30,30,terminée
+D7-271,principale,S,jeu actuel,débutant (48),avise,non,2,30,30,terminée
+D7-272,principale,U,jeu actuel,débutant (48),avise,non,2,30,30,terminée
+D7-273,principale,A,jeu actuel,intermédiaire (65),avise,non,2,30,30,terminée
+D7-274,principale,B,jeu actuel,intermédiaire (65),avise,non,2,30,30,terminée
+D7-275,principale,C,jeu actuel,intermédiaire (65),avise,non,2,30,30,terminée
+D7-276,principale,D,jeu actuel,intermédiaire (65),avise,non,2,30,30,terminée
+D7-277,principale,E,jeu actuel,intermédiaire (65),avise,non,2,30,30,terminée
+D7-278,principale,S,jeu actuel,intermédiaire (65),avise,non,2,30,30,terminée
+D7-279,principale,U,jeu actuel,intermédiaire (65),avise,non,2,30,30,terminée
+D7-280,principale,A,jeu actuel,professionnel (80),avise,non,2,30,30,terminée
+D7-281,principale,B,jeu actuel,professionnel (80),avise,non,2,30,30,terminée
+D7-282,principale,C,jeu actuel,professionnel (80),avise,non,2,30,30,terminée
+D7-283,principale,D,jeu actuel,professionnel (80),avise,non,2,30,30,terminée
+D7-284,principale,E,jeu actuel,professionnel (80),avise,non,2,30,30,terminée
+D7-285,principale,S,jeu actuel,professionnel (80),avise,non,2,30,30,terminée
+D7-286,principale,U,jeu actuel,professionnel (80),avise,non,2,30,30,terminée
+D7-287,principale,A,jeu actuel,professionnel (85),avise,non,2,30,30,terminée
+D7-288,principale,B,jeu actuel,professionnel (85),avise,non,2,30,30,terminée
+D7-289,principale,C,jeu actuel,professionnel (85),avise,non,2,30,30,terminée
+D7-290,principale,D,jeu actuel,professionnel (85),avise,non,2,30,30,terminée
+D7-291,principale,E,jeu actuel,professionnel (85),avise,non,2,30,30,terminée
+D7-292,principale,S,jeu actuel,professionnel (85),avise,non,2,30,30,terminée
+D7-293,principale,U,jeu actuel,professionnel (85),avise,non,2,30,30,terminée
+D7-294,principale,A,jeu actuel,débutant (48),avise,non,3,30,30,terminée
+D7-295,principale,B,jeu actuel,débutant (48),avise,non,3,30,30,terminée
+D7-296,principale,C,jeu actuel,débutant (48),avise,non,3,30,30,terminée
+D7-297,principale,D,jeu actuel,débutant (48),avise,non,3,30,30,terminée
+D7-298,principale,E,jeu actuel,débutant (48),avise,non,3,30,30,terminée
+D7-299,principale,S,jeu actuel,débutant (48),avise,non,3,30,30,terminée
+D7-300,principale,U,jeu actuel,débutant (48),avise,non,3,30,30,terminée
+D7-301,principale,A,jeu actuel,intermédiaire (65),avise,non,3,30,30,terminée
+D7-302,principale,B,jeu actuel,intermédiaire (65),avise,non,3,30,30,terminée
+D7-303,principale,C,jeu actuel,intermédiaire (65),avise,non,3,30,30,terminée
+D7-304,principale,D,jeu actuel,intermédiaire (65),avise,non,3,30,30,terminée
+D7-305,principale,E,jeu actuel,intermédiaire (65),avise,non,3,30,30,terminée
+D7-306,principale,S,jeu actuel,intermédiaire (65),avise,non,3,30,30,terminée
+D7-307,principale,U,jeu actuel,intermédiaire (65),avise,non,3,30,30,terminée
+D7-308,principale,A,jeu actuel,professionnel (80),avise,non,3,30,30,terminée
+D7-309,principale,B,jeu actuel,professionnel (80),avise,non,3,30,30,terminée
+D7-310,principale,C,jeu actuel,professionnel (80),avise,non,3,30,30,terminée
+D7-311,principale,D,jeu actuel,professionnel (80),avise,non,3,30,30,terminée
+D7-312,principale,E,jeu actuel,professionnel (80),avise,non,3,30,30,terminée
+D7-313,principale,S,jeu actuel,professionnel (80),avise,non,3,30,30,terminée
+D7-314,principale,U,jeu actuel,professionnel (80),avise,non,3,30,30,terminée
+D7-315,principale,A,jeu actuel,professionnel (85),avise,non,3,30,30,terminée
+D7-316,principale,B,jeu actuel,professionnel (85),avise,non,3,30,30,terminée
+D7-317,principale,C,jeu actuel,professionnel (85),avise,non,3,30,30,terminée
+D7-318,principale,D,jeu actuel,professionnel (85),avise,non,3,30,30,terminée
+D7-319,principale,E,jeu actuel,professionnel (85),avise,non,3,30,30,terminée
+D7-320,principale,S,jeu actuel,professionnel (85),avise,non,3,30,30,terminée
+D7-321,principale,U,jeu actuel,professionnel (85),avise,non,3,30,30,terminée
+D7-322,principale,A,jeu actuel,débutant (48),avise,non,4,30,30,terminée
+D7-323,principale,B,jeu actuel,débutant (48),avise,non,4,30,30,terminée
+D7-324,principale,C,jeu actuel,débutant (48),avise,non,4,30,30,terminée
+D7-325,principale,D,jeu actuel,débutant (48),avise,non,4,30,30,terminée
+D7-326,principale,E,jeu actuel,débutant (48),avise,non,4,30,30,terminée
+D7-327,principale,S,jeu actuel,débutant (48),avise,non,4,30,30,terminée
+D7-328,principale,U,jeu actuel,débutant (48),avise,non,4,30,30,terminée
+D7-329,principale,A,jeu actuel,intermédiaire (65),avise,non,4,30,30,terminée
+D7-330,principale,B,jeu actuel,intermédiaire (65),avise,non,4,30,30,terminée
+D7-331,principale,C,jeu actuel,intermédiaire (65),avise,non,4,30,30,terminée
+D7-332,principale,D,jeu actuel,intermédiaire (65),avise,non,4,30,30,terminée
+D7-333,principale,E,jeu actuel,intermédiaire (65),avise,non,4,30,30,terminée
+D7-334,principale,S,jeu actuel,intermédiaire (65),avise,non,4,30,30,terminée
+D7-335,principale,U,jeu actuel,intermédiaire (65),avise,non,4,30,30,terminée
+D7-336,principale,A,jeu actuel,débutant (48),avise,non,5,30,30,terminée
+D7-337,principale,B,jeu actuel,débutant (48),avise,non,5,30,30,terminée
+D7-338,principale,C,jeu actuel,débutant (48),avise,non,5,30,30,terminée
+D7-339,principale,D,jeu actuel,débutant (48),avise,non,5,30,30,terminée
+D7-340,principale,E,jeu actuel,débutant (48),avise,non,5,30,30,terminée
+D7-341,principale,S,jeu actuel,débutant (48),avise,non,5,30,30,terminée
+D7-342,principale,U,jeu actuel,débutant (48),avise,non,5,30,30,terminée
+D7-343,principale,A,jeu actuel,intermédiaire (65),avise,non,5,30,30,terminée
+D7-344,principale,B,jeu actuel,intermédiaire (65),avise,non,5,30,30,terminée
+D7-345,principale,C,jeu actuel,intermédiaire (65),avise,non,5,30,30,terminée
+D7-346,principale,D,jeu actuel,intermédiaire (65),avise,non,5,30,30,terminée
+D7-347,principale,E,jeu actuel,intermédiaire (65),avise,non,5,30,30,terminée
+D7-348,principale,S,jeu actuel,intermédiaire (65),avise,non,5,30,30,terminée
+D7-349,principale,U,jeu actuel,intermédiaire (65),avise,non,5,30,30,terminée
+D7-350,test 1000 points,S,jeu actuel,débutant (48),intensif,oui,1,5,5,terminée
+D7-351,test 1000 points,U,jeu actuel,débutant (48),intensif,oui,1,5,5,terminée
+D7-352,test 1000 points,S,jeu actuel,intermédiaire (65),intensif,oui,1,5,5,terminée
+D7-353,test 1000 points,U,jeu actuel,intermédiaire (65),intensif,oui,1,5,5,terminée
+D7-354,test 1000 points,A,jeu actuel,professionnel (85),avise,non,1,5,5,terminée
+D7-355,test 1000 points,B,jeu actuel,professionnel (85),avise,non,1,5,5,terminée
+D7-356,test 1000 points,C,jeu actuel,professionnel (85),avise,non,1,5,5,terminée
+D7-357,test 1000 points,D,jeu actuel,professionnel (85),avise,non,1,5,5,terminée
+D7-358,test 1000 points,E,jeu actuel,professionnel (85),avise,non,1,5,5,terminée
+D7-359,test 1000 points,S,jeu actuel,professionnel (85),avise,non,1,5,5,terminée
+D7-360,test 1000 points,U,jeu actuel,professionnel (85),avise,non,1,5,5,terminée
+D7-361,test 1000 points,S,jeu actuel,débutant (48),intensif,oui,2,5,5,terminée
+D7-362,test 1000 points,U,jeu actuel,débutant (48),intensif,oui,2,5,5,terminée
+D7-363,test 1000 points,S,jeu actuel,intermédiaire (65),intensif,oui,2,5,5,terminée
+D7-364,test 1000 points,U,jeu actuel,intermédiaire (65),intensif,oui,2,5,5,terminée
+D7-365,test 1000 points,A,jeu actuel,professionnel (85),avise,non,2,5,5,terminée
+D7-366,test 1000 points,B,jeu actuel,professionnel (85),avise,non,2,5,5,terminée
+D7-367,test 1000 points,C,jeu actuel,professionnel (85),avise,non,2,5,5,terminée
+D7-368,test 1000 points,D,jeu actuel,professionnel (85),avise,non,2,5,5,terminée
+D7-369,test 1000 points,E,jeu actuel,professionnel (85),avise,non,2,5,5,terminée
+D7-370,test 1000 points,S,jeu actuel,professionnel (85),avise,non,2,5,5,terminée
+D7-371,test 1000 points,U,jeu actuel,professionnel (85),avise,non,2,5,5,terminée
+D7-372,test 1000 points,S,jeu actuel,débutant (48),intensif,oui,3,5,5,terminée
+D7-373,test 1000 points,U,jeu actuel,débutant (48),intensif,oui,3,5,5,terminée
+D7-374,test 1000 points,E,jeu actuel,intermédiaire (65),intensif,oui,3,5,5,terminée
+D7-375,test 1000 points,R,jeu actuel,intermédiaire (65),intensif,oui,3,5,5,terminée
+D7-376,test 1000 points,T,jeu actuel,intermédiaire (65),intensif,oui,3,5,5,terminée
+D7-377,test 1000 points,S,jeu actuel,intermédiaire (65),intensif,oui,3,5,5,terminée
+D7-378,test 1000 points,U,jeu actuel,intermédiaire (65),intensif,oui,3,5,5,terminée
+D7-379,test 1000 points,A,jeu actuel,professionnel (85),avise,non,3,5,5,terminée
+D7-380,test 1000 points,B,jeu actuel,professionnel (85),avise,non,3,5,5,terminée
+D7-381,test 1000 points,C,jeu actuel,professionnel (85),avise,non,3,5,5,terminée
+D7-382,test 1000 points,D,jeu actuel,professionnel (85),avise,non,3,5,5,terminée
+D7-383,test 1000 points,E,jeu actuel,professionnel (85),avise,non,3,5,5,terminée
+D7-384,test 1000 points,S,jeu actuel,professionnel (85),avise,non,3,5,5,terminée
+D7-385,test 1000 points,U,jeu actuel,professionnel (85),avise,non,3,5,5,terminée
+D7-386,3B,A,corrections 3B simulées,débutant (48),avise,non,1,10,10,terminée
+D7-387,3B,B,corrections 3B simulées,débutant (48),avise,non,1,10,10,terminée
+D7-388,3B,C,corrections 3B simulées,débutant (48),avise,non,1,10,10,terminée
+D7-389,3B,D,corrections 3B simulées,débutant (48),avise,non,1,10,10,terminée
+D7-390,3B,E,corrections 3B simulées,débutant (48),avise,non,1,10,10,terminée
+D7-391,3B,S,corrections 3B simulées,débutant (48),avise,non,1,10,10,terminée
+D7-392,3B,U,corrections 3B simulées,débutant (48),avise,non,1,10,10,terminée
+D7-393,3B,A,corrections 3B simulées,intermédiaire (65),avise,non,1,10,10,terminée
+D7-394,3B,B,corrections 3B simulées,intermédiaire (65),avise,non,1,10,10,terminée
+D7-395,3B,C,corrections 3B simulées,intermédiaire (65),avise,non,1,10,10,terminée
+D7-396,3B,D,corrections 3B simulées,intermédiaire (65),avise,non,1,10,10,terminée
+D7-397,3B,E,corrections 3B simulées,intermédiaire (65),avise,non,1,10,10,terminée
+D7-398,3B,S,corrections 3B simulées,intermédiaire (65),avise,non,1,10,10,terminée
+D7-399,3B,U,corrections 3B simulées,intermédiaire (65),avise,non,1,10,10,terminée
+D7-400,3B,A,corrections 3B simulées,professionnel (80),avise,non,1,10,10,terminée
+D7-401,3B,B,corrections 3B simulées,professionnel (80),avise,non,1,10,10,terminée
+D7-402,3B,C,corrections 3B simulées,professionnel (80),avise,non,1,10,10,terminée
+D7-403,3B,D,corrections 3B simulées,professionnel (80),avise,non,1,10,10,terminée
+D7-404,3B,E,corrections 3B simulées,professionnel (80),avise,non,1,10,10,terminée
+D7-405,3B,S,corrections 3B simulées,professionnel (80),avise,non,1,10,10,terminée
+D7-406,3B,U,corrections 3B simulées,professionnel (80),avise,non,1,10,10,terminée
+D7-407,3B,A,corrections 3B simulées,débutant (48),avise,non,2,10,10,terminée
+D7-408,3B,B,corrections 3B simulées,débutant (48),avise,non,2,10,10,terminée
+D7-409,3B,C,corrections 3B simulées,débutant (48),avise,non,2,10,10,terminée
+D7-410,3B,D,corrections 3B simulées,débutant (48),avise,non,2,10,10,terminée
+D7-411,3B,E,corrections 3B simulées,débutant (48),avise,non,2,10,10,terminée
+D7-412,3B,S,corrections 3B simulées,débutant (48),avise,non,2,10,10,terminée
+D7-413,3B,U,corrections 3B simulées,débutant (48),avise,non,2,10,10,terminée
+D7-414,3B,A,corrections 3B simulées,intermédiaire (65),avise,non,2,10,10,terminée
+D7-415,3B,B,corrections 3B simulées,intermédiaire (65),avise,non,2,10,10,terminée
+D7-416,3B,C,corrections 3B simulées,intermédiaire (65),avise,non,2,10,10,terminée
+D7-417,3B,D,corrections 3B simulées,intermédiaire (65),avise,non,2,10,10,terminée
+D7-418,3B,E,corrections 3B simulées,intermédiaire (65),avise,non,2,10,10,terminée
+D7-419,3B,S,corrections 3B simulées,intermédiaire (65),avise,non,2,10,10,terminée
+D7-420,3B,U,corrections 3B simulées,intermédiaire (65),avise,non,2,10,10,terminée
+D7-421,3B,A,corrections 3B simulées,professionnel (80),avise,non,2,10,10,terminée
+D7-422,3B,B,corrections 3B simulées,professionnel (80),avise,non,2,10,10,terminée
+D7-423,3B,C,corrections 3B simulées,professionnel (80),avise,non,2,10,10,terminée
+D7-424,3B,D,corrections 3B simulées,professionnel (80),avise,non,2,10,10,terminée
+D7-425,3B,E,corrections 3B simulées,professionnel (80),avise,non,2,10,10,terminée
+D7-426,3B,S,corrections 3B simulées,professionnel (80),avise,non,2,10,10,terminée
+D7-427,3B,U,corrections 3B simulées,professionnel (80),avise,non,2,10,10,terminée
+D7-428,3B,A,corrections 3B simulées,débutant (48),avise,non,3,10,10,terminée
+D7-429,3B,B,corrections 3B simulées,débutant (48),avise,non,3,10,10,terminée
+D7-430,3B,C,corrections 3B simulées,débutant (48),avise,non,3,10,10,terminée
+D7-431,3B,D,corrections 3B simulées,débutant (48),avise,non,3,10,10,terminée
+D7-432,3B,E,corrections 3B simulées,débutant (48),avise,non,3,10,10,terminée
+D7-433,3B,S,corrections 3B simulées,débutant (48),avise,non,3,10,10,terminée
+D7-434,3B,U,corrections 3B simulées,débutant (48),avise,non,3,10,10,terminée
+D7-435,3B,A,corrections 3B simulées,intermédiaire (65),avise,non,3,10,10,terminée
+D7-436,3B,B,corrections 3B simulées,intermédiaire (65),avise,non,3,10,10,terminée
+D7-437,3B,C,corrections 3B simulées,intermédiaire (65),avise,non,3,10,10,terminée
+D7-438,3B,D,corrections 3B simulées,intermédiaire (65),avise,non,3,10,10,terminée
+D7-439,3B,E,corrections 3B simulées,intermédiaire (65),avise,non,3,10,10,terminée
+D7-440,3B,S,corrections 3B simulées,intermédiaire (65),avise,non,3,10,10,terminée
+D7-441,3B,U,corrections 3B simulées,intermédiaire (65),avise,non,3,10,10,terminée
+D7-442,3B,A,corrections 3B simulées,professionnel (80),avise,non,3,10,10,terminée
+D7-443,3B,B,corrections 3B simulées,professionnel (80),avise,non,3,10,10,terminée
+D7-444,3B,C,corrections 3B simulées,professionnel (80),avise,non,3,10,10,terminée
+D7-445,3B,D,corrections 3B simulées,professionnel (80),avise,non,3,10,10,terminée
+D7-446,3B,E,corrections 3B simulées,professionnel (80),avise,non,3,10,10,terminée
+D7-447,3B,S,corrections 3B simulées,professionnel (80),avise,non,3,10,10,terminée
+D7-448,3B,U,corrections 3B simulées,professionnel (80),avise,non,3,10,10,terminée
+D7-449,intensive S-U-K,S,jeu actuel,débutant (48),intensif,non,1,30,30,terminée
+D7-450,intensive S-U-K,U,jeu actuel,débutant (48),intensif,non,1,30,30,terminée
+D7-451,intensive S-U-K,S,jeu actuel,intermédiaire (65),intensif,non,1,30,30,terminée
+D7-452,intensive S-U-K,U,jeu actuel,intermédiaire (65),intensif,non,1,30,30,terminée
+D7-453,intensive S-U-K,S,jeu actuel,professionnel (80),intensif,non,1,30,30,terminée
+D7-454,intensive S-U-K,U,jeu actuel,professionnel (80),intensif,non,1,30,30,terminée
+D7-455,intensive S-U-K,S,jeu actuel,professionnel (85),intensif,non,1,30,30,terminée
+D7-456,intensive S-U-K,U,jeu actuel,professionnel (85),intensif,non,1,30,30,terminée
+D7-457,intensive S-U-K,S,jeu actuel,débutant (48),intensif,non,2,30,30,terminée
+D7-458,intensive S-U-K,U,jeu actuel,débutant (48),intensif,non,2,30,30,terminée
+D7-459,intensive S-U-K,S,jeu actuel,intermédiaire (65),intensif,non,2,30,30,terminée
+D7-460,intensive S-U-K,U,jeu actuel,intermédiaire (65),intensif,non,2,30,30,terminée
+D7-461,intensive S-U-K,S,jeu actuel,professionnel (80),intensif,non,2,30,30,terminée
+D7-462,intensive S-U-K,U,jeu actuel,professionnel (80),intensif,non,2,30,30,terminée
+D7-463,intensive S-U-K,S,jeu actuel,professionnel (85),intensif,non,2,30,30,terminée
+D7-464,intensive S-U-K,U,jeu actuel,professionnel (85),intensif,non,2,30,30,terminée
+D7-465,intensive S-U-K,S,jeu actuel,débutant (48),intensif,non,3,30,30,terminée
+D7-466,intensive S-U-K,U,jeu actuel,débutant (48),intensif,non,3,30,30,terminée
+D7-467,intensive S-U-K,S,jeu actuel,intermédiaire (65),intensif,non,3,30,30,terminée
+D7-468,intensive S-U-K,U,jeu actuel,intermédiaire (65),intensif,non,3,30,30,terminée
+D7-469,intensive S-U-K,S,jeu actuel,professionnel (80),intensif,non,3,30,30,terminée
+D7-470,intensive S-U-K,U,jeu actuel,professionnel (80),intensif,non,3,30,30,terminée
+D7-471,intensive S-U-K,S,jeu actuel,professionnel (85),intensif,non,3,30,30,terminée
+D7-472,intensive S-U-K,U,jeu actuel,professionnel (85),intensif,non,3,30,30,terminée
+D7-473,reproductibilité,A,jeu actuel,débutant (48),intensif,non,1,30,30,terminée
+D7-474,reproductibilité,A,jeu actuel,débutant (48),raisonne,non,1,30,30,terminée
+D7-475,reproductibilité,A,jeu actuel,professionnel (85),intensif,non,1,30,30,terminée
+D7-476,reproductibilité,A,jeu actuel,professionnel (85),raisonne,non,1,30,30,terminée
+D7-477,reproductibilité,B,jeu actuel,débutant (48),intensif,non,1,30,30,terminée
+D7-478,reproductibilité,B,jeu actuel,débutant (48),raisonne,non,1,30,30,terminée
+D7-479,reproductibilité,B,jeu actuel,professionnel (85),intensif,non,1,30,30,terminée
+D7-480,reproductibilité,B,jeu actuel,professionnel (85),raisonne,non,1,30,30,terminée
+D7-481,reproductibilité,D,jeu actuel,débutant (48),intensif,non,1,30,30,terminée
+D7-482,reproductibilité,D,jeu actuel,débutant (48),raisonne,non,1,30,30,terminée
+D7-483,reproductibilité,D,jeu actuel,professionnel (85),intensif,non,1,30,30,terminée
+D7-484,reproductibilité,D,jeu actuel,professionnel (85),raisonne,non,1,30,30,terminée
+D7-485,reproductibilité,E,jeu actuel,débutant (48),intensif,non,1,30,30,terminée
+D7-486,reproductibilité,E,jeu actuel,débutant (48),raisonne,non,1,30,30,terminée
+D7-487,reproductibilité,E,jeu actuel,professionnel (85),intensif,non,1,30,30,terminée
+D7-488,reproductibilité,E,jeu actuel,professionnel (85),raisonne,non,1,30,30,terminée
+D7-489,test 1000 points,K,soutien à 60 %,débutant (48),intensif,oui,1,5,5,terminée
+D7-490,test 1000 points,K,soutien à 60 %,intermédiaire (65),intensif,oui,1,5,5,terminée
+D7-491,test 1000 points,K,soutien à 60 %,professionnel (85),avise,non,1,5,5,terminée
+D7-492,3B,K,3B simulées et soutien à 60 %,débutant (48),avise,non,1,10,10,terminée
+D7-493,3B,K,3B simulées et soutien à 60 %,intermédiaire (65),avise,non,1,10,10,terminée
+D7-494,3B,K,3B simulées et soutien à 60 %,professionnel (80),avise,non,1,10,10,terminée
+D7-495,test 1000 points,K,soutien à 60 %,débutant (48),intensif,oui,2,5,5,terminée
+D7-496,test 1000 points,K,soutien à 60 %,intermédiaire (65),intensif,oui,2,5,5,terminée
+D7-497,test 1000 points,K,soutien à 60 %,professionnel (85),avise,non,2,5,5,terminée
+D7-498,3B,K,3B simulées et soutien à 60 %,débutant (48),avise,non,2,10,10,terminée
+D7-499,3B,K,3B simulées et soutien à 60 %,intermédiaire (65),avise,non,2,10,10,terminée
+D7-500,3B,K,3B simulées et soutien à 60 %,professionnel (80),avise,non,2,10,10,terminée
+D7-501,test 1000 points,K,soutien à 60 %,débutant (48),intensif,oui,3,5,5,terminée
+D7-502,test 1000 points,K,soutien à 60 %,intermédiaire (65),intensif,oui,3,5,5,terminée
+D7-503,test 1000 points,K,soutien à 60 %,professionnel (85),avise,non,3,5,5,terminée
+D7-504,3B,K,3B simulées et soutien à 60 %,débutant (48),avise,non,3,10,10,terminée
+D7-505,3B,K,3B simulées et soutien à 60 %,intermédiaire (65),avise,non,3,10,10,terminée
+D7-506,3B,K,3B simulées et soutien à 60 %,professionnel (80),avise,non,3,10,10,terminée
+D7-507,principale,K,soutien à 60 %,débutant (48),avise,non,1,30,30,terminée
+D7-508,principale,K,soutien à 60 %,intermédiaire (65),avise,non,1,30,30,terminée
+D7-509,principale,K,soutien à 60 %,débutant (48),avise,non,2,30,30,terminée
+D7-510,principale,K,soutien à 60 %,intermédiaire (65),avise,non,2,30,30,terminée
+D7-511,principale,K,soutien à 60 %,débutant (48),avise,non,3,30,30,terminée
+D7-512,principale,K,soutien à 60 %,intermédiaire (65),avise,non,3,30,30,terminée
+D7-513,principale,K,soutien à 60 %,débutant (48),avise,non,4,30,30,terminée
+D7-514,principale,K,soutien à 60 %,intermédiaire (65),avise,non,4,30,30,terminée
+D7-515,principale,K,soutien à 60 %,débutant (48),avise,non,5,30,30,terminée
+D7-516,principale,K,soutien à 60 %,intermédiaire (65),avise,non,5,30,30,terminée
+D7-517,principale,K,soutien à 60 %,professionnel (80),avise,non,1,30,30,terminée
+D7-518,principale,K,soutien à 60 %,professionnel (85),avise,non,1,30,30,terminée
+D7-519,intensive S-U-K,K,soutien à 60 %,débutant (48),intensif,non,1,30,30,terminée
+D7-520,intensive S-U-K,K,soutien à 60 %,intermédiaire (65),intensif,non,1,30,30,terminée
+D7-521,intensive S-U-K,K,soutien à 60 %,professionnel (80),intensif,non,1,30,30,terminée
+D7-522,intensive S-U-K,K,soutien à 60 %,professionnel (85),intensif,non,1,30,30,terminée
+D7-523,principale,K,soutien à 60 %,professionnel (80),avise,non,2,30,30,terminée
+D7-524,principale,K,soutien à 60 %,professionnel (85),avise,non,2,30,30,terminée
+D7-525,intensive S-U-K,K,soutien à 60 %,débutant (48),intensif,non,2,30,30,terminée
+D7-526,intensive S-U-K,K,soutien à 60 %,intermédiaire (65),intensif,non,2,30,30,terminée
+D7-527,intensive S-U-K,K,soutien à 60 %,professionnel (80),intensif,non,2,30,30,terminée
+D7-528,intensive S-U-K,K,soutien à 60 %,professionnel (85),intensif,non,2,30,30,terminée
+D7-529,principale,K,soutien à 60 %,professionnel (80),avise,non,3,30,30,terminée
+D7-530,principale,K,soutien à 60 %,professionnel (85),avise,non,3,30,30,terminée
+D7-531,intensive S-U-K,K,soutien à 60 %,débutant (48),intensif,non,3,30,30,terminée
+D7-532,intensive S-U-K,K,soutien à 60 %,intermédiaire (65),intensif,non,3,30,30,terminée
+D7-533,intensive S-U-K,K,soutien à 60 %,professionnel (80),intensif,non,3,30,30,terminée
+D7-534,intensive S-U-K,K,soutien à 60 %,professionnel (85),intensif,non,3,30,30,terminée
+D7-535,petits tournois seulement,A,jeu actuel,professionnel (85),ferme,non,1,10,10,terminée
+D7-536,petits tournois seulement,E,jeu actuel,professionnel (85),ferme,non,1,10,10,terminée
+D7-537,petits tournois seulement,S,jeu actuel,professionnel (85),ferme,non,1,10,10,terminée
+D7-538,petits tournois seulement,A,jeu actuel,professionnel (85),ferme,non,2,10,10,terminée
+D7-539,petits tournois seulement,E,jeu actuel,professionnel (85),ferme,non,2,10,10,terminée
+D7-540,petits tournois seulement,S,jeu actuel,professionnel (85),ferme,non,2,10,10,terminée
+D7-541,petits tournois seulement,A,jeu actuel,professionnel (85),ferme,non,3,10,10,terminée
+D7-542,petits tournois seulement,E,jeu actuel,professionnel (85),ferme,non,3,10,10,terminée
+D7-543,petits tournois seulement,S,jeu actuel,professionnel (85),ferme,non,3,10,10,terminée
+D7-544,plafond Contender,S6,"copie plafonnable, tri corrigé",professionnel (85),ferme,non,1,10,10,terminée
+D7-545,plafond Contender,S6,"copie plafonnable, tri corrigé",débutant (48),avise,non,1,10,10,terminée
+D7-546,plafond Contender,S6,"copie plafonnable, tri corrigé",intermédiaire (65),avise,non,1,10,10,terminée
+D7-547,plafond Contender,S6,"copie plafonnable, tri corrigé",professionnel (80),avise,non,1,10,10,terminée
+D7-548,plafond Contender,S6,"copie plafonnable, tri corrigé",professionnel (85),avise,non,1,10,10,terminée
+D7-549,plafond Contender,S8,"copie plafonnable, tri corrigé",professionnel (85),ferme,non,1,10,10,terminée
+D7-550,plafond Contender,S8,"copie plafonnable, tri corrigé",débutant (48),avise,non,1,10,10,terminée
+D7-551,plafond Contender,S8,"copie plafonnable, tri corrigé",intermédiaire (65),avise,non,1,10,10,terminée
+D7-552,plafond Contender,S8,"copie plafonnable, tri corrigé",professionnel (80),avise,non,1,10,10,terminée
+D7-553,plafond Contender,S8,"copie plafonnable, tri corrigé",professionnel (85),avise,non,1,10,10,terminée
+D7-554,plafond Contender,S6,"copie plafonnable, tri corrigé",professionnel (85),ferme,non,2,10,10,terminée
+D7-555,plafond Contender,S6,"copie plafonnable, tri corrigé",débutant (48),avise,non,2,10,10,terminée
+D7-556,plafond Contender,S6,"copie plafonnable, tri corrigé",intermédiaire (65),avise,non,2,10,10,terminée
+D7-557,plafond Contender,S6,"copie plafonnable, tri corrigé",professionnel (80),avise,non,2,10,10,terminée
+D7-558,plafond Contender,S6,"copie plafonnable, tri corrigé",professionnel (85),avise,non,2,10,10,terminée
+D7-559,plafond Contender,S8,"copie plafonnable, tri corrigé",professionnel (85),ferme,non,2,10,10,terminée
+D7-560,plafond Contender,S8,"copie plafonnable, tri corrigé",débutant (48),avise,non,2,10,10,terminée
+D7-561,plafond Contender,S8,"copie plafonnable, tri corrigé",intermédiaire (65),avise,non,2,10,10,terminée
+D7-562,plafond Contender,S8,"copie plafonnable, tri corrigé",professionnel (80),avise,non,2,10,10,terminée
+D7-563,plafond Contender,S8,"copie plafonnable, tri corrigé",professionnel (85),avise,non,2,10,10,terminée
+D7-564,plafond Contender,S6,"copie plafonnable, tri corrigé",professionnel (85),ferme,non,3,10,10,terminée
+D7-565,plafond Contender,S6,"copie plafonnable, tri corrigé",débutant (48),avise,non,3,10,10,terminée
+D7-566,plafond Contender,S6,"copie plafonnable, tri corrigé",intermédiaire (65),avise,non,3,10,10,terminée
+D7-567,plafond Contender,S6,"copie plafonnable, tri corrigé",professionnel (80),avise,non,3,10,10,terminée
+D7-568,plafond Contender,S6,"copie plafonnable, tri corrigé",professionnel (85),avise,non,3,10,10,terminée
+D7-569,plafond Contender,S8,"copie plafonnable, tri corrigé",professionnel (85),ferme,non,3,10,10,terminée
+D7-570,plafond Contender,S8,"copie plafonnable, tri corrigé",débutant (48),avise,non,3,10,10,terminée
+D7-571,plafond Contender,S8,"copie plafonnable, tri corrigé",intermédiaire (65),avise,non,3,10,10,terminée
+D7-572,plafond Contender,S8,"copie plafonnable, tri corrigé",professionnel (80),avise,non,3,10,10,terminée
+D7-573,plafond Contender,S8,"copie plafonnable, tri corrigé",professionnel (85),avise,non,3,10,10,terminée
+D7-574,plafond Contender,S6,"copie plafonnable, tri corrigé",débutant (48),intensif,oui,1,5,5,terminée
+D7-575,plafond Contender,S8,"copie plafonnable, tri corrigé",débutant (48),intensif,oui,1,5,5,terminée
+D7-576,plafond Contender,S6,"copie plafonnable, tri corrigé",débutant (48),intensif,oui,2,5,5,terminée
+D7-577,plafond Contender,S8,"copie plafonnable, tri corrigé",débutant (48),intensif,oui,2,5,5,terminée
+D7-578,plafond Contender,S6,"copie plafonnable, tri corrigé",débutant (48),intensif,oui,3,5,5,terminée
+D7-579,plafond Contender,S8,"copie plafonnable, tri corrigé",débutant (48),intensif,oui,3,5,5,terminée
+D7-580,contrôle du tri,S,"copie plafonnable, tri corrigé",professionnel (85),ferme,non,1,10,10,terminée
+D7-581,contrôle du tri,B,"copie plafonnable, tri corrigé",débutant (48),avise,non,1,10,10,terminée
+D7-582,contrôle du tri,B,"copie plafonnable, tri corrigé",intermédiaire (65),avise,non,1,10,10,terminée
+D7-583,contrôle du tri,B,"copie plafonnable, tri corrigé",professionnel (80),avise,non,1,10,10,terminée
+D7-584,contrôle du tri,B,"copie plafonnable, tri corrigé",professionnel (85),avise,non,1,10,10,terminée
+D7-585,contrôle du tri,E,"copie plafonnable, tri corrigé",débutant (48),avise,non,1,10,10,terminée
+D7-586,contrôle du tri,E,"copie plafonnable, tri corrigé",intermédiaire (65),avise,non,1,10,10,terminée
+D7-587,contrôle du tri,E,"copie plafonnable, tri corrigé",professionnel (80),avise,non,1,10,10,terminée
+D7-588,contrôle du tri,E,"copie plafonnable, tri corrigé",professionnel (85),avise,non,1,10,10,terminée
+D7-589,contrôle du tri,S,"copie plafonnable, tri corrigé",débutant (48),avise,non,1,10,10,terminée
+D7-590,contrôle du tri,S,"copie plafonnable, tri corrigé",intermédiaire (65),avise,non,1,10,10,terminée
+D7-591,contrôle du tri,S,"copie plafonnable, tri corrigé",professionnel (80),avise,non,1,10,10,terminée
+D7-592,contrôle du tri,S,"copie plafonnable, tri corrigé",professionnel (85),avise,non,1,10,10,terminée
+D7-593,contrôle du tri,S,"copie plafonnable, tri corrigé",professionnel (85),ferme,non,2,10,10,terminée
+D7-594,contrôle du tri,B,"copie plafonnable, tri corrigé",débutant (48),avise,non,2,10,10,terminée
+D7-595,contrôle du tri,B,"copie plafonnable, tri corrigé",intermédiaire (65),avise,non,2,10,10,terminée
+D7-596,contrôle du tri,B,"copie plafonnable, tri corrigé",professionnel (80),avise,non,2,10,10,terminée
+D7-597,contrôle du tri,B,"copie plafonnable, tri corrigé",professionnel (85),avise,non,2,10,10,terminée
+D7-598,contrôle du tri,E,"copie plafonnable, tri corrigé",débutant (48),avise,non,2,10,10,terminée
+D7-599,contrôle du tri,E,"copie plafonnable, tri corrigé",intermédiaire (65),avise,non,2,10,10,terminée
+D7-600,contrôle du tri,E,"copie plafonnable, tri corrigé",professionnel (80),avise,non,2,10,10,terminée
+D7-601,contrôle du tri,E,"copie plafonnable, tri corrigé",professionnel (85),avise,non,2,10,10,terminée
+D7-602,contrôle du tri,S,"copie plafonnable, tri corrigé",débutant (48),avise,non,2,10,10,terminée
+D7-603,contrôle du tri,S,"copie plafonnable, tri corrigé",intermédiaire (65),avise,non,2,10,10,terminée
+D7-604,contrôle du tri,S,"copie plafonnable, tri corrigé",professionnel (80),avise,non,2,10,10,terminée
+D7-605,contrôle du tri,S,"copie plafonnable, tri corrigé",professionnel (85),avise,non,2,10,10,terminée
+D7-606,contrôle du tri,S,"copie plafonnable, tri corrigé",professionnel (85),ferme,non,3,10,10,terminée
+D7-607,contrôle du tri,B,"copie plafonnable, tri corrigé",débutant (48),avise,non,3,10,10,terminée
+D7-608,contrôle du tri,B,"copie plafonnable, tri corrigé",intermédiaire (65),avise,non,3,10,10,terminée
+D7-609,contrôle du tri,B,"copie plafonnable, tri corrigé",professionnel (80),avise,non,3,10,10,terminée
+D7-610,contrôle du tri,B,"copie plafonnable, tri corrigé",professionnel (85),avise,non,3,10,10,terminée
+D7-611,contrôle du tri,E,"copie plafonnable, tri corrigé",débutant (48),avise,non,3,10,10,terminée
+D7-612,contrôle du tri,E,"copie plafonnable, tri corrigé",intermédiaire (65),avise,non,3,10,10,terminée
+D7-613,contrôle du tri,E,"copie plafonnable, tri corrigé",professionnel (80),avise,non,3,10,10,terminée
+D7-614,contrôle du tri,E,"copie plafonnable, tri corrigé",professionnel (85),avise,non,3,10,10,terminée
+D7-615,contrôle du tri,S,"copie plafonnable, tri corrigé",débutant (48),avise,non,3,10,10,terminée
+D7-616,contrôle du tri,S,"copie plafonnable, tri corrigé",intermédiaire (65),avise,non,3,10,10,terminée
+D7-617,contrôle du tri,S,"copie plafonnable, tri corrigé",professionnel (80),avise,non,3,10,10,terminée
+D7-618,contrôle du tri,S,"copie plafonnable, tri corrigé",professionnel (85),avise,non,3,10,10,terminée
+D7-619,3B longue,A,corrections 3B simulées,professionnel (85),ferme,non,1,10,10,terminée
+D7-620,3B longue,A,corrections 3B simulées,débutant (48),intensif,oui,1,5,5,terminée
+D7-621,3B longue,A,corrections 3B simulées,débutant (48),avise,non,1,30,30,terminée
+D7-622,3B longue,A,corrections 3B simulées,intermédiaire (65),avise,non,1,30,30,terminée
+D7-623,3B longue,A,corrections 3B simulées,professionnel (80),avise,non,1,30,30,terminée
+D7-624,3B longue,A,corrections 3B simulées,professionnel (85),avise,non,1,30,30,terminée
+D7-625,3B longue,S,corrections 3B simulées,professionnel (85),ferme,non,1,10,10,terminée
+D7-626,3B longue,S,corrections 3B simulées,débutant (48),intensif,oui,1,5,5,terminée
+D7-627,3B longue,S,corrections 3B simulées,débutant (48),avise,non,1,30,30,terminée
+D7-628,3B longue,S,corrections 3B simulées,intermédiaire (65),avise,non,1,30,30,terminée
+D7-629,3B longue,S,corrections 3B simulées,professionnel (80),avise,non,1,30,30,terminée
+D7-630,3B longue,S,corrections 3B simulées,professionnel (85),avise,non,1,30,30,terminée
+D7-631,3B longue,A,corrections 3B simulées,professionnel (85),ferme,non,2,10,10,terminée
+D7-632,3B longue,A,corrections 3B simulées,débutant (48),intensif,oui,2,5,5,terminée
+D7-633,3B longue,A,corrections 3B simulées,débutant (48),avise,non,2,30,30,terminée
+D7-634,3B longue,A,corrections 3B simulées,intermédiaire (65),avise,non,2,30,30,terminée
+D7-635,3B longue,A,corrections 3B simulées,professionnel (80),avise,non,2,30,30,terminée
+D7-636,3B longue,A,corrections 3B simulées,professionnel (85),avise,non,2,30,30,terminée
+D7-637,3B longue,S,corrections 3B simulées,professionnel (85),ferme,non,2,10,10,terminée
+D7-638,3B longue,S,corrections 3B simulées,débutant (48),intensif,oui,2,5,5,terminée
+D7-639,3B longue,S,corrections 3B simulées,débutant (48),avise,non,2,30,30,terminée
+D7-640,3B longue,S,corrections 3B simulées,intermédiaire (65),avise,non,2,30,30,terminée
+D7-641,3B longue,S,corrections 3B simulées,professionnel (80),avise,non,2,30,30,terminée
+D7-642,3B longue,S,corrections 3B simulées,professionnel (85),avise,non,2,30,30,terminée
+D7-643,3B longue,A,corrections 3B simulées,professionnel (85),ferme,non,3,10,10,terminée
+D7-644,3B longue,A,corrections 3B simulées,débutant (48),intensif,oui,3,5,5,terminée
+D7-645,3B longue,A,corrections 3B simulées,débutant (48),avise,non,3,30,30,terminée
+D7-646,3B longue,A,corrections 3B simulées,intermédiaire (65),avise,non,3,30,30,terminée
+D7-647,3B longue,A,corrections 3B simulées,professionnel (80),avise,non,3,30,30,terminée
+D7-648,3B longue,A,corrections 3B simulées,professionnel (85),avise,non,3,30,30,terminée
+D7-649,3B longue,S,corrections 3B simulées,professionnel (85),ferme,non,3,10,10,terminée
+D7-650,3B longue,S,corrections 3B simulées,débutant (48),intensif,oui,3,5,5,terminée
+D7-651,3B longue,S,corrections 3B simulées,débutant (48),avise,non,3,30,30,terminée
+D7-652,3B longue,S,corrections 3B simulées,intermédiaire (65),avise,non,3,30,30,terminée
+D7-653,3B longue,S,corrections 3B simulées,professionnel (80),avise,non,3,30,30,terminée
+D7-654,3B longue,S,corrections 3B simulées,professionnel (85),avise,non,3,30,30,terminée
+D7-655,test 1000 points,A,jeu actuel,intermédiaire (65),intensif,oui,1,5,5,terminée
+D7-656,test 1000 points,A,jeu actuel,débutant (48),intensif,oui,1,5,5,terminée
+D7-657,test 1000 points,A,jeu actuel,intermédiaire (65),intensif,oui,2,5,5,terminée
+D7-658,test 1000 points,A,jeu actuel,débutant (48),intensif,oui,2,5,5,terminée
+D7-659,test 1000 points,A,jeu actuel,intermédiaire (65),intensif,oui,3,5,5,terminée
+D7-660,test 1000 points,A,jeu actuel,débutant (48),intensif,oui,3,5,5,terminée
+D7-661,test 1000 points,B,jeu actuel,intermédiaire (65),intensif,oui,1,5,5,terminée
+D7-662,test 1000 points,B,jeu actuel,débutant (48),intensif,oui,1,5,5,terminée
+D7-663,test 1000 points,B,jeu actuel,intermédiaire (65),intensif,oui,2,5,5,terminée
+D7-664,test 1000 points,B,jeu actuel,débutant (48),intensif,oui,2,5,5,terminée
+D7-665,test 1000 points,B,jeu actuel,intermédiaire (65),intensif,oui,3,5,5,terminée
+D7-666,test 1000 points,B,jeu actuel,débutant (48),intensif,oui,3,5,5,terminée
+D7-667,test 1000 points,C,jeu actuel,intermédiaire (65),intensif,oui,1,5,5,terminée
+D7-668,test 1000 points,C,jeu actuel,débutant (48),intensif,oui,1,5,5,terminée
+D7-669,test 1000 points,C,jeu actuel,intermédiaire (65),intensif,oui,2,5,5,terminée
+D7-670,test 1000 points,C,jeu actuel,débutant (48),intensif,oui,2,5,5,terminée
+D7-671,test 1000 points,C,jeu actuel,intermédiaire (65),intensif,oui,3,5,5,terminée
+D7-672,test 1000 points,C,jeu actuel,débutant (48),intensif,oui,3,5,5,terminée
+D7-673,test 1000 points,D,jeu actuel,intermédiaire (65),intensif,oui,1,5,5,terminée
+D7-674,test 1000 points,D,jeu actuel,débutant (48),intensif,oui,1,5,5,terminée
+D7-675,test 1000 points,D,jeu actuel,intermédiaire (65),intensif,oui,2,5,5,terminée
+D7-676,test 1000 points,D,jeu actuel,débutant (48),intensif,oui,2,5,5,terminée
+D7-677,test 1000 points,D,jeu actuel,intermédiaire (65),intensif,oui,3,5,5,terminée
+D7-678,test 1000 points,D,jeu actuel,débutant (48),intensif,oui,3,5,5,terminée
+D7-679,test 1000 points,Z,jeu actuel,intermédiaire (65),intensif,oui,1,5,5,terminée
+D7-680,test 1000 points,Z,jeu actuel,débutant (48),intensif,oui,1,5,5,terminée
+D7-681,test 1000 points,Z,jeu actuel,intermédiaire (65),intensif,oui,2,5,5,terminée
+D7-682,test 1000 points,Z,jeu actuel,débutant (48),intensif,oui,2,5,5,terminée
+D7-683,test 1000 points,Z,jeu actuel,intermédiaire (65),intensif,oui,3,5,5,terminée
+D7-684,test 1000 points,Z,jeu actuel,débutant (48),intensif,oui,3,5,5,terminée
+D7-685,test 1000 points,E,jeu actuel,intermédiaire (65),intensif,oui,1,5,5,terminée
+D7-686,test 1000 points,E,jeu actuel,débutant (48),intensif,oui,1,5,5,terminée
+D7-687,test 1000 points,E,jeu actuel,intermédiaire (65),intensif,oui,2,5,5,terminée
+D7-688,test 1000 points,E,jeu actuel,débutant (48),intensif,oui,2,5,5,terminée
+D7-689,test 1000 points,E,jeu actuel,débutant (48),intensif,oui,3,5,5,terminée
+D7-690,test 1000 points,R,jeu actuel,intermédiaire (65),intensif,oui,1,5,5,terminée
+D7-691,test 1000 points,R,jeu actuel,débutant (48),intensif,oui,1,5,5,terminée
+D7-692,test 1000 points,R,jeu actuel,intermédiaire (65),intensif,oui,2,5,5,terminée
+D7-693,test 1000 points,R,jeu actuel,débutant (48),intensif,oui,2,5,5,terminée
+D7-694,test 1000 points,R,jeu actuel,débutant (48),intensif,oui,3,5,5,terminée
+D7-695,test 1000 points,T,jeu actuel,intermédiaire (65),intensif,oui,1,5,5,terminée
+D7-696,test 1000 points,T,jeu actuel,débutant (48),intensif,oui,1,5,5,terminée
+D7-697,test 1000 points,T,jeu actuel,intermédiaire (65),intensif,oui,2,5,5,terminée
+D7-698,test 1000 points,T,jeu actuel,débutant (48),intensif,oui,2,5,5,terminée
+D7-699,test 1000 points,T,jeu actuel,débutant (48),intensif,oui,3,5,5,terminée

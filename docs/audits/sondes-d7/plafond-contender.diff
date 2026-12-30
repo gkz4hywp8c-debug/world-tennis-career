@@ -1,0 +1,16 @@
+644c644
+< const topN = list => { const p = list.map(e => Number(e.points) || 0); return p.length <= D7.best ? p : p.sort((a, b) => b - a).slice(0, D7.best); };
+---
+> const topN = list => { const q = list.map(e => ({v: Number(e.points) || 0, c: e.c})).sort((a, b) => b.v - a.v), r = []; let c = 0; for (const e of q) { if (r.length >= D7.best) break; if (e.c && ++c > (D7.capC ?? 99)) continue; r.push(e.v); } return r; };
+727,728c727,728
+<   player.pointHistory.push({dayIndex, points: award});
+<   player.racePointHistory.push({dayIndex, points: award});
+---
+>   player.pointHistory.push({dayIndex, points: award, c: globalThis.CONT});
+>   player.racePointHistory.push({dayIndex, points: award, c: globalThis.CONT});
+1587,1588c1587,1588
+<     who.pointHistory.push({ dayIndex: dayIndex, points: award });
+<     who.racePointHistory ||= []; who.racePointHistory.push({ dayIndex: dayIndex, points: award });
+---
+>     who.pointHistory.push({ dayIndex: dayIndex, points: award, c: basePts >= 50 && basePts <= 249 && !!who && /Contender/.test(ev.level) });
+>     who.racePointHistory ||= []; who.racePointHistory.push({ dayIndex: dayIndex, points: award, c: /Contender/.test(ev.level) });

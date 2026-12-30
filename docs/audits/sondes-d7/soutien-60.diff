@@ -1,0 +1,6 @@
+1728,1729c1728,1729
+<     if (cur >= target * floorMul) continue;
+<     const add = Math.min(Math.round(target * (idx < 160 ? 0.055 : idx < 280 ? 0.045 : idx < 380 ? 0.035 : 0.02)), Math.max(1, Math.round(target * fillMul - cur)));
+---
+>     const so = globalThis.D7?.soutien ?? 1; if (so === 0 || cur >= target * floorMul * so) continue;
+>     const add = Math.min(Math.round(target * (idx < 160 ? 0.055 : idx < 280 ? 0.045 : idx < 380 ? 0.035 : 0.02)), Math.max(1, Math.round(target * fillMul * (globalThis.D7?.soutien ?? 1) - cur)));

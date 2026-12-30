@@ -1,0 +1,509 @@
+identifiant,série,combinaison,niveau de départ,rythme,départ à 1000 points,graine,saisons prévues,saisons simulées,statut
+3BS-001,exploration,A+3B,intermédiaire (65),avisé,non,11,10,10,terminée
+3BS-002,exploration,A+3B,professionnel (80),avisé,non,11,10,10,terminée
+3BS-003,exploration,A+3B,professionnel (85),avisé,non,11,10,10,terminée
+3BS-004,exploration,A+3B,professionnel (85),petits tournois,non,11,10,10,terminée
+3BS-005,exploration,A+3B,débutant (48),avisé,non,11,10,10,terminée
+3BS-006,exploration,A+3B,débutant (48),intensif,oui,11,10,10,terminée
+3BS-007,exploration,A+3B,intermédiaire (65),avisé,non,12,10,10,terminée
+3BS-008,exploration,A+3B,professionnel (80),avisé,non,12,10,10,terminée
+3BS-009,exploration,A+3B,professionnel (85),avisé,non,12,10,10,terminée
+3BS-010,exploration,A+3B,professionnel (85),petits tournois,non,12,10,10,terminée
+3BS-011,exploration,A+3B,débutant (48),avisé,non,12,10,10,terminée
+3BS-012,exploration,A+3B,débutant (48),intensif,oui,12,10,10,terminée
+3BS-013,exploration,A+3D+R+L,intermédiaire (65),avisé,non,11,10,10,terminée
+3BS-014,exploration,A+3D+R+L,professionnel (80),avisé,non,11,10,10,terminée
+3BS-015,exploration,A+3D+R+L,professionnel (85),avisé,non,11,10,10,terminée
+3BS-016,exploration,A+3D+R+L,professionnel (85),petits tournois,non,11,10,10,terminée
+3BS-017,exploration,A+3D+R+L,débutant (48),avisé,non,11,10,10,terminée
+3BS-018,exploration,A+3D+R+L,débutant (48),intensif,oui,11,10,10,terminée
+3BS-019,exploration,A+3D+R+L,intermédiaire (65),avisé,non,12,10,10,terminée
+3BS-020,exploration,A+3D+R+L,professionnel (80),avisé,non,12,10,10,terminée
+3BS-021,exploration,A+3D+R+L,professionnel (85),avisé,non,12,10,10,terminée
+3BS-022,exploration,A+3D+R+L,professionnel (85),petits tournois,non,12,10,10,terminée
+3BS-023,exploration,A+3D+R+L,débutant (48),avisé,non,12,10,10,terminée
+3BS-024,exploration,A+3D+R+L,débutant (48),intensif,oui,12,10,10,terminée
+3BS-025,exploration,A+F,intermédiaire (65),avisé,non,11,10,10,terminée
+3BS-026,exploration,A+F,professionnel (80),avisé,non,11,10,10,terminée
+3BS-027,exploration,A+F,professionnel (85),avisé,non,11,10,10,terminée
+3BS-028,exploration,A+F,professionnel (85),petits tournois,non,11,10,10,terminée
+3BS-029,exploration,A+F,débutant (48),avisé,non,11,10,10,terminée
+3BS-030,exploration,A+F,débutant (48),intensif,oui,11,10,10,terminée
+3BS-031,exploration,A+F,intermédiaire (65),avisé,non,12,10,10,terminée
+3BS-032,exploration,A+F,professionnel (80),avisé,non,12,10,10,terminée
+3BS-033,exploration,A+F,professionnel (85),avisé,non,12,10,10,terminée
+3BS-034,exploration,A+F,professionnel (85),petits tournois,non,12,10,10,terminée
+3BS-035,exploration,A+F,débutant (48),avisé,non,12,10,10,terminée
+3BS-036,exploration,A+F,débutant (48),intensif,oui,12,10,10,terminée
+3BS-037,exploration,A+M,intermédiaire (65),avisé,non,11,10,10,terminée
+3BS-038,exploration,A+M,professionnel (80),avisé,non,11,10,10,terminée
+3BS-039,exploration,A+M,professionnel (85),avisé,non,11,10,10,terminée
+3BS-040,exploration,A+M,professionnel (85),petits tournois,non,11,10,10,terminée
+3BS-041,exploration,A+M,débutant (48),avisé,non,11,10,10,terminée
+3BS-042,exploration,A+M,débutant (48),intensif,oui,11,10,10,terminée
+3BS-043,exploration,A+M,intermédiaire (65),avisé,non,12,10,10,terminée
+3BS-044,exploration,A+M,professionnel (80),avisé,non,12,10,10,terminée
+3BS-045,exploration,A+M,professionnel (85),avisé,non,12,10,10,terminée
+3BS-046,exploration,A+M,professionnel (85),petits tournois,non,12,10,10,terminée
+3BS-047,exploration,A+M,débutant (48),avisé,non,12,10,10,terminée
+3BS-048,exploration,A+M,débutant (48),intensif,oui,12,10,10,terminée
+3BS-049,exploration,A+N,intermédiaire (65),avisé,non,11,10,10,terminée
+3BS-050,exploration,A+N,professionnel (80),avisé,non,11,10,10,terminée
+3BS-051,exploration,A+N,professionnel (85),avisé,non,11,10,10,terminée
+3BS-052,exploration,A+N,professionnel (85),petits tournois,non,11,10,10,terminée
+3BS-053,exploration,A+N,débutant (48),avisé,non,11,10,10,terminée
+3BS-054,exploration,A+N,débutant (48),intensif,oui,11,10,10,terminée
+3BS-055,exploration,A+N,intermédiaire (65),avisé,non,12,10,10,terminée
+3BS-056,exploration,A+N,professionnel (80),avisé,non,12,10,10,terminée
+3BS-057,exploration,A+N,professionnel (85),avisé,non,12,10,10,terminée
+3BS-058,exploration,A+N,professionnel (85),petits tournois,non,12,10,10,terminée
+3BS-059,exploration,A+N,débutant (48),avisé,non,12,10,10,terminée
+3BS-060,exploration,A+N,débutant (48),intensif,oui,12,10,10,terminée
+3BS-061,exploration,A+Q,intermédiaire (65),avisé,non,11,10,10,terminée
+3BS-062,exploration,A+Q,professionnel (80),avisé,non,11,10,10,terminée
+3BS-063,exploration,A+Q,professionnel (85),avisé,non,11,10,10,terminée
+3BS-064,exploration,A+Q,professionnel (85),petits tournois,non,11,10,10,terminée
+3BS-065,exploration,A+Q,débutant (48),avisé,non,11,10,10,terminée
+3BS-066,exploration,A+Q,débutant (48),intensif,oui,11,10,10,terminée
+3BS-067,exploration,A+Q,intermédiaire (65),avisé,non,12,10,10,terminée
+3BS-068,exploration,A+Q,professionnel (80),avisé,non,12,10,10,terminée
+3BS-069,exploration,A+Q,professionnel (85),avisé,non,12,10,10,terminée
+3BS-070,exploration,A+Q,professionnel (85),petits tournois,non,12,10,10,terminée
+3BS-071,exploration,A+Q,débutant (48),avisé,non,12,10,10,terminée
+3BS-072,exploration,A+Q,débutant (48),intensif,oui,12,10,10,terminée
+3BS-073,exploration,A,intermédiaire (65),avisé,non,11,10,10,terminée
+3BS-074,exploration,A,professionnel (80),avisé,non,11,10,10,terminée
+3BS-075,exploration,A,professionnel (85),avisé,non,11,10,10,terminée
+3BS-076,exploration,A,professionnel (85),petits tournois,non,11,10,10,terminée
+3BS-077,exploration,A,débutant (48),avisé,non,11,10,10,terminée
+3BS-078,exploration,A,débutant (48),intensif,oui,11,10,10,terminée
+3BS-079,exploration,A,intermédiaire (65),avisé,non,12,10,10,terminée
+3BS-080,exploration,A,professionnel (80),avisé,non,12,10,10,terminée
+3BS-081,exploration,A,professionnel (85),avisé,non,12,10,10,terminée
+3BS-082,exploration,A,professionnel (85),petits tournois,non,12,10,10,terminée
+3BS-083,exploration,A,débutant (48),avisé,non,12,10,10,terminée
+3BS-084,exploration,A,débutant (48),intensif,oui,12,10,10,terminée
+3BS-085,exploration,E+3D+R+L,intermédiaire (65),avisé,non,11,10,10,terminée
+3BS-086,exploration,E+3D+R+L,professionnel (80),avisé,non,11,10,10,terminée
+3BS-087,exploration,E+3D+R+L,professionnel (85),avisé,non,11,10,10,terminée
+3BS-088,exploration,E+3D+R+L,professionnel (85),petits tournois,non,11,10,10,terminée
+3BS-089,exploration,E+3D+R+L,débutant (48),avisé,non,11,10,10,terminée
+3BS-090,exploration,E+3D+R+L,débutant (48),intensif,oui,11,10,10,terminée
+3BS-091,exploration,E+3D+R+L,intermédiaire (65),avisé,non,12,10,10,terminée
+3BS-092,exploration,E+3D+R+L,professionnel (80),avisé,non,12,10,10,terminée
+3BS-093,exploration,E+3D+R+L,professionnel (85),avisé,non,12,10,10,terminée
+3BS-094,exploration,E+3D+R+L,professionnel (85),petits tournois,non,12,10,10,terminée
+3BS-095,exploration,E+3D+R+L,débutant (48),avisé,non,12,10,10,terminée
+3BS-096,exploration,E+3D+R+L,débutant (48),intensif,oui,12,10,10,terminée
+3BS-097,exploration,S+3B+R+L,intermédiaire (65),avisé,non,11,10,10,terminée
+3BS-098,exploration,S+3B+R+L,professionnel (80),avisé,non,11,10,10,terminée
+3BS-099,exploration,S+3B+R+L,professionnel (85),avisé,non,11,10,10,terminée
+3BS-100,exploration,S+3B+R+L,professionnel (85),petits tournois,non,11,10,10,terminée
+3BS-101,exploration,S+3B+R+L,débutant (48),avisé,non,11,10,10,terminée
+3BS-102,exploration,S+3B+R+L,débutant (48),intensif,oui,11,10,10,terminée
+3BS-103,exploration,S+3B+R+L,intermédiaire (65),avisé,non,12,10,10,terminée
+3BS-104,exploration,S+3B+R+L,professionnel (80),avisé,non,12,10,10,terminée
+3BS-105,exploration,S+3B+R+L,professionnel (85),avisé,non,12,10,10,terminée
+3BS-106,exploration,S+3B+R+L,professionnel (85),petits tournois,non,12,10,10,terminée
+3BS-107,exploration,S+3B+R+L,débutant (48),avisé,non,12,10,10,terminée
+3BS-108,exploration,S+3B+R+L,débutant (48),intensif,oui,12,10,10,terminée
+3BS-109,exploration,S+3B,intermédiaire (65),avisé,non,11,10,10,terminée
+3BS-110,exploration,S+3B,professionnel (80),avisé,non,11,10,10,terminée
+3BS-111,exploration,S+3B,professionnel (85),avisé,non,11,10,10,terminée
+3BS-112,exploration,S+3B,professionnel (85),petits tournois,non,11,10,10,terminée
+3BS-113,exploration,S+3B,débutant (48),avisé,non,11,10,10,terminée
+3BS-114,exploration,S+3B,débutant (48),intensif,oui,11,10,10,terminée
+3BS-115,exploration,S+3B,intermédiaire (65),avisé,non,12,10,10,terminée
+3BS-116,exploration,S+3B,professionnel (80),avisé,non,12,10,10,terminée
+3BS-117,exploration,S+3B,professionnel (85),avisé,non,12,10,10,terminée
+3BS-118,exploration,S+3B,professionnel (85),petits tournois,non,12,10,10,terminée
+3BS-119,exploration,S+3B,débutant (48),avisé,non,12,10,10,terminée
+3BS-120,exploration,S+3B,débutant (48),intensif,oui,12,10,10,terminée
+3BS-121,exploration,S+3D+L,intermédiaire (65),avisé,non,11,10,10,terminée
+3BS-122,exploration,S+3D+L,professionnel (80),avisé,non,11,10,10,terminée
+3BS-123,exploration,S+3D+L,professionnel (85),avisé,non,11,10,10,terminée
+3BS-124,exploration,S+3D+L,professionnel (85),petits tournois,non,11,10,10,terminée
+3BS-125,exploration,S+3D+L,débutant (48),avisé,non,11,10,10,terminée
+3BS-126,exploration,S+3D+L,débutant (48),intensif,oui,11,10,10,terminée
+3BS-127,exploration,S+3D+L,intermédiaire (65),avisé,non,12,10,10,terminée
+3BS-128,exploration,S+3D+L,professionnel (80),avisé,non,12,10,10,terminée
+3BS-129,exploration,S+3D+L,professionnel (85),avisé,non,12,10,10,terminée
+3BS-130,exploration,S+3D+L,professionnel (85),petits tournois,non,12,10,10,terminée
+3BS-131,exploration,S+3D+L,débutant (48),avisé,non,12,10,10,terminée
+3BS-132,exploration,S+3D+L,débutant (48),intensif,oui,12,10,10,terminée
+3BS-133,exploration,S+3D+R+L,intermédiaire (65),avisé,non,11,10,10,terminée
+3BS-134,exploration,S+3D+R+L,professionnel (80),avisé,non,11,10,10,terminée
+3BS-135,exploration,S+3D+R+L,professionnel (85),avisé,non,11,10,10,terminée
+3BS-136,exploration,S+3D+R+L,professionnel (85),petits tournois,non,11,10,10,terminée
+3BS-137,exploration,S+3D+R+L,débutant (48),avisé,non,11,10,10,terminée
+3BS-138,exploration,S+3D+R+L,débutant (48),intensif,oui,11,10,10,terminée
+3BS-139,exploration,S+3D+R+L,intermédiaire (65),avisé,non,12,10,10,terminée
+3BS-140,exploration,S+3D+R+L,professionnel (80),avisé,non,12,10,10,terminée
+3BS-141,exploration,S+3D+R+L,professionnel (85),avisé,non,12,10,10,terminée
+3BS-142,exploration,S+3D+R+L,professionnel (85),petits tournois,non,12,10,10,terminée
+3BS-143,exploration,S+3D+R+L,débutant (48),avisé,non,12,10,10,terminée
+3BS-144,exploration,S+3D+R+L,débutant (48),intensif,oui,12,10,10,terminée
+3BS-145,exploration,S+3D+R,intermédiaire (65),avisé,non,11,10,10,terminée
+3BS-146,exploration,S+3D+R,professionnel (80),avisé,non,11,10,10,terminée
+3BS-147,exploration,S+3D+R,professionnel (85),avisé,non,11,10,10,terminée
+3BS-148,exploration,S+3D+R,professionnel (85),petits tournois,non,11,10,10,terminée
+3BS-149,exploration,S+3D+R,débutant (48),avisé,non,11,10,10,terminée
+3BS-150,exploration,S+3D+R,débutant (48),intensif,oui,11,10,10,terminée
+3BS-151,exploration,S+3D+R,intermédiaire (65),avisé,non,12,10,10,terminée
+3BS-152,exploration,S+3D+R,professionnel (80),avisé,non,12,10,10,terminée
+3BS-153,exploration,S+3D+R,professionnel (85),avisé,non,12,10,10,terminée
+3BS-154,exploration,S+3D+R,professionnel (85),petits tournois,non,12,10,10,terminée
+3BS-155,exploration,S+3D+R,débutant (48),avisé,non,12,10,10,terminée
+3BS-156,exploration,S+3D+R,débutant (48),intensif,oui,12,10,10,terminée
+3BS-157,exploration,S+3D,intermédiaire (65),avisé,non,11,10,10,terminée
+3BS-158,exploration,S+3D,professionnel (80),avisé,non,11,10,10,terminée
+3BS-159,exploration,S+3D,professionnel (85),avisé,non,11,10,10,terminée
+3BS-160,exploration,S+3D,professionnel (85),petits tournois,non,11,10,10,terminée
+3BS-161,exploration,S+3D,débutant (48),avisé,non,11,10,10,terminée
+3BS-162,exploration,S+3D,débutant (48),intensif,oui,11,10,10,terminée
+3BS-163,exploration,S+3D,intermédiaire (65),avisé,non,12,10,10,terminée
+3BS-164,exploration,S+3D,professionnel (80),avisé,non,12,10,10,terminée
+3BS-165,exploration,S+3D,professionnel (85),avisé,non,12,10,10,terminée
+3BS-166,exploration,S+3D,professionnel (85),petits tournois,non,12,10,10,terminée
+3BS-167,exploration,S+3D,débutant (48),avisé,non,12,10,10,terminée
+3BS-168,exploration,S+3D,débutant (48),intensif,oui,12,10,10,terminée
+3BS-169,exploration,S+R+L,intermédiaire (65),avisé,non,11,10,10,terminée
+3BS-170,exploration,S+R+L,professionnel (80),avisé,non,11,10,10,terminée
+3BS-171,exploration,S+R+L,professionnel (85),avisé,non,11,10,10,terminée
+3BS-172,exploration,S+R+L,professionnel (85),petits tournois,non,11,10,10,terminée
+3BS-173,exploration,S+R+L,débutant (48),avisé,non,11,10,10,terminée
+3BS-174,exploration,S+R+L,débutant (48),intensif,oui,11,10,10,terminée
+3BS-175,exploration,S+R+L,intermédiaire (65),avisé,non,12,10,10,terminée
+3BS-176,exploration,S+R+L,professionnel (80),avisé,non,12,10,10,terminée
+3BS-177,exploration,S+R+L,professionnel (85),avisé,non,12,10,10,terminée
+3BS-178,exploration,S+R+L,professionnel (85),petits tournois,non,12,10,10,terminée
+3BS-179,exploration,S+R+L,débutant (48),avisé,non,12,10,10,terminée
+3BS-180,exploration,S+R+L,débutant (48),intensif,oui,12,10,10,terminée
+3BS-181,exploration,S+3E+R2+L,intermédiaire (65),avisé,non,11,10,10,terminée
+3BS-182,exploration,S+3E+R2+L,professionnel (80),avisé,non,11,10,10,terminée
+3BS-183,exploration,S+3E+R2+L,professionnel (85),avisé,non,11,10,10,terminée
+3BS-184,exploration,S+3E+R2+L,professionnel (85),petits tournois,non,11,10,10,terminée
+3BS-185,exploration,S+3E+R2+L,débutant (48),avisé,non,11,10,10,terminée
+3BS-186,exploration,S+3E+R2+L,débutant (48),intensif,oui,11,10,10,terminée
+3BS-187,exploration,S+3E+R2+L,intermédiaire (65),avisé,non,12,10,10,terminée
+3BS-188,exploration,S+3E+R2+L,professionnel (80),avisé,non,12,10,10,terminée
+3BS-189,exploration,S+3E+R2+L,professionnel (85),avisé,non,12,10,10,terminée
+3BS-190,exploration,S+3E+R2+L,professionnel (85),petits tournois,non,12,10,10,terminée
+3BS-191,exploration,S+3E+R2+L,débutant (48),avisé,non,12,10,10,terminée
+3BS-192,exploration,S+3E+R2+L,débutant (48),intensif,oui,12,10,10,terminée
+3BS-193,exploration,S+3E+R2,intermédiaire (65),avisé,non,11,10,10,terminée
+3BS-194,exploration,S+3E+R2,professionnel (80),avisé,non,11,10,10,terminée
+3BS-195,exploration,S+3E+R2,professionnel (85),avisé,non,11,10,10,terminée
+3BS-196,exploration,S+3E+R2,professionnel (85),petits tournois,non,11,10,10,terminée
+3BS-197,exploration,S+3E+R2,débutant (48),avisé,non,11,10,10,terminée
+3BS-198,exploration,S+3E+R2,débutant (48),intensif,oui,11,10,10,terminée
+3BS-199,exploration,S+3E+R2,intermédiaire (65),avisé,non,12,10,10,terminée
+3BS-200,exploration,S+3E+R2,professionnel (80),avisé,non,12,10,10,terminée
+3BS-201,exploration,S+3E+R2,professionnel (85),avisé,non,12,10,10,terminée
+3BS-202,exploration,S+3E+R2,professionnel (85),petits tournois,non,12,10,10,terminée
+3BS-203,exploration,S+3E+R2,débutant (48),avisé,non,12,10,10,terminée
+3BS-204,exploration,S+3E+R2,débutant (48),intensif,oui,12,10,10,terminée
+3BS-205,exploration,S+3E+R,intermédiaire (65),avisé,non,11,10,10,terminée
+3BS-206,exploration,S+3E+R,professionnel (80),avisé,non,11,10,10,terminée
+3BS-207,exploration,S+3E+R,professionnel (85),avisé,non,11,10,10,terminée
+3BS-208,exploration,S+3E+R,professionnel (85),petits tournois,non,11,10,10,terminée
+3BS-209,exploration,S+3E+R,débutant (48),avisé,non,11,10,10,terminée
+3BS-210,exploration,S+3E+R,débutant (48),intensif,oui,11,10,10,terminée
+3BS-211,exploration,S+3E+R,intermédiaire (65),avisé,non,12,10,10,terminée
+3BS-212,exploration,S+3E+R,professionnel (80),avisé,non,12,10,10,terminée
+3BS-213,exploration,S+3E+R,professionnel (85),avisé,non,12,10,10,terminée
+3BS-214,exploration,S+3E+R,professionnel (85),petits tournois,non,12,10,10,terminée
+3BS-215,exploration,S+3E+R,débutant (48),avisé,non,12,10,10,terminée
+3BS-216,exploration,S+3E+R,débutant (48),intensif,oui,12,10,10,terminée
+3BS-217,exploration,S+FM+R+L,intermédiaire (65),avisé,non,11,10,10,terminée
+3BS-218,exploration,S+FM+R+L,professionnel (80),avisé,non,11,10,10,terminée
+3BS-219,exploration,S+FM+R+L,professionnel (85),avisé,non,11,10,10,terminée
+3BS-220,exploration,S+FM+R+L,professionnel (85),petits tournois,non,11,10,10,terminée
+3BS-221,exploration,S+FM+R+L,débutant (48),avisé,non,11,10,10,terminée
+3BS-222,exploration,S+FM+R+L,débutant (48),intensif,oui,11,10,10,terminée
+3BS-223,exploration,S+FM+R+L,intermédiaire (65),avisé,non,12,10,10,terminée
+3BS-224,exploration,S+FM+R+L,professionnel (80),avisé,non,12,10,10,terminée
+3BS-225,exploration,S+FM+R+L,professionnel (85),avisé,non,12,10,10,terminée
+3BS-226,exploration,S+FM+R+L,professionnel (85),petits tournois,non,12,10,10,terminée
+3BS-227,exploration,S+FM+R+L,débutant (48),avisé,non,12,10,10,terminée
+3BS-228,exploration,S+FM+R+L,débutant (48),intensif,oui,12,10,10,terminée
+3BS-229,exploration,S+FM+R2+L,intermédiaire (65),avisé,non,11,10,10,terminée
+3BS-230,exploration,S+FM+R2+L,professionnel (80),avisé,non,11,10,10,terminée
+3BS-231,exploration,S+FM+R2+L,professionnel (85),avisé,non,11,10,10,terminée
+3BS-232,exploration,S+FM+R2+L,professionnel (85),petits tournois,non,11,10,10,terminée
+3BS-233,exploration,S+FM+R2+L,débutant (48),avisé,non,11,10,10,terminée
+3BS-234,exploration,S+FM+R2+L,débutant (48),intensif,oui,11,10,10,terminée
+3BS-235,exploration,S+FM+R2+L,intermédiaire (65),avisé,non,12,10,10,terminée
+3BS-236,exploration,S+FM+R2+L,professionnel (80),avisé,non,12,10,10,terminée
+3BS-237,exploration,S+FM+R2+L,professionnel (85),avisé,non,12,10,10,terminée
+3BS-238,exploration,S+FM+R2+L,professionnel (85),petits tournois,non,12,10,10,terminée
+3BS-239,exploration,S+FM+R2+L,débutant (48),avisé,non,12,10,10,terminée
+3BS-240,exploration,S+FM+R2+L,débutant (48),intensif,oui,12,10,10,terminée
+3BS-241,exploration,S+FM+R2,intermédiaire (65),avisé,non,11,10,10,terminée
+3BS-242,exploration,S+FM+R2,professionnel (80),avisé,non,11,10,10,terminée
+3BS-243,exploration,S+FM+R2,professionnel (85),avisé,non,11,10,10,terminée
+3BS-244,exploration,S+FM+R2,professionnel (85),petits tournois,non,11,10,10,terminée
+3BS-245,exploration,S+FM+R2,débutant (48),avisé,non,11,10,10,terminée
+3BS-246,exploration,S+FM+R2,débutant (48),intensif,oui,11,10,10,terminée
+3BS-247,exploration,S+FM+R2,intermédiaire (65),avisé,non,12,10,10,terminée
+3BS-248,exploration,S+FM+R2,professionnel (80),avisé,non,12,10,10,terminée
+3BS-249,exploration,S+FM+R2,professionnel (85),avisé,non,12,10,10,terminée
+3BS-250,exploration,S+FM+R2,professionnel (85),petits tournois,non,12,10,10,terminée
+3BS-251,exploration,S+FM+R2,débutant (48),avisé,non,12,10,10,terminée
+3BS-252,exploration,S+FM+R2,débutant (48),intensif,oui,12,10,10,terminée
+3BS-253,exploration,S+FM+R,intermédiaire (65),avisé,non,11,10,10,terminée
+3BS-254,exploration,S+FM+R,professionnel (80),avisé,non,11,10,10,terminée
+3BS-255,exploration,S+FM+R,professionnel (85),avisé,non,11,10,10,terminée
+3BS-256,exploration,S+FM+R,professionnel (85),petits tournois,non,11,10,10,terminée
+3BS-257,exploration,S+FM+R,débutant (48),avisé,non,11,10,10,terminée
+3BS-258,exploration,S+FM+R,débutant (48),intensif,oui,11,10,10,terminée
+3BS-259,exploration,S+FM+R,intermédiaire (65),avisé,non,12,10,10,terminée
+3BS-260,exploration,S+FM+R,professionnel (80),avisé,non,12,10,10,terminée
+3BS-261,exploration,S+FM+R,professionnel (85),avisé,non,12,10,10,terminée
+3BS-262,exploration,S+FM+R,professionnel (85),petits tournois,non,12,10,10,terminée
+3BS-263,exploration,S+FM+R,débutant (48),avisé,non,12,10,10,terminée
+3BS-264,exploration,S+FM+R,débutant (48),intensif,oui,12,10,10,terminée
+3BS-265,confirmation,A,intermédiaire (65),avisé,non,101,30,30,terminée
+3BS-266,confirmation,A,intermédiaire (65),petits tournois,non,101,30,30,terminée
+3BS-267,confirmation,A,professionnel (80),avisé,non,101,30,30,terminée
+3BS-268,confirmation,A,professionnel (85),avisé,non,101,30,30,terminée
+3BS-269,confirmation,A,professionnel (85),petits tournois,non,101,30,30,terminée
+3BS-270,confirmation,A,débutant (48),avisé,non,101,30,30,terminée
+3BS-271,confirmation,A,débutant (48),intensif,non,101,30,30,terminée
+3BS-272,confirmation,A,intermédiaire (65),avisé,non,102,30,30,terminée
+3BS-273,confirmation,A,intermédiaire (65),petits tournois,non,102,30,30,terminée
+3BS-274,confirmation,A,professionnel (80),avisé,non,102,30,30,terminée
+3BS-275,confirmation,A,professionnel (85),avisé,non,102,30,30,terminée
+3BS-276,confirmation,A,professionnel (85),petits tournois,non,102,30,30,terminée
+3BS-277,confirmation,A,débutant (48),avisé,non,102,30,30,terminée
+3BS-278,confirmation,A,débutant (48),intensif,non,102,30,30,terminée
+3BS-279,confirmation,A,intermédiaire (65),avisé,non,103,30,30,terminée
+3BS-280,confirmation,A,intermédiaire (65),petits tournois,non,103,30,30,terminée
+3BS-281,confirmation,A,professionnel (80),avisé,non,103,30,30,terminée
+3BS-282,confirmation,A,professionnel (85),avisé,non,103,30,30,terminée
+3BS-283,confirmation,A,professionnel (85),petits tournois,non,103,30,30,terminée
+3BS-284,confirmation,A,débutant (48),avisé,non,103,30,30,terminée
+3BS-285,confirmation,A,débutant (48),intensif,non,103,30,30,terminée
+3BS-286,confirmation,A,intermédiaire (65),avisé,non,104,30,30,terminée
+3BS-287,confirmation,A,intermédiaire (65),petits tournois,non,104,30,30,terminée
+3BS-288,confirmation,A,professionnel (80),avisé,non,104,30,30,terminée
+3BS-289,confirmation,A,professionnel (85),avisé,non,104,30,30,terminée
+3BS-290,confirmation,A,professionnel (85),petits tournois,non,104,30,30,terminée
+3BS-291,confirmation,A,débutant (48),avisé,non,104,30,30,terminée
+3BS-292,confirmation,A,débutant (48),intensif,non,104,30,30,terminée
+3BS-293,confirmation,A,intermédiaire (65),avisé,non,105,30,30,terminée
+3BS-294,confirmation,A,intermédiaire (65),petits tournois,non,105,30,30,terminée
+3BS-295,confirmation,A,professionnel (80),avisé,non,105,30,30,terminée
+3BS-296,confirmation,A,professionnel (85),avisé,non,105,30,30,terminée
+3BS-297,confirmation,A,professionnel (85),petits tournois,non,105,30,30,terminée
+3BS-298,confirmation,A,débutant (48),avisé,non,105,30,30,terminée
+3BS-299,confirmation,A,débutant (48),intensif,non,105,30,30,terminée
+3BS-300,confirmation,S+3B+R+L,intermédiaire (65),avisé,non,101,30,30,terminée
+3BS-301,confirmation,S+3B+R+L,intermédiaire (65),petits tournois,non,101,30,30,terminée
+3BS-302,confirmation,S+3B+R+L,professionnel (80),avisé,non,101,30,30,terminée
+3BS-303,confirmation,S+3B+R+L,professionnel (85),avisé,non,101,30,30,terminée
+3BS-304,confirmation,S+3B+R+L,professionnel (85),petits tournois,non,101,30,30,terminée
+3BS-305,confirmation,S+3B+R+L,débutant (48),avisé,non,101,30,30,terminée
+3BS-306,confirmation,S+3B+R+L,débutant (48),intensif,non,101,30,30,terminée
+3BS-307,confirmation,S+3B+R+L,intermédiaire (65),avisé,non,102,30,30,terminée
+3BS-308,confirmation,S+3B+R+L,intermédiaire (65),petits tournois,non,102,30,30,terminée
+3BS-309,confirmation,S+3B+R+L,professionnel (80),avisé,non,102,30,30,terminée
+3BS-310,confirmation,S+3B+R+L,professionnel (85),avisé,non,102,30,30,terminée
+3BS-311,confirmation,S+3B+R+L,professionnel (85),petits tournois,non,102,30,30,terminée
+3BS-312,confirmation,S+3B+R+L,débutant (48),avisé,non,102,30,30,terminée
+3BS-313,confirmation,S+3B+R+L,débutant (48),intensif,non,102,30,30,terminée
+3BS-314,confirmation,S+3B+R+L,intermédiaire (65),avisé,non,103,30,30,terminée
+3BS-315,confirmation,S+3B+R+L,intermédiaire (65),petits tournois,non,103,30,30,terminée
+3BS-316,confirmation,S+3B+R+L,professionnel (80),avisé,non,103,30,30,terminée
+3BS-317,confirmation,S+3B+R+L,professionnel (85),avisé,non,103,30,30,terminée
+3BS-318,confirmation,S+3B+R+L,professionnel (85),petits tournois,non,103,30,30,terminée
+3BS-319,confirmation,S+3B+R+L,débutant (48),avisé,non,103,30,30,terminée
+3BS-320,confirmation,S+3B+R+L,débutant (48),intensif,non,103,30,30,terminée
+3BS-321,confirmation,S+3B+R+L,intermédiaire (65),avisé,non,104,30,30,terminée
+3BS-322,confirmation,S+3B+R+L,intermédiaire (65),petits tournois,non,104,30,30,terminée
+3BS-323,confirmation,S+3B+R+L,professionnel (80),avisé,non,104,30,30,terminée
+3BS-324,confirmation,S+3B+R+L,professionnel (85),avisé,non,104,30,30,terminée
+3BS-325,confirmation,S+3B+R+L,professionnel (85),petits tournois,non,104,30,30,terminée
+3BS-326,confirmation,S+3B+R+L,débutant (48),avisé,non,104,30,30,terminée
+3BS-327,confirmation,S+3B+R+L,débutant (48),intensif,non,104,30,30,terminée
+3BS-328,confirmation,S+3B+R+L,intermédiaire (65),avisé,non,105,30,30,terminée
+3BS-329,confirmation,S+3B+R+L,intermédiaire (65),petits tournois,non,105,30,30,terminée
+3BS-330,confirmation,S+3B+R+L,professionnel (80),avisé,non,105,30,30,terminée
+3BS-331,confirmation,S+3B+R+L,professionnel (85),avisé,non,105,30,30,terminée
+3BS-332,confirmation,S+3B+R+L,professionnel (85),petits tournois,non,105,30,30,terminée
+3BS-333,confirmation,S+3B+R+L,débutant (48),avisé,non,105,30,30,terminée
+3BS-334,confirmation,S+3B+R+L,débutant (48),intensif,non,105,30,30,terminée
+3BS-335,confirmation,S+3B,intermédiaire (65),avisé,non,101,30,30,terminée
+3BS-336,confirmation,S+3B,intermédiaire (65),petits tournois,non,101,30,30,terminée
+3BS-337,confirmation,S+3B,professionnel (80),avisé,non,101,30,30,terminée
+3BS-338,confirmation,S+3B,professionnel (85),avisé,non,101,30,30,terminée
+3BS-339,confirmation,S+3B,professionnel (85),petits tournois,non,101,30,30,terminée
+3BS-340,confirmation,S+3B,débutant (48),avisé,non,101,30,30,terminée
+3BS-341,confirmation,S+3B,débutant (48),intensif,non,101,30,30,terminée
+3BS-342,confirmation,S+3B,intermédiaire (65),avisé,non,102,30,30,terminée
+3BS-343,confirmation,S+3B,intermédiaire (65),petits tournois,non,102,30,30,terminée
+3BS-344,confirmation,S+3B,professionnel (80),avisé,non,102,30,30,terminée
+3BS-345,confirmation,S+3B,professionnel (85),avisé,non,102,30,30,terminée
+3BS-346,confirmation,S+3B,professionnel (85),petits tournois,non,102,30,30,terminée
+3BS-347,confirmation,S+3B,débutant (48),avisé,non,102,30,30,terminée
+3BS-348,confirmation,S+3B,débutant (48),intensif,non,102,30,30,terminée
+3BS-349,confirmation,S+3B,intermédiaire (65),avisé,non,103,30,30,terminée
+3BS-350,confirmation,S+3B,intermédiaire (65),petits tournois,non,103,30,30,terminée
+3BS-351,confirmation,S+3B,professionnel (80),avisé,non,103,30,30,terminée
+3BS-352,confirmation,S+3B,professionnel (85),avisé,non,103,30,30,terminée
+3BS-353,confirmation,S+3B,professionnel (85),petits tournois,non,103,30,30,terminée
+3BS-354,confirmation,S+3B,débutant (48),avisé,non,103,30,30,terminée
+3BS-355,confirmation,S+3B,débutant (48),intensif,non,103,30,30,terminée
+3BS-356,confirmation,S+3B,intermédiaire (65),avisé,non,104,30,30,terminée
+3BS-357,confirmation,S+3B,intermédiaire (65),petits tournois,non,104,30,30,terminée
+3BS-358,confirmation,S+3B,professionnel (80),avisé,non,104,30,30,terminée
+3BS-359,confirmation,S+3B,professionnel (85),avisé,non,104,30,30,terminée
+3BS-360,confirmation,S+3B,professionnel (85),petits tournois,non,104,30,30,terminée
+3BS-361,confirmation,S+3B,débutant (48),avisé,non,104,30,30,terminée
+3BS-362,confirmation,S+3B,débutant (48),intensif,non,104,30,30,terminée
+3BS-363,confirmation,S+3B,intermédiaire (65),avisé,non,105,30,30,terminée
+3BS-364,confirmation,S+3B,intermédiaire (65),petits tournois,non,105,30,30,terminée
+3BS-365,confirmation,S+3B,professionnel (80),avisé,non,105,30,30,terminée
+3BS-366,confirmation,S+3B,professionnel (85),avisé,non,105,30,30,terminée
+3BS-367,confirmation,S+3B,professionnel (85),petits tournois,non,105,30,30,terminée
+3BS-368,confirmation,S+3B,débutant (48),avisé,non,105,30,30,terminée
+3BS-369,confirmation,S+3B,débutant (48),intensif,non,105,30,30,terminée
+3BS-370,confirmation,S+3E+R+L,intermédiaire (65),avisé,non,101,30,30,terminée
+3BS-371,confirmation,S+3E+R+L,intermédiaire (65),petits tournois,non,101,30,30,terminée
+3BS-372,confirmation,S+3E+R+L,professionnel (80),avisé,non,101,30,30,terminée
+3BS-373,confirmation,S+3E+R+L,professionnel (85),avisé,non,101,30,30,terminée
+3BS-374,confirmation,S+3E+R+L,professionnel (85),petits tournois,non,101,30,30,terminée
+3BS-375,confirmation,S+3E+R+L,débutant (48),avisé,non,101,30,30,terminée
+3BS-376,confirmation,S+3E+R+L,débutant (48),intensif,non,101,30,30,terminée
+3BS-377,confirmation,S+3E+R+L,intermédiaire (65),avisé,non,102,30,30,terminée
+3BS-378,confirmation,S+3E+R+L,intermédiaire (65),petits tournois,non,102,30,30,terminée
+3BS-379,confirmation,S+3E+R+L,professionnel (80),avisé,non,102,30,30,terminée
+3BS-380,confirmation,S+3E+R+L,professionnel (85),avisé,non,102,30,30,terminée
+3BS-381,confirmation,S+3E+R+L,professionnel (85),petits tournois,non,102,30,30,terminée
+3BS-382,confirmation,S+3E+R+L,débutant (48),avisé,non,102,30,30,terminée
+3BS-383,confirmation,S+3E+R+L,débutant (48),intensif,non,102,30,30,terminée
+3BS-384,confirmation,S+3E+R+L,intermédiaire (65),avisé,non,103,30,30,terminée
+3BS-385,confirmation,S+3E+R+L,intermédiaire (65),petits tournois,non,103,30,30,terminée
+3BS-386,confirmation,S+3E+R+L,professionnel (80),avisé,non,103,30,30,terminée
+3BS-387,confirmation,S+3E+R+L,professionnel (85),avisé,non,103,30,30,terminée
+3BS-388,confirmation,S+3E+R+L,professionnel (85),petits tournois,non,103,30,30,terminée
+3BS-389,confirmation,S+3E+R+L,débutant (48),avisé,non,103,30,30,terminée
+3BS-390,confirmation,S+3E+R+L,débutant (48),intensif,non,103,30,30,terminée
+3BS-391,confirmation,S+3E+R+L,intermédiaire (65),avisé,non,104,30,30,terminée
+3BS-392,confirmation,S+3E+R+L,intermédiaire (65),petits tournois,non,104,30,30,terminée
+3BS-393,confirmation,S+3E+R+L,professionnel (80),avisé,non,104,30,30,terminée
+3BS-394,confirmation,S+3E+R+L,professionnel (85),avisé,non,104,30,30,terminée
+3BS-395,confirmation,S+3E+R+L,professionnel (85),petits tournois,non,104,30,30,terminée
+3BS-396,confirmation,S+3E+R+L,débutant (48),avisé,non,104,30,30,terminée
+3BS-397,confirmation,S+3E+R+L,débutant (48),intensif,non,104,30,30,terminée
+3BS-398,confirmation,S+3E+R+L,intermédiaire (65),avisé,non,105,30,30,terminée
+3BS-399,confirmation,S+3E+R+L,intermédiaire (65),petits tournois,non,105,30,30,terminée
+3BS-400,confirmation,S+3E+R+L,professionnel (80),avisé,non,105,30,30,terminée
+3BS-401,confirmation,S+3E+R+L,professionnel (85),avisé,non,105,30,30,terminée
+3BS-402,confirmation,S+3E+R+L,professionnel (85),petits tournois,non,105,30,30,terminée
+3BS-403,confirmation,S+3E+R+L,débutant (48),avisé,non,105,30,30,terminée
+3BS-404,confirmation,S+3E+R+L,débutant (48),intensif,non,105,30,30,terminée
+3BS-405,confirmation,S+3E+R2+L,intermédiaire (65),avisé,non,101,30,30,terminée
+3BS-406,confirmation,S+3E+R2+L,intermédiaire (65),petits tournois,non,101,30,30,terminée
+3BS-407,confirmation,S+3E+R2+L,professionnel (80),avisé,non,101,30,30,terminée
+3BS-408,confirmation,S+3E+R2+L,professionnel (85),avisé,non,101,30,30,terminée
+3BS-409,confirmation,S+3E+R2+L,professionnel (85),petits tournois,non,101,30,30,terminée
+3BS-410,confirmation,S+3E+R2+L,débutant (48),avisé,non,101,30,30,terminée
+3BS-411,confirmation,S+3E+R2+L,débutant (48),intensif,non,101,30,30,terminée
+3BS-412,confirmation,S+3E+R2+L,intermédiaire (65),avisé,non,102,30,30,terminée
+3BS-413,confirmation,S+3E+R2+L,intermédiaire (65),petits tournois,non,102,30,30,terminée
+3BS-414,confirmation,S+3E+R2+L,professionnel (80),avisé,non,102,30,30,terminée
+3BS-415,confirmation,S+3E+R2+L,professionnel (85),avisé,non,102,30,30,terminée
+3BS-416,confirmation,S+3E+R2+L,professionnel (85),petits tournois,non,102,30,30,terminée
+3BS-417,confirmation,S+3E+R2+L,débutant (48),avisé,non,102,30,30,terminée
+3BS-418,confirmation,S+3E+R2+L,débutant (48),intensif,non,102,30,30,terminée
+3BS-419,confirmation,S+3E+R2+L,intermédiaire (65),avisé,non,103,30,30,terminée
+3BS-420,confirmation,S+3E+R2+L,intermédiaire (65),petits tournois,non,103,30,30,terminée
+3BS-421,confirmation,S+3E+R2+L,professionnel (80),avisé,non,103,30,30,terminée
+3BS-422,confirmation,S+3E+R2+L,professionnel (85),avisé,non,103,30,30,terminée
+3BS-423,confirmation,S+3E+R2+L,professionnel (85),petits tournois,non,103,30,30,terminée
+3BS-424,confirmation,S+3E+R2+L,débutant (48),avisé,non,103,30,30,terminée
+3BS-425,confirmation,S+3E+R2+L,débutant (48),intensif,non,103,30,30,terminée
+3BS-426,confirmation,S+3E+R2+L,intermédiaire (65),avisé,non,104,30,30,terminée
+3BS-427,confirmation,S+3E+R2+L,intermédiaire (65),petits tournois,non,104,30,30,terminée
+3BS-428,confirmation,S+3E+R2+L,professionnel (80),avisé,non,104,30,30,terminée
+3BS-429,confirmation,S+3E+R2+L,professionnel (85),avisé,non,104,30,30,terminée
+3BS-430,confirmation,S+3E+R2+L,professionnel (85),petits tournois,non,104,30,30,terminée
+3BS-431,confirmation,S+3E+R2+L,débutant (48),avisé,non,104,30,30,terminée
+3BS-432,confirmation,S+3E+R2+L,débutant (48),intensif,non,104,30,30,terminée
+3BS-433,confirmation,S+3E+R2+L,intermédiaire (65),avisé,non,105,30,30,terminée
+3BS-434,confirmation,S+3E+R2+L,intermédiaire (65),petits tournois,non,105,30,30,terminée
+3BS-435,confirmation,S+3E+R2+L,professionnel (80),avisé,non,105,30,30,terminée
+3BS-436,confirmation,S+3E+R2+L,professionnel (85),avisé,non,105,30,30,terminée
+3BS-437,confirmation,S+3E+R2+L,professionnel (85),petits tournois,non,105,30,30,terminée
+3BS-438,confirmation,S+3E+R2+L,débutant (48),avisé,non,105,30,30,terminée
+3BS-439,confirmation,S+3E+R2+L,débutant (48),intensif,non,105,30,30,terminée
+3BS-440,confirmation,S+3E+R,intermédiaire (65),avisé,non,101,30,30,terminée
+3BS-441,confirmation,S+3E+R,intermédiaire (65),petits tournois,non,101,30,30,terminée
+3BS-442,confirmation,S+3E+R,professionnel (80),avisé,non,101,30,30,terminée
+3BS-443,confirmation,S+3E+R,professionnel (85),avisé,non,101,30,30,terminée
+3BS-444,confirmation,S+3E+R,professionnel (85),petits tournois,non,101,30,30,terminée
+3BS-445,confirmation,S+3E+R,débutant (48),avisé,non,101,30,30,terminée
+3BS-446,confirmation,S+3E+R,débutant (48),intensif,non,101,30,30,terminée
+3BS-447,confirmation,S+3E+R,intermédiaire (65),avisé,non,102,30,30,terminée
+3BS-448,confirmation,S+3E+R,intermédiaire (65),petits tournois,non,102,30,30,terminée
+3BS-449,confirmation,S+3E+R,professionnel (80),avisé,non,102,30,30,terminée
+3BS-450,confirmation,S+3E+R,professionnel (85),avisé,non,102,30,30,terminée
+3BS-451,confirmation,S+3E+R,professionnel (85),petits tournois,non,102,30,30,terminée
+3BS-452,confirmation,S+3E+R,débutant (48),avisé,non,102,30,30,terminée
+3BS-453,confirmation,S+3E+R,débutant (48),intensif,non,102,30,30,terminée
+3BS-454,confirmation,S+3E+R,intermédiaire (65),avisé,non,103,30,30,terminée
+3BS-455,confirmation,S+3E+R,intermédiaire (65),petits tournois,non,103,30,30,terminée
+3BS-456,confirmation,S+3E+R,professionnel (80),avisé,non,103,30,30,terminée
+3BS-457,confirmation,S+3E+R,professionnel (85),avisé,non,103,30,30,terminée
+3BS-458,confirmation,S+3E+R,professionnel (85),petits tournois,non,103,30,30,terminée
+3BS-459,confirmation,S+3E+R,débutant (48),avisé,non,103,30,30,terminée
+3BS-460,confirmation,S+3E+R,débutant (48),intensif,non,103,30,30,terminée
+3BS-461,confirmation,S+3E+R,intermédiaire (65),avisé,non,104,30,30,terminée
+3BS-462,confirmation,S+3E+R,intermédiaire (65),petits tournois,non,104,30,30,terminée
+3BS-463,confirmation,S+3E+R,professionnel (80),avisé,non,104,30,30,terminée
+3BS-464,confirmation,S+3E+R,professionnel (85),avisé,non,104,30,30,terminée
+3BS-465,confirmation,S+3E+R,professionnel (85),petits tournois,non,104,30,30,terminée
+3BS-466,confirmation,S+3E+R,débutant (48),avisé,non,104,30,30,terminée
+3BS-467,confirmation,S+3E+R,débutant (48),intensif,non,104,30,30,terminée
+3BS-468,confirmation,S+3E+R,intermédiaire (65),avisé,non,105,30,30,terminée
+3BS-469,confirmation,S+3E+R,intermédiaire (65),petits tournois,non,105,30,30,terminée
+3BS-470,confirmation,S+3E+R,professionnel (80),avisé,non,105,30,30,terminée
+3BS-471,confirmation,S+3E+R,professionnel (85),avisé,non,105,30,30,terminée
+3BS-472,confirmation,S+3E+R,professionnel (85),petits tournois,non,105,30,30,terminée
+3BS-473,confirmation,S+3E+R,débutant (48),avisé,non,105,30,30,terminée
+3BS-474,confirmation,S+3E+R,débutant (48),intensif,non,105,30,30,terminée
+3BS-475,confirmation,A,débutant (48),intensif,oui,101,30,30,terminée
+3BS-476,confirmation,A,débutant (48),intensif,oui,102,30,30,terminée
+3BS-477,confirmation,A,débutant (48),intensif,oui,103,30,30,terminée
+3BS-478,confirmation,A,débutant (48),intensif,oui,104,30,30,terminée
+3BS-479,confirmation,A,débutant (48),intensif,oui,105,30,30,terminée
+3BS-480,confirmation,S+3B+R+L,débutant (48),intensif,oui,101,30,30,terminée
+3BS-481,confirmation,S+3B+R+L,débutant (48),intensif,oui,102,30,30,terminée
+3BS-482,confirmation,S+3B+R+L,débutant (48),intensif,oui,103,30,30,terminée
+3BS-483,confirmation,S+3B+R+L,débutant (48),intensif,oui,104,30,30,terminée
+3BS-484,confirmation,S+3B+R+L,débutant (48),intensif,oui,105,30,30,terminée
+3BS-485,confirmation,S+3B,débutant (48),intensif,oui,101,30,30,terminée
+3BS-486,confirmation,S+3B,débutant (48),intensif,oui,102,30,30,terminée
+3BS-487,confirmation,S+3B,débutant (48),intensif,oui,103,30,30,terminée
+3BS-488,confirmation,S+3B,débutant (48),intensif,oui,104,30,30,terminée
+3BS-489,confirmation,S+3B,débutant (48),intensif,oui,105,30,30,terminée
+3BS-490,confirmation,S+3E+R+L,débutant (48),intensif,oui,101,30,30,terminée
+3BS-491,confirmation,S+3E+R+L,débutant (48),intensif,oui,102,30,30,terminée
+3BS-492,confirmation,S+3E+R+L,débutant (48),intensif,oui,103,30,30,terminée
+3BS-493,confirmation,S+3E+R+L,débutant (48),intensif,oui,104,30,30,terminée
+3BS-494,confirmation,S+3E+R+L,débutant (48),intensif,oui,105,30,30,terminée
+3BS-495,confirmation,S+3E+R2+L,débutant (48),intensif,oui,101,30,30,terminée
+3BS-496,confirmation,S+3E+R2+L,débutant (48),intensif,oui,102,30,30,terminée
+3BS-497,confirmation,S+3E+R2+L,débutant (48),intensif,oui,103,30,30,terminée
+3BS-498,confirmation,S+3E+R2+L,débutant (48),intensif,oui,104,30,30,terminée
+3BS-499,confirmation,S+3E+R2+L,débutant (48),intensif,oui,105,30,30,terminée
+3BS-500,confirmation,S+3E+R,débutant (48),intensif,oui,101,30,30,terminée
+3BS-501,confirmation,S+3E+R,débutant (48),intensif,oui,102,30,30,terminée
+3BS-502,confirmation,S+3E+R,débutant (48),intensif,oui,103,30,30,terminée
+3BS-503,confirmation,S+3E+R,débutant (48),intensif,oui,104,30,30,terminée
+3BS-504,confirmation,S+3E+R,débutant (48),intensif,oui,105,30,30,terminée
+3BS-505,reproductibilité,A,débutant (48),avisé,non,103,30,30,terminée
+3BS-506,reproductibilité,S+3B+R+L,intermédiaire (65),avisé,non,105,30,30,terminée
+3BS-507,reproductibilité,S+3B,professionnel (85),avisé,non,104,30,30,terminée
+3BS-508,reproductibilité,S+3E+R,professionnel (80),avisé,non,101,30,30,terminée
