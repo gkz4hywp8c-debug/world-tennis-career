@@ -2,7 +2,7 @@ const CACHE='wtc-v1057-career-cache';
 const PRECACHE=[
   './','./index.html','./styles.css',
   './src/app.js','./src/engine.js','./src/career-memory.js','./src/match-screen.js','./src/point-animation.js','./src/icons.js',
-  './src/save-codec.js','./src/save-guard.js','./src/save-store.js','./src/rescue.js','./src/match-report.js','./src/season-review.js','./src/legacy.js','./src/career-status.js',
+  './src/save-codec.js','./src/save-guard.js','./src/save-store.js','./src/rescue.js','./src/match-report.js','./src/season-review.js','./src/legacy.js','./src/rules.js','./src/career-status.js',
   './manifest.webmanifest','./og.jpg',
   './icons/icon.svg','./icons/icon-180.png','./icons/icon-192.png','./icons/icon-512.png','./icons/icon-512-maskable.png',
   './icons/favicon-32.png','./icons/favicon-48.png',

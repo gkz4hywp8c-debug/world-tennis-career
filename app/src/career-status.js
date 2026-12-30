@@ -2,7 +2,7 @@
  * Lecture seule : tout ce que l'écran explique sur l'état du joueur, ses points et ses exports.
  * Aucune fonction d'ici ne modifie la carrière ; chaque règle citée est celle du moteur.
  */
-import {clamp} from './engine.js';
+import {clamp, rules} from './engine.js';
 
 const num = (v, fallback) => Number.isFinite(Number(v ?? fallback)) ? Number(v ?? fallback) : fallback;
 const level = (value, steps) => steps.find(([min]) => value >= min).slice(1);
@@ -26,7 +26,7 @@ export function playerStatus(p) {
   ];
 }
 
-export const restBlocked = p => num(p.energy, 100) >= 100 && num(p.fatigueLoad, 0) <= 0;
+export const restBlocked = p => num(p.energy, 100) >= 100 && num(p.fatigueLoad, 0) <= 0 && !(rules.mental && num(p.stress, 20) > 20);
 
 /** Un seul conseil : l'action utile maintenant. */
 export function statusAdvice(p) {
@@ -43,7 +43,12 @@ export function statusAdvice(p) {
 }
 
 /** Stress après `drop` points de baisse, exactement comme le calculent le repos et la préparation. */
-export const stressAfterRest = (p, drop) => clamp((p.stress || 20) - drop, 0, 100);
+export const stressAfterRest = (p, drop) => {
+  if (!rules.mental) return clamp((p.stress || 20) - drop, 0, 100);
+  let stress = clamp((p.stress ?? 20) - drop, 0, 100);
+  for (let day = 0; day < Math.floor(drop / 9); day++) stress += (20 - stress) * .06; // retour naturel vers 20, chaque jour
+  return stress;
+};
 export const stressChange = (before, after) => `stress ${Math.round(before)} → ${Math.round(after)}`;
 
 /** Effets réels d'une interview, avant plafonnement à 100. */

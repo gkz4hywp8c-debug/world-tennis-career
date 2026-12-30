@@ -146,9 +146,11 @@ export function clamp(v,min,max){ return Math.max(min, Math.min(max,v)); }
 const rand = () => Math.random();
 const rating = (attrs, keys) => keys.reduce((s,k)=>s+(attrs[k]||45),0)/keys.length;
 
+/** Règles sportives en vigueur. Vide : celles d'aujourd'hui, à l'identique. Rempli seulement par rules.js. */
+export const rules = {};
 export function createMatch(player, opponent, surface='hard', bestOf=3, extras={}) {
   const resolvedSurface=extras.indoor&&surface==='hard'?'indoor':surface;
-  const oppEnergy=clamp(Number(opponent?.energy ?? 100), 35, 100);
+  const oppEnergy=clamp(rules.opponentFatigue ? rules.opponentFatigue.start - rules.opponentFatigue.perRound * (extras.roundsPlayed || 0) : Number(opponent?.energy ?? 100), 35, 100);
   return { id:crypto.randomUUID(), surface:resolvedSurface, bestOf, startEnergy:player.energy ?? 100, setsToWin:Math.ceil(bestOf/2), sets:[{games:[0,0], points:[0,0], tie:false, tiePoints:[0,0]}], server:0, pointNo:0, finished:false, winner:null, log:[], momentum:[0,0], fatigue:[player.energy ?? 100, oppEnergy], pointTotals:[0,0], adaptations:{}, playerName:`${player.firstName} ${player.lastName}`, opponentName:opponent.name, startedAt:Date.now(), strategy:'balanced', playPlan:'baseline', detailed:{serveTarget:'body',returnPlan:'deep',rallyPlan:'cross',risk:'normal',intent:'balanced',target:'center',playPlan:'baseline'}, lastPoint:null, preparation:null, serveAttempt:1, setAttitude:null, pendingSetAdjust:false, indoor:!!extras.indoor };
 }
 
@@ -221,7 +223,7 @@ function playerEdge(base, opponent, match, strategy) {
   const keys = SURFACE_KEYS[match.surface] || SURFACE_KEYS.hard;
   const surfaceGap = rating(player.attrs,keys) - rating(opponent.attrs,keys);
   const self = playerSkillLevel(player) - (100-(match.fatigue[0] ?? 100))*.06 - Math.max(0,(player.stress ?? 20)-20)*.035;
-  const other = skillOf(opponent.attrs) + ((opponent.form ?? 50)-50)*.08 + ((opponent.confidence ?? 50)-50)*.05;
+  const other = skillOf(opponent.attrs) + ((opponent.form ?? 50)-50)*.08 + ((opponent.confidence ?? 50)-50)*.05 - (rules.opponentFatigue ? (100-(match.fatigue[1] ?? 100))*.06 : 0);
   const [bonus,error] = STRATEGY_BIAS[strategy] || STRATEGY_BIAS.balanced;
   const adapt = strategy === 'balanced' ? 0 : Math.min(2.5, opponent.adaptation?.[strategy] || 0);
   const gap = clamp(self - other + surfaceGap*.25 + bonus - Math.max(0,error)*.5 - adapt, -25, 25);
@@ -671,6 +673,7 @@ export function applyMatchResult(player, opponent, match, tournament) {
 
 export function skillUpgradeCost(value) {
   const level = clamp(Number(value) || 1, 1, 100);
+  if (rules.cost) return rules.cost.find(([below]) => level < below)[1];
   return 45 + Math.floor(level / 10) * 12 + Math.floor(level / 25) * 10;
 }
 
@@ -690,9 +693,15 @@ export function spendSkillXP(player, attribute) {
   return {ok:true,cost,level:player.attrs[attribute],remaining:player.xp};
 }
 
+/** Somme des `rules.best` meilleurs résultats, ou de tous. */
+const countedPoints = list => {
+  const points = list.map(e => Number(e.points) || 0);
+  return (rules.best && points.length > rules.best ? points.sort((a, b) => b - a).slice(0, rules.best) : points).reduce((a, b) => a + b, 0);
+};
 export function rankingPoints(entity, dayIndex = 0) {
   if (!Array.isArray(entity.pointHistory)) return Math.max(0, entity.points || 0);
   const cutoff = dayIndex - 364;
+  if (rules.best) return countedPoints(entity.pointHistory.filter(e => e.dayIndex >= cutoff && e.dayIndex <= dayIndex));
   return entity.pointHistory.reduce((sum,entry) => sum + (entry.dayIndex >= cutoff && entry.dayIndex <= dayIndex ? entry.points : 0), 0);
 }
 
@@ -738,6 +747,8 @@ export function tournamentPoints(tournament, roundReached) {
   // Explicit 0 (team events) stays 0 — never coerce with `|| 10`.
   const base = Number.isFinite(baseNum) ? Math.max(0, baseNum) : 10;
   if (base <= 0) return 0;
+  const own = rules.points?.[tournament.level]?.[rawRound];
+  if (own !== undefined) return own;
   // Contender early rounds (48/24) must pay; Futures titles capped so grind never hits top 50.
   const multiplier = ({128:.015,96:.025,64:.055,48:.12,32:.1,24:.22,16:.17,8:.27,4:.43,2:.67,1:1})[rawRound] ?? .01;
   const lvl = String(tournament?.level || '');
@@ -804,6 +815,37 @@ export function balancedOpponentPool(player, opponents, limit=30, offset=0, opti
 // Futures field sits slightly below the player; newcomers get an extra R1 ease below.
 const TIER_OFFSET = {'WTT Futures 15':-2.5,'WTT Futures 25':-1.5,'WTT Contender 50':-1.2,'WTT Contender 75':-0.4,'WTT Contender 100':0.4,'WTT 250':1.2,'WTT 500':1.8,'WTT 1000':2.4,'Majeur':3,'WTT Finals':3};
 
+// Rangs des engagés directs (de, à), puis dernier rang des qualifiés.
+const FIELD = {'WTT Futures 15': [280, 470, 500], 'WTT Futures 25': [210, 430, 500], 'WTT Contender 50': [140, 360, 450], 'WTT Contender 75': [100, 280, 380], 'WTT Contender 100': [60, 220, 320], 'WTT 250': [15, 120, 180], 'WTT 500': [1, 85, 140], 'WTT 1000': [1, 96, 150], 'Majeur': [1, 120, 200]};
+const FIELD_STRONG = {'WTT Contender 50': [120, 320, 420], 'WTT Contender 75': [80, 240, 330], 'WTT Contender 100': [50, 180, 260], 'WTT 250': [10, 90, 140], 'WTT 500': [1, 64, 110], 'WTT 1000': [1, 90, 140]};
+const shuffled = list => { const l = [...list]; for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; };
+/** Places des têtes de série : 1 et 2 opposées, puis 3 et 4, etc. */
+const seedPlaces = n => { let order = [0]; while (order.length < n) { const m = order.length * 2; order = order.flatMap(x => [x, m - 1 - x]); } return order; };
+/** Tableau composé selon le classement et la catégorie, sans regarder le niveau du joueur. */
+function rankedDraw({ player, opponents, ranking, level, size, entry, qualifiers, wildCards, direct }) {
+  const [from, to, last] = (rules.draw === 2 ? FIELD_STRONG : FIELD)[level] || FIELD[level] || [1, 120, 160];
+  const rank = o => (o === player ? player.ranking || ranking : o.ranking) || 9999, places = size - (direct ? 1 : 0), entrants = new Set();
+  const take = (lo, hi, count) => shuffled(opponents.filter(o => rank(o) >= lo && rank(o) <= hi && !entrants.has(o))).slice(0, count).forEach(o => entrants.add(o));
+  take(from, to, places - qualifiers); take(to + 1, last, places - entrants.size);
+  if (entrants.size < places) take(1, 9999, places - entrants.size);
+  const field = [...entrants, ...(direct ? [player] : [])].sort((x, y) => rank(x) - rank(y)), middle = (to + last) / 2;
+  const qualifyingPool = shuffled(opponents.filter(o => !entrants.has(o))).sort((x, y) => Math.abs(rank(x) - middle) - Math.abs(rank(y) - middle)).slice(0, qualifiers * 2);
+  const byes = size === 48 || size === 96, sections = byes ? size / 3 : size / 4, seeds = field.slice(0, sections), others = shuffled(field.slice(sections));
+  let blocks = seedPlaces(sections).map(i => byes ? { seed: seeds[i], match: others.splice(0, 2) } : { match: [seeds[i], others.pop(), others.pop(), others.pop()] });
+  // Même tableau, lu depuis la place du joueur : il est toujours dans la première section.
+  const mine = Math.max(0, blocks.findIndex(x => x.seed === player || x.match.includes(player)));
+  blocks = blocks.map((_, i) => blocks[i ^ mine]);
+  const first = blocks[0].match, at = first.indexOf(player); if (at > 0) blocks[0].match = first.map((_, i) => first[i ^ at]);
+  const playing = blocks.flatMap(x => x.match), name = x => x === player ? `${player.firstName} ${player.lastName}` : x.name, bracket = [];
+  for (let i = 0; i < playing.length; i += 2) bracket.push({ id: `r1-${i / 2}`, players: [playing[i].id, playing[i + 1].id], names: [name(playing[i]), name(playing[i + 1])], winner: null, playerMatch: playing[i] === player || playing[i + 1] === player });
+  return { size, entry, qualifiers, wildCards, qualifyingPool: qualifyingPool.map(o => ({ ...o })), round: size, roundIndex: 1, bracket, playerAlive: direct, playerRound: 0, rounds: [], createdDay: 0, ...(byes ? { byes: blocks.map(x => x.seed.id) } : {}) };
+}
+/** Match entre deux adversaires : vrais écarts de niveau, ou presque à pile ou face (règle d'aujourd'hui). */
+export function otherMatchChance(a, b) {
+  if (rules.draw) return 1 / (1 + Math.exp(-.21 * ((a?.level || 50) - (b?.level || 50))));
+  const sa = (a?.level || 50) * .7 + (a?.form || 50) * .3, sb = (b?.level || 50) * .7 + (b?.form || 50) * .3;
+  return sa / (sa + sb);
+}
 export function createTournamentDraw(tournament, player, opponents, ranking=9999, options={}) {
   // WTT Finals: field is the Race top 8 — never ranking-based, never qualifying.
   if (tournament.category === 'finals') {
@@ -883,6 +925,7 @@ export function createTournamentDraw(tournament, player, opponents, ranking=9999
     : isContender ? Math.min(76, Math.max(54, pSkill + (/Contender 50/.test(lvl) ? 0.5 : 2)))
     : null;
   const poolOpts = tierCap != null ? {tierCap} : {};
+  if (rules.draw && !special) return rankedDraw({ player, opponents, ranking, level: lvl, size, entry, qualifiers, wildCards: wildCardCount, direct: isDirect || isWildCard });
   let slots = new Array(size);
   const take = offset => {
     const o = balancedOpponentPool(player, available, 1, offset, poolOpts)[0];
@@ -1208,8 +1251,10 @@ export const TOURNAMENTS = buildSeasonCalendar();
 
 
 // Renvoie au maximum trois compétitions accessibles; les événements spéciaux apparaissent en priorité lorsqu'ils sont éligibles.
+/** Petit tournoi fermé aux joueurs trop bien classés pour sa catégorie. */
+export const tooStrong = (tournament, ranking) => ranking < (rules.entry?.[tournament?.level] || 0);
 export function weeklyTournamentOffers(tournaments, week, ranking, raceRanking=ranking) {
-  const available=(tournaments||[]).filter(t=>t.week===week && (t.category==='finals' ? raceRanking <= (t.maxRank ?? 8) : ranking <= (t.maxRank ?? 9999)));
+  const available=(tournaments||[]).filter(t=>t.week===week && !tooStrong(t, ranking) && (t.category==='finals' ? raceRanking <= (t.maxRank ?? 8) : ranking <= (t.maxRank ?? 9999)));
   const special=available.filter(t=>t.category==='team'||t.category==='finals');
   const regular=available.filter(t=>!t.category || t.category==='tour')
     .sort((a,b)=>Math.abs(Math.log((a.maxRank||9999)/Math.max(1,ranking)))-Math.abs(Math.log((b.maxRank||9999)/Math.max(1,ranking))) || a.points-b.points);
@@ -1232,6 +1277,7 @@ export function wildCardOffer(tournaments, week, ranking) {
 export function seasonRacePoints(entity, season=1) {
   const start=(season-1)*364, end=start+364;
   const history=Array.isArray(entity.racePointHistory)?entity.racePointHistory:(entity.pointHistory||[]);
+  if (rules.best) return countedPoints(history.filter(x=>x.dayIndex>=start&&x.dayIndex<end));
   return history.filter(x=>x.dayIndex>=start&&x.dayIndex<end).reduce((sum,x)=>sum+(Number(x.points)||0),0);
 }
 
@@ -1715,6 +1761,12 @@ export function settleWorldEvent(state) {
 }
 
 /** hold : le joueur s'arrête ce jour-là et peut encore s'inscrire ; les résultats de la semaine attendent donc son choix. */
+const PHYSICAL = ['speed','agility','endurance','power','acceleration','explosiveness','durability','recovery'];
+/** Déclin annuel : physique dès 30 ans (1 à 3 points), technique et mental dès 34 ans (1 point). Jamais sous 20. */
+function ageAttributes(player) {
+  const { age, attrs } = player, physical = age >= 30 ? Math.min(3, 1 + Math.floor((age - 30) / 3)) : 0, rest = age >= 34 ? 1 : 0;
+  for (const key in attrs) { const loss = PHYSICAL.includes(key) ? physical : rest; if (loss) attrs[key] = Math.max(Math.min(20, attrs[key]), attrs[key] - loss); }
+}
 export function advanceWorldDay(state, {hold = false} = {}) {
   settleWorldEvent(state);
   state.dayIndex ??= 0;
@@ -1734,7 +1786,8 @@ export function advanceWorldDay(state, {hold = false} = {}) {
     state.player.seasonStats={played:0,wins:0,losses:0,titles:0};
     state.seasonObjectives=createSeasonObjectives(state.season,state.player.ranking||9999);
     resetTournamentStatuses(state);
-    state.player.attrs.speed = clamp(state.player.attrs.speed - (state.player.age > 31 ? 1 : 0), 1, 100);
+    if (rules.decline) ageAttributes(state.player);
+    else state.player.attrs.speed = clamp(state.player.attrs.speed - (state.player.age > 31 ? 1 : 0), 1, 100);
     refreshOpponentPoolForNewSeason(state);
     state.events.unshift({ date: `Saison ${state.season}`, text: `Début de la saison ${state.season}. Nouvelle année sportive.` });
   }
@@ -1744,16 +1797,22 @@ export function advanceWorldDay(state, {hold = false} = {}) {
   if (!state.player.injury && state.player.fatigueLoad > 82 && Math.random() < .07) { state.player.injury = {type:'Surcharge musculaire',days:2+Math.floor(Math.random()*5),severity:'Légère'}; state.events.unshift({date:`S${state.season} · S${state.week}`,text:'Blessure légère : surcharge musculaire. Repos conseillé.'}); }
   if (state.player.injury) { state.player.injury.days--; if(state.player.injury.days<=0) state.player.injury=null; }
   const cycle = Math.sin((state.dayIndex/35)+(state.player.attrs.mental/20));
-  state.player.form = clamp(state.player.form + cycle*.32 + (state.player.energy<35?-.45:.05), 10, 95);
+  state.player.form = clamp(state.player.form + cycle*.32 + (state.player.energy<35?-.45:rules.form?0:.05), 10, 95);
 
   // Récupération quotidienne et légère variation de forme de tous les joueurs.
   for (const o of state.opponents) {
     o.points ??= Math.max(0,12000-(o.ranking || 1500)*7);
     o.energy = clamp((o.energy ?? 75) + 2.8 + (o.attrs?.recovery || 40) / 42, 0, 100);
-    o.form = clamp((o.form ?? 50) + (o.energy > 75 ? 0.25 : -0.15), 25, 95);
+    o.form = rules.form ? clamp((o.form ?? 50) + (50 - (o.form ?? 50)) * .02 + (Math.random() - .5) * 2.4, 25, 95)
+      : clamp((o.form ?? 50) + (o.energy > 75 ? 0.25 : -0.15), 25, 95);
   }
   state.player.energy = clamp(state.player.energy + 3.2 + (state.player.attrs.recovery || 40) / 38, 0, 100);
-  state.player.form = clamp(state.player.form + (state.player.energy > 70 ? 0.2 : -0.1), 10, 95);
+  if (rules.mental) {
+    state.player.stress = clamp((state.player.stress ?? 20) + (20 - (state.player.stress ?? 20)) * .06, 0, 100);
+    state.player.confidence = clamp((state.player.confidence ?? 50) + (50 - (state.player.confidence ?? 50)) * .04, 10, 95);
+  }
+  state.player.form = rules.form ? clamp(state.player.form + (50 - state.player.form) * .02, 10, 95)
+    : clamp(state.player.form + (state.player.energy > 70 ? 0.2 : -0.1), 10, 95);
 
   const week = state.week;
   // Simulate the full weekly circuit once per week (all tiers), not only the first Futures event.
@@ -1834,8 +1893,10 @@ export function advanceWorldDay(state, {hold = false} = {}) {
     if (cur >= target * floorMul) continue;
     const add = Math.min(Math.round(target * (idx < 160 ? 0.055 : idx < 280 ? 0.045 : idx < 380 ? 0.035 : 0.02)), Math.max(1, Math.round(target * fillMul - cur)));
     o.pointHistory ||= [];
-    o.pointHistory.push({ dayIndex: state.dayIndex, points: add });
-    o.racePointHistory ||= []; o.racePointHistory.push({ dayIndex: state.dayIndex, points: add }); // mêmes points à la Race
+    // 19 meilleurs résultats : le soutien remplace le 19e, pour garder la même hausse du total.
+    const last = rules.best ? ([...o.pointHistory].map(e => Number(e.points) || 0).sort((a, b) => b - a)[rules.best - 1] || 0) : 0;
+    o.pointHistory.push({ dayIndex: state.dayIndex, points: add + last });
+    o.racePointHistory ||= []; o.racePointHistory.push({ dayIndex: state.dayIndex, points: add + last }); // mêmes points à la Race
     o.points = rankingPoints(o, state.dayIndex);
   }
   rankPlayers(state.player, state.opponents, state.dayIndex);

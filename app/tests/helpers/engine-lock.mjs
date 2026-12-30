@@ -239,8 +239,68 @@ export const LOT10 = [
     "    who.wins = (who.wins || 0) + (place === 0 ? 1 : 0);\n    if (place === 0) { who.career ||= { peakLevel: who.level || 50, seasons: 1 }; who.career.titles = (who.career.titles || 0) + 1; }\n",
     "    who.wins = (who.wins || 0) + (place === 0 ? 1 : 0);\n"],
 ];
+/** Lot 6 — règles sportives préparées, inactives tant que `rules` est vide. */
+export const LOT6 = [
+  ["6F",
+    "/** Règles sportives en vigueur. Vide : celles d'aujourd'hui, à l'identique. Rempli seulement par rules.js. */\nexport const rules = {};\nexport function createMatch(player,",
+    "export function createMatch(player,"],
+  ["6D",
+    "  const oppEnergy=clamp(rules.opponentFatigue ? rules.opponentFatigue.start - rules.opponentFatigue.perRound * (extras.roundsPlayed || 0) : Number(opponent?.energy ?? 100), 35, 100);",
+    "  const oppEnergy=clamp(Number(opponent?.energy ?? 100), 35, 100);"],
+  ["6D",
+    "((opponent.confidence ?? 50)-50)*.05 - (rules.opponentFatigue ? (100-(match.fatigue[1] ?? 100))*.06 : 0);\n",
+    "((opponent.confidence ?? 50)-50)*.05;\n"],
+  ["6C",
+    "  if (rules.cost) return rules.cost.find(([below]) => level < below)[1];\n  return 45 + Math.floor(level / 10) * 12",
+    "  return 45 + Math.floor(level / 10) * 12"],
+  ["6E",
+    "/** Somme des `rules.best` meilleurs résultats, ou de tous. */\nconst countedPoints = list => {\n  const points = list.map(e => Number(e.points) || 0);\n  return (rules.best && points.length > rules.best ? points.sort((a, b) => b - a).slice(0, rules.best) : points).reduce((a, b) => a + b, 0);\n};\nexport function rankingPoints(entity, dayIndex = 0) {",
+    "export function rankingPoints(entity, dayIndex = 0) {"],
+  ["6E",
+    "  if (rules.best) return countedPoints(entity.pointHistory.filter(e => e.dayIndex >= cutoff && e.dayIndex <= dayIndex));\n  return entity.pointHistory.reduce((sum,entry) =>",
+    "  return entity.pointHistory.reduce((sum,entry) =>"],
+  ["6E",
+    "  if (base <= 0) return 0;\n  const own = rules.points?.[tournament.level]?.[rawRound];\n  if (own !== undefined) return own;\n",
+    "  if (base <= 0) return 0;\n"],
+  ["6E",
+    "  if (rules.best) return countedPoints(history.filter(x=>x.dayIndex>=start&&x.dayIndex<end));\n  return history.filter(x=>x.dayIndex>=start&&x.dayIndex<end).reduce(",
+    "  return history.filter(x=>x.dayIndex>=start&&x.dayIndex<end).reduce("],
+  ["6E",
+    "    // 19 meilleurs résultats : le soutien remplace le 19e, pour garder la même hausse du total.\n    const last = rules.best ? ([...o.pointHistory].map(e => Number(e.points) || 0).sort((a, b) => b - a)[rules.best - 1] || 0) : 0;\n    o.pointHistory.push({ dayIndex: state.dayIndex, points: add + last });\n    o.racePointHistory ||= []; o.racePointHistory.push({ dayIndex: state.dayIndex, points: add + last });",
+    "    o.pointHistory.push({ dayIndex: state.dayIndex, points: add });\n    o.racePointHistory ||= []; o.racePointHistory.push({ dayIndex: state.dayIndex, points: add });"],
+  ["6C",
+    "    if (rules.decline) ageAttributes(state.player);\n    else state.player.attrs.speed = clamp(state.player.attrs.speed - (state.player.age > 31 ? 1 : 0), 1, 100);",
+    "    state.player.attrs.speed = clamp(state.player.attrs.speed - (state.player.age > 31 ? 1 : 0), 1, 100);"],
+  ["6C",
+    "const PHYSICAL = ['speed','agility','endurance','power','acceleration','explosiveness','durability','recovery'];\n/** Déclin annuel : physique dès 30 ans (1 à 3 points), technique et mental dès 34 ans (1 point). Jamais sous 20. */\nfunction ageAttributes(player) {\n  const { age, attrs } = player, physical = age >= 30 ? Math.min(3, 1 + Math.floor((age - 30) / 3)) : 0, rest = age >= 34 ? 1 : 0;\n  for (const key in attrs) { const loss = PHYSICAL.includes(key) ? physical : rest; if (loss) attrs[key] = Math.max(Math.min(20, attrs[key]), attrs[key] - loss); }\n}\nexport function advanceWorldDay(",
+    "export function advanceWorldDay("],
+  ["6D",
+    "(state.player.energy<35?-.45:rules.form?0:.05), 10, 95);",
+    "(state.player.energy<35?-.45:.05), 10, 95);"],
+  ["6D",
+    "    o.form = rules.form ? clamp((o.form ?? 50) + (50 - (o.form ?? 50)) * .02 + (Math.random() - .5) * 2.4, 25, 95)\n      : clamp((o.form ?? 50) + (o.energy > 75 ? 0.25 : -0.15), 25, 95);",
+    "    o.form = clamp((o.form ?? 50) + (o.energy > 75 ? 0.25 : -0.15), 25, 95);"],
+  ["6D",
+    "  if (rules.mental) {\n    state.player.stress = clamp((state.player.stress ?? 20) + (20 - (state.player.stress ?? 20)) * .06, 0, 100);\n    state.player.confidence = clamp((state.player.confidence ?? 50) + (50 - (state.player.confidence ?? 50)) * .04, 10, 95);\n  }\n  state.player.form = rules.form ? clamp(state.player.form + (50 - state.player.form) * .02, 10, 95)\n    : clamp(state.player.form + (state.player.energy > 70 ? 0.2 : -0.1), 10, 95);",
+    "  state.player.form = clamp(state.player.form + (state.player.energy > 70 ? 0.2 : -0.1), 10, 95);"],
+  ["6B",
+    "  const available=(tournaments||[]).filter(t=>t.week===week && !tooStrong(t, ranking) && (",
+    "  const available=(tournaments||[]).filter(t=>t.week===week && ("],
+  ["6B",
+    "/** Petit tournoi fermé aux joueurs trop bien classés pour sa catégorie. */\nexport const tooStrong = (tournament, ranking) => ranking < (rules.entry?.[tournament?.level] || 0);\nexport function weeklyTournamentOffers(",
+    "export function weeklyTournamentOffers("],
+  ["6A",
+    "// Rangs des engagés directs (de, à), puis dernier rang des qualifiés.\nconst FIELD = {'WTT Futures 15': [280, 470, 500], 'WTT Futures 25': [210, 430, 500], 'WTT Contender 50': [140, 360, 450], 'WTT Contender 75': [100, 280, 380], 'WTT Contender 100': [60, 220, 320], 'WTT 250': [15, 120, 180], 'WTT 500': [1, 85, 140], 'WTT 1000': [1, 96, 150], 'Majeur': [1, 120, 200]};\nconst FIELD_STRONG = {'WTT Contender 50': [120, 320, 420], 'WTT Contender 75': [80, 240, 330], 'WTT Contender 100': [50, 180, 260], 'WTT 250': [10, 90, 140], 'WTT 500': [1, 64, 110], 'WTT 1000': [1, 90, 140]};\nconst shuffled = list => { const l = [...list]; for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; };\n/** Places des têtes de série : 1 et 2 opposées, puis 3 et 4, etc. */\nconst seedPlaces = n => { let order = [0]; while (order.length < n) { const m = order.length * 2; order = order.flatMap(x => [x, m - 1 - x]); } return order; };\n/** Tableau composé selon le classement et la catégorie, sans regarder le niveau du joueur. */\nfunction rankedDraw({ player, opponents, ranking, level, size, entry, qualifiers, wildCards, direct }) {\n  const [from, to, last] = (rules.draw === 2 ? FIELD_STRONG : FIELD)[level] || FIELD[level] || [1, 120, 160];\n  const rank = o => (o === player ? player.ranking || ranking : o.ranking) || 9999, places = size - (direct ? 1 : 0), entrants = new Set();\n  const take = (lo, hi, count) => shuffled(opponents.filter(o => rank(o) >= lo && rank(o) <= hi && !entrants.has(o))).slice(0, count).forEach(o => entrants.add(o));\n  take(from, to, places - qualifiers); take(to + 1, last, places - entrants.size);\n  if (entrants.size < places) take(1, 9999, places - entrants.size);\n  const field = [...entrants, ...(direct ? [player] : [])].sort((x, y) => rank(x) - rank(y)), middle = (to + last) / 2;\n  const qualifyingPool = shuffled(opponents.filter(o => !entrants.has(o))).sort((x, y) => Math.abs(rank(x) - middle) - Math.abs(rank(y) - middle)).slice(0, qualifiers * 2);\n  const byes = size === 48 || size === 96, sections = byes ? size / 3 : size / 4, seeds = field.slice(0, sections), others = shuffled(field.slice(sections));\n  let blocks = seedPlaces(sections).map(i => byes ? { seed: seeds[i], match: others.splice(0, 2) } : { match: [seeds[i], others.pop(), others.pop(), others.pop()] });\n  // Même tableau, lu depuis la place du joueur : il est toujours dans la première section.\n  const mine = Math.max(0, blocks.findIndex(x => x.seed === player || x.match.includes(player)));\n  blocks = blocks.map((_, i) => blocks[i ^ mine]);\n  const first = blocks[0].match, at = first.indexOf(player); if (at > 0) blocks[0].match = first.map((_, i) => first[i ^ at]);\n  const playing = blocks.flatMap(x => x.match), name = x => x === player ? `${player.firstName} ${player.lastName}` : x.name, bracket = [];\n  for (let i = 0; i < playing.length; i += 2) bracket.push({ id: `r1-${i / 2}`, players: [playing[i].id, playing[i + 1].id], names: [name(playing[i]), name(playing[i + 1])], winner: null, playerMatch: playing[i] === player || playing[i + 1] === player });\n  return { size, entry, qualifiers, wildCards, qualifyingPool: qualifyingPool.map(o => ({ ...o })), round: size, roundIndex: 1, bracket, playerAlive: direct, playerRound: 0, rounds: [], createdDay: 0, ...(byes ? { byes: blocks.map(x => x.seed.id) } : {}) };\n}\n/** Match entre deux adversaires : vrais écarts de niveau, ou presque à pile ou face (règle d'aujourd'hui). */\nexport function otherMatchChance(a, b) {\n  if (rules.draw) return 1 / (1 + Math.exp(-.21 * ((a?.level || 50) - (b?.level || 50))));\n  const sa = (a?.level || 50) * .7 + (a?.form || 50) * .3, sb = (b?.level || 50) * .7 + (b?.form || 50) * .3;\n  return sa / (sa + sb);\n}\nexport function createTournamentDraw(",
+    "export function createTournamentDraw("],
+  ["6A",
+    "  if (rules.draw && !special) return rankedDraw({ player, opponents, ranking, level: lvl, size, entry, qualifiers, wildCards: wildCardCount, direct: isDirect || isWildCard });\n  let slots = new Array(size);\n",
+    "  let slots = new Array(size);\n"],
+];
+/** engine.js tel qu'il était avant le lot 6. */
+export const withoutLot6 = source => undo(source, LOT6);
+export const beforeLot6 = () => import('data:text/javascript;base64,' + Buffer.from(withoutLot6(readFileSync(ENGINE, 'utf8'))).toString('base64'));
 /** engine.js tel qu'il était avant le lot 10. */
-export const withoutLot10 = source => undo(source, LOT10);
+export const withoutLot10 = source => undo(withoutLot6(source), LOT10);
 export const beforeLot10 = () => import('data:text/javascript;base64,' + Buffer.from(withoutLot10(readFileSync(ENGINE, 'utf8'))).toString('base64'));
 /** engine.js tel qu'il était avant le lot 9. */
 export const withoutLot9 = source => undo(withoutLot10(source), LOT9);
