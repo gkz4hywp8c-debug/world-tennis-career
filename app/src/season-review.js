@@ -1,5 +1,7 @@
 /** Bilan de saison et records : tout est relu dans l'historique, rien de nouveau n'est calculé ni versé. */
 const isTeam = x => x?.category === 'team' || x?.level === 'Compétition par équipes';
+/** Une sauvegarde modifiée à la main peut contenir du texte : seuls des nombres sortent d'ici. */
+const count = v => Math.max(0, Math.round(Number(v)) || 0);
 const rank = v => Number(v) > 0 && Number(v) < 9999 ? Number(v) : null;
 const best = rows => rows.filter(h => h.win && rank(h.opponentRanking)).reduce((a, h) => !a || h.opponentRanking < a.opponentRanking ? h : a, null);
 const bySeason = rows => { const m = new Map(); for (const h of rows) if (Number(h.season) > 0) (m.get(h.season) || m.set(h.season, []).get(h.season)).push(h); return m; };
@@ -12,8 +14,8 @@ export function seasonReview(state, season) {
   const surfaces = Object.entries(rows.reduce((m, h) => { const s = m[h.surface] ||= {w: 0, n: 0}; s.n++; if (h.win) s.w++; return m; }, {})).filter(([, s]) => s.n >= 5).sort((a, b) => b[1].w / b[1].n - a[1].w / a[1].n);
   const goals = entry.objectives?.goals || [];
   return {
-    season, wins: entry.wins || 0, losses: entry.losses || 0, titles: entry.titles || 0, ranking: rank(entry.ranking), previous: rank(before?.ranking), previousWins: before ? before.wins || 0 : null,
-    bestRanking: Math.min(...ranks, rank(entry.ranking) || Infinity), points: entry.points || 0,
+    season, wins: count(entry.wins), losses: count(entry.losses), titles: count(entry.titles), ranking: rank(entry.ranking), previous: rank(before?.ranking), previousWins: before ? count(before.wins) : null,
+    bestRanking: Math.min(...ranks, rank(entry.ranking) || Infinity), points: count(entry.points),
     trophies: (p.trophyHistory || []).filter(t => t.season === season && !isTeam(t)).map(t => t.tournament),
     finals: solo.filter(h => Number(h.round) === 2).length, bestWin: best(rows), prize: rows.reduce((a, h) => a + (Number(h.prize) || 0), 0),
     surface: surfaces[0] ? {name: surfaces[0][0], wins: surfaces[0][1].w, played: surfaces[0][1].n} : null,
