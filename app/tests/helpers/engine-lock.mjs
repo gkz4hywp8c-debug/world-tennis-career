@@ -125,6 +125,9 @@ export const LOT2 = [
   ["B03",
     "    usedNames.add(neo.name);\n    // Arrive entre 17 et 21 ans sous son potentiel : 2,6 points de niveau par année restant avant sa maturité.\n    const potential = potentials[keep.length - kept];\n    const shift = Math.max(40, potential - 2.6 * (MATURE_AGE - neo.age)) - skillOf(neo.attrs);\n    for (const k of Object.keys(neo.attrs)) neo.attrs[k] = clamp(neo.attrs[k] + shift, 20, 99);\n    neo.level = clamp(skillOf(neo.attrs), 35, 99);\n    neo.career = { peakLevel: neo.level, seasons: 1, potential };\n",
     "    usedNames.add(neo.name);\n"],
+  ["Primes",
+    "  // WTT 1000 (96 joueurs) : montants fixes conservés. Les Contender suivent les pourcentages par tour ci-dessous.\n  if (tournament?.drawSize === 96 && !(win",
+    "  // Tableaux de 48 et 96 : primes d'avant la correction des tours, en attendant la validation économique.\n  if ([48,96].includes(tournament?.drawSize) && !(win"],
   // fin lot 2
 ];
 

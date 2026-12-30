@@ -559,8 +559,8 @@ export function matchPrizeMoney(tournament, {win=false, roundReached=32, qualify
   const pool = Math.max(0, Number(tournament?.prize) || 500);
   if (qualifying) return Math.round(pool * (win ? 0.0012 : 0.00035));
   const round = Math.max(1, Number(roundReached) || 32);
-  // Tableaux de 48 et 96 : primes d'avant la correction des tours, en attendant la validation économique.
-  if ([48,96].includes(tournament?.drawSize) && !(win && round <= 2)) return Math.round(pool * (win ? 0.004 : 0.0025));
+  // WTT 1000 (96 joueurs) : montants fixes conservés. Les Contender suivent les pourcentages par tour ci-dessous.
+  if (tournament?.drawSize === 96 && !(win && round <= 2)) return Math.round(pool * (win ? 0.004 : 0.0025));
   // Loss payout by round reached (players left in the draw).
   const elimShare = ({2:0.08,4:0.045,8:0.025,16:0.014,32:0.008,64:0.0045,128:0.0025})[round] ?? 0.0025;
   if (!win) return Math.round(pool * elimShare);
