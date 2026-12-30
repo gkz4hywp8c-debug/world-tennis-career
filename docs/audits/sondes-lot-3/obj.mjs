@@ -1,0 +1,10 @@
+const T='file://'+process.argv[2]+'/';const H=await import(T+'tests/helpers/lot2.mjs');const {seeded,career}=await import(T+'tests/helpers/browser.mjs');const E=await import(T+'src/engine.js');
+const tab=await H.open();const s=tab.api.state,p=s.player;const row=()=>[...tab.document.querySelectorAll('.staff-row')].map(x=>x.textContent).filter(x=>/top 100|top 10/.test(x)).join(' | ');
+p.ranking=80;p.bestRanking=80;tab.api.navigate('objectives');console.log('rang 80 :',row());p.ranking=140;tab.api.navigate('objectives');console.log('puis rang 140, record 80 :',row());
+console.log('objectifs S1',JSON.stringify(E.createSeasonObjectives(1).goals.map(g=>g.label)),'= S20 ?',JSON.stringify(E.createSeasonObjectives(1).goals)===JSON.stringify(E.createSeasonObjectives(20).goals));
+// interviews et stress
+p.stress=20;tab.api.navigate('news');for(let i=0;i<20;i++)tab.document.querySelector('[data-press-tap="rival"]').click();console.log('20 interviews « Revanche » : stress',p.stress,'popularité',p.popularity);tab.api.navigate('news');console.log('stress affiché dans Actualités ?',/stress/i.test(tab.document.querySelector('#content').textContent));
+for(const v of ['home','player','training','stats','team','objectives','honors','history','ranking','race','news','settings']){tab.api.navigate(v);const t=tab.document.querySelector('#content').textContent;console.log(v,'stress:',(t.match(/[^.·]{0,30}stress[^.·]{0,30}/i)||['—'])[0].trim(),'| énergie:',/Énergie/i.test(t),'| confiance:',(t.match(/.{0,15}confiance.{0,12}/i)||['—'])[0],'| défendre:',/défendre/i.test(t));}
+// niveau hebdomadaire vs qualités réellement utilisées
+seeded(2,()=>{const z=career('A','a');const o=z.opponents[60];const before=[o.level,E.playerSkillLevel({attrs:o.attrs})];for(let w=0;w<51;w++){z.eventCooldownUntil=z.week+1;E.advanceWorldWeek(z);}const ds=z.opponents.map(o=>Math.abs(o.level-E.playerSkillLevel({attrs:o.attrs})));console.log('écart niveau affiché / qualités en fin de saison : moyen',(ds.reduce((a,b)=>a+b)/500).toFixed(2),'max',Math.max(...ds).toFixed(2));});
+process.exit();
