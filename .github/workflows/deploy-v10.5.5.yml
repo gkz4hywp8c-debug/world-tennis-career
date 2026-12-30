@@ -18,7 +18,38 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Suite complète. Si une étape échoue, la publication ci-dessous ne démarre pas.
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+
+      - name: Installer Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Installer Pillow pour les tests visuels PNG
+        run: python3 -m pip install --user Pillow
+
+      - name: Installer les dépendances
+        run: npm ci --ignore-scripts
+
+      - name: Vérifier la syntaxe JavaScript
+        run: for f in src/*.js sw.js tests/*.mjs tests/helpers/*.mjs; do node --check "$f"; done
+
+      - name: Lancer la suite complète
+        run: npm test
+
   deploy:
+    needs: tests
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
