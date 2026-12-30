@@ -165,3 +165,8 @@ test('Bloc B — compteur illisible dans la sauvegarde : jamais bloquant', async
     assert.equal(tab.api.state.player.stats.played, played + 1, String(bad));
   }
 });
+test('Bloc B — match créé par une version sans numérotation après un match numéroté : il reste payable, une seule fois', async () => {
+  const {tab} = await twoPaid(), {api} = tab; next(tab); delete api.match.no; api.match.startedAt = Date.now() + 5; api.persist();
+  const back = await reopen(tab), played = back.api.state.player.stats.played; settle(back, true); assert.equal(back.api.state.player.stats.played, played + 1);
+  const m = copy(back.api.match), after = credit(back.api.state); retry(back, m, back.api.currentOpponent.id); assert.deepEqual(credit(back.api.state), after);
+});
