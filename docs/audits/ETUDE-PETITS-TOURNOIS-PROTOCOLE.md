@@ -113,3 +113,13 @@ Contrôle réussi : résultat identique à la première confirmation. Constats, 
 - **T**, nouveau : points des Futures réduits de 15 %.
 
 Base **X** = B+C5+D+E. Combinaisons : X+V2+O, X+O+N1+P, X+V2+O+N1+P, X+O+N1+P+T, X+V2+O+N1+P+T, et le jeu actuel A.
+
+## Exploration complémentaire de la deuxième partie (écrite après lecture de la précédente, avant ses calculs)
+
+Aucune combinaison ne remplit les cinq critères sur deux graines. X+O+N1+P+T remplit 2, 3 et 5 ; X+V2+O remplit 1 et 5. Deux points bloquent : la hausse des victoires du niveau 80 (33 à 42 %) et le cas de référence (87e à 98e place).
+
+- **D2** remplace D : les WTT 250 et 500 paient mieux les quarts, demi-finales et finales, et plus les défaites d'entrée. Titres inchangés.
+- **C4** : points des Contender réduits à 40 %.
+- **V** entier au lieu de V2.
+
+Essayées avec trois graines (701 à 703) : B+C4+D2+E+V+O+N1+P+T, B+C5+D2+E+V+O+N1+P+T, B+C4+D2+E+V2+O+N1+P+T.
