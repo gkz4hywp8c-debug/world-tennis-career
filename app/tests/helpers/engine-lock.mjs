@@ -299,8 +299,25 @@ export const LOT6 = [
     "  if (rules.draw && !special) return rankedDraw({ player, opponents, ranking, level: lvl, size, entry, qualifiers, wildCards: wildCardCount, direct: isDirect || isWildCard });\n  let slots = new Array(size);\n",
     "  let slots = new Array(size);\n"],
 ];
+/** Lot 7 — effet des neuf qualités et tirage du premier serveur, inactifs tant que `rules` est vide. */
+export const LOT7 = [
+  ["L04",
+    "/** Qualités hors du niveau de jeu. Chacune pèse au plus ±0,2 point de niveau : un appoint, jamais une clé du match. */\nexport const MINOR_KEYS = ['smash','touch','net','acceleration','explosiveness','durability','confidence','pressure','stress'];\nconst minorGap = (mine, theirs) => MINOR_KEYS.reduce((sum, k) => sum + .2 * Math.tanh(((mine?.[k] ?? 50) - (theirs?.[k] ?? 50)) / 30), 0);\nfunction playerEdge(base, opponent, match, strategy) {",
+    "function playerEdge(base, opponent, match, strategy) {"],
+  ["L04",
+    "  const gap = clamp(self - other + (rules.minor ? minorGap(player.attrs, opponent.attrs) : 0) + surfaceGap*.25",
+    "  const gap = clamp(self - other + surfaceGap*.25"],
+  ["L04",
+    "    level: skillOf(me.attrs) - skillOf(opponent.attrs) + (rules.minor ? minorGap(me.attrs, opponent.attrs) : 0),",
+    "    level: skillOf(me.attrs) - skillOf(opponent.attrs),"],
+  ["L13",
+    "tiePoints:[0,0]}], server:rules.serverDraw && Math.random() < .5 ? 1 : 0, pointNo:0,",
+    "tiePoints:[0,0]}], server:0, pointNo:0,"],
+];
+/** engine.js tel qu'il était avant le lot 7. */
+export const withoutLot7 = source => undo(source, LOT7);
 /** engine.js tel qu'il était avant le lot 6. */
-export const withoutLot6 = source => undo(source, LOT6);
+export const withoutLot6 = source => undo(withoutLot7(source), LOT6);
 export const beforeLot6 = () => import('data:text/javascript;base64,' + Buffer.from(withoutLot6(readFileSync(ENGINE, 'utf8'))).toString('base64'));
 /** engine.js tel qu'il était avant le lot 10. */
 export const withoutLot10 = source => undo(withoutLot6(source), LOT10);

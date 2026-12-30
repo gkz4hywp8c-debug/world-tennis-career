@@ -151,7 +151,7 @@ export const rules = {};
 export function createMatch(player, opponent, surface='hard', bestOf=3, extras={}) {
   const resolvedSurface=extras.indoor&&surface==='hard'?'indoor':surface;
   const oppEnergy=clamp(rules.opponentFatigue ? rules.opponentFatigue.start - rules.opponentFatigue.perRound * (extras.roundsPlayed || 0) : Number(opponent?.energy ?? 100), 35, 100);
-  return { id:crypto.randomUUID(), surface:resolvedSurface, bestOf, startEnergy:player.energy ?? 100, setsToWin:Math.ceil(bestOf/2), sets:[{games:[0,0], points:[0,0], tie:false, tiePoints:[0,0]}], server:0, pointNo:0, finished:false, winner:null, log:[], momentum:[0,0], fatigue:[player.energy ?? 100, oppEnergy], pointTotals:[0,0], adaptations:{}, playerName:`${player.firstName} ${player.lastName}`, opponentName:opponent.name, startedAt:Date.now(), strategy:'balanced', playPlan:'baseline', detailed:{serveTarget:'body',returnPlan:'deep',rallyPlan:'cross',risk:'normal',intent:'balanced',target:'center',playPlan:'baseline'}, lastPoint:null, preparation:null, serveAttempt:1, setAttitude:null, pendingSetAdjust:false, indoor:!!extras.indoor };
+  return { id:crypto.randomUUID(), surface:resolvedSurface, bestOf, startEnergy:player.energy ?? 100, setsToWin:Math.ceil(bestOf/2), sets:[{games:[0,0], points:[0,0], tie:false, tiePoints:[0,0]}], server:rules.serverDraw && Math.random() < .5 ? 1 : 0, pointNo:0, finished:false, winner:null, log:[], momentum:[0,0], fatigue:[player.energy ?? 100, oppEnergy], pointTotals:[0,0], adaptations:{}, playerName:`${player.firstName} ${player.lastName}`, opponentName:opponent.name, startedAt:Date.now(), strategy:'balanced', playPlan:'baseline', detailed:{serveTarget:'body',returnPlan:'deep',rallyPlan:'cross',risk:'normal',intent:'balanced',target:'center',playPlan:'baseline'}, lastPoint:null, preparation:null, serveAttempt:1, setAttitude:null, pendingSetAdjust:false, indoor:!!extras.indoor };
 }
 
 export function scoreLabel(p){ return ['0','15','30','40'][p] || 'AD'; }
@@ -218,6 +218,9 @@ function boosted(player) {
 
 // Seule source du résultat : tes statistiques contre celles de l'adversaire.
 // Renvoie l'avantage par point du joueur (0 = match à 50/50).
+/** Qualités hors du niveau de jeu. Chacune pèse au plus ±0,2 point de niveau : un appoint, jamais une clé du match. */
+export const MINOR_KEYS = ['smash','touch','net','acceleration','explosiveness','durability','confidence','pressure','stress'];
+const minorGap = (mine, theirs) => MINOR_KEYS.reduce((sum, k) => sum + .2 * Math.tanh(((mine?.[k] ?? 50) - (theirs?.[k] ?? 50)) / 30), 0);
 function playerEdge(base, opponent, match, strategy) {
   const player = boosted(base);
   const keys = SURFACE_KEYS[match.surface] || SURFACE_KEYS.hard;
@@ -226,7 +229,7 @@ function playerEdge(base, opponent, match, strategy) {
   const other = skillOf(opponent.attrs) + ((opponent.form ?? 50)-50)*.08 + ((opponent.confidence ?? 50)-50)*.05 - (rules.opponentFatigue ? (100-(match.fatigue[1] ?? 100))*.06 : 0);
   const [bonus,error] = STRATEGY_BIAS[strategy] || STRATEGY_BIAS.balanced;
   const adapt = strategy === 'balanced' ? 0 : Math.min(2.5, opponent.adaptation?.[strategy] || 0);
-  const gap = clamp(self - other + surfaceGap*.25 + bonus - Math.max(0,error)*.5 - adapt, -25, 25);
+  const gap = clamp(self - other + (rules.minor ? minorGap(player.attrs, opponent.attrs) : 0) + surfaceGap*.25 + bonus - Math.max(0,error)*.5 - adapt, -25, 25);
   return gap * .004;
 }
 
@@ -280,7 +283,7 @@ export function pointFactors(player, opponent, match, tactics={}) {
   const [bonus, error] = STRATEGY_BIAS[strategy] || STRATEGY_BIAS.balanced;
   const adapt = strategy === 'balanced' ? 0 : Math.min(2.5, opponent.adaptation?.[strategy] || 0);
   const gaps = {
-    level: skillOf(me.attrs) - skillOf(opponent.attrs),
+    level: skillOf(me.attrs) - skillOf(opponent.attrs) + (rules.minor ? minorGap(me.attrs, opponent.attrs) : 0),
     form: form - ((opponent.form ?? 50) - 50) * .08,
     confidence: confidence - ((opponent.confidence ?? 50) - 50) * .05,
     results: playerSkillLevel(me) - skillOf(me.attrs) - form - confidence,

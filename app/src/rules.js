@@ -31,7 +31,8 @@ export const NEW_RULES = {
   form: true, mental: true,                   // 6D : forme, stress et confiance reviennent vers leur équilibre
   opponentFatigue: {start: 92, perRound: 6},  // 6D : l'adversaire se fatigue aussi au fil du tournoi
   weekly: true,                               // 6D : un soin et une interview par semaine
-  best: 19, points: SELECTIVE_POINTS          // 6E : 19 meilleurs résultats, barème S
+  best: 19, points: SELECTIVE_POINTS,         // 6E : 19 meilleurs résultats, barème S
+  minor: true, serverDraw: true               // Lot 7 : petit effet des neuf qualités, premier serveur tiré au sort
 };
 
 /** Applique à `rules` ce que cette carrière doit suivre. Rend vrai la semaine où les nouvelles règles commencent. */
