@@ -8,6 +8,13 @@ const S = {
   E2: c => { Object.assign(c.entry, {'WTT Contender 50': 100, 'WTT Contender 75': 80, 'WTT Contender 100': 60}); },
   F: c => { Object.assign(c.field ||= {}, {'WTT Contender 50': [90, 260, 360], 'WTT Contender 75': [60, 190, 280], 'WTT Contender 100': [35, 140, 220]}); },
   K: c => { c.quota = 4; },
-  V: c => { Object.assign(c.field ||= {}, {'WTT 250': [5, 75, 120], 'WTT 500': [1, 50, 90]}); }
+  V: c => { Object.assign(c.field ||= {}, {'WTT 250': [5, 75, 120], 'WTT 500': [1, 50, 90]}); },
+  // Deuxième partie
+  V2: c => { Object.assign(c.field ||= {}, {'WTT 250': [7, 82, 130], 'WTT 500': [1, 57, 100]}); },
+  K8: c => { c.quota = 8; },
+  O: c => { c.same = true; },
+  N: c => { c.night = 1.5; }, N3: c => { c.night = 3; },
+  N1: c => { c.night = .8; }, T: c => { for (const l of ['WTT Futures 15', 'WTT Futures 25']) c.points[l] = Object.fromEntries(Object.entries(c.points[l]).map(([k, v]) => [k, Math.max(1, Math.round(v * .85))])); },
+  P: c => { c.staff = .7; }, P5: c => { c.staff = .5; }
 };
 export const ajuster = (conf, nom) => { conf.points = structuredClone(conf.points); conf.entry = {...conf.entry}; for (const x of nom.split('+').slice(1)) { if (!S[x]) throw Error(x); S[x](conf); } };

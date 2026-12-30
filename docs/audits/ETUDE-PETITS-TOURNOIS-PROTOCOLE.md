@@ -102,3 +102,14 @@ N et P agissent sur la force du joueur en match. Ils ne sont essayés que dans l
 5. **Carrières existantes :** graines 901 à 903.
 
 En plus des critères, pour information : bilans négatifs dans le Top 100 de tous les profils, et part du hasard dans l'écart grands / petits tournois.
+
+## Exploration de la deuxième partie (écrite après 52 essais courts, avant ses calculs)
+
+Contrôle réussi : résultat identique à la première confirmation. Constats, sur deux carrières par réglage :
+- **O** aide partout : cas de référence jamais mieux que 102e, moins de bilans négatifs, écart grands / petits plus net.
+- **K8** n'apporte rien : abandonné.
+- **N** remonte les joueurs mal gérés de 88 % à 94 % de l'attendu, mais les classe mieux. Une dose plus faible, **N1** (0,8 par jour), est essayée. **N3** est inutile.
+- **P** ramène le joueur bien géré de 114 % à 107 %. **P5** n'apporte presque rien de plus.
+- **T**, nouveau : points des Futures réduits de 15 %.
+
+Base **X** = B+C5+D+E. Combinaisons : X+V2+O, X+O+N1+P, X+V2+O+N1+P, X+O+N1+P+T, X+V2+O+N1+P+T, et le jeu actuel A.
