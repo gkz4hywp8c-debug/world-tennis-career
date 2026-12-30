@@ -1551,6 +1551,7 @@ export function advanceWorldDay(state) {
 
 /** Pay sponsor once when due — shared by advanceWorldWeek and rest day week-crossings. */
 export function processSponsorPayment(state, ledgerWeek = state.week) {
+  const ledgerSeason = ledgerWeek > state.week ? state.season - 1 : state.season; // semaine 52 payée en semaine 1
   const p = state.player;
   if (!p?.sponsorContract?.weekly) return false;
   if ((p.sponsorContract.remainingWeeks ?? 1) <= 0) return false;
@@ -1562,10 +1563,10 @@ export function processSponsorPayment(state, ledgerWeek = state.week) {
   p.sponsorContract.remainingWeeks = Math.max(0, (p.sponsorContract.remainingWeeks ?? 1) - 1);
   p.sponsorContract.nextPaymentDayIndex = (p.sponsorContract.nextPaymentDayIndex ?? state.dayIndex) + 7;
   state.financeLedger ||= [];
-  state.financeLedger.unshift({ season: state.season, week: ledgerWeek, type: 'Paiement sponsor hebdomadaire', amount: payment, reason: p.sponsorContract.name });
+  state.financeLedger.unshift({ season: ledgerSeason, week: ledgerWeek, type: 'Paiement sponsor hebdomadaire', amount: payment, reason: p.sponsorContract.name });
   if (p.sponsorContract.remainingWeeks === 0) {
     state.events ||= [];
-    state.events.unshift({ date: `S${state.season} · S${ledgerWeek}`, text: `Fin du contrat sponsor ${p.sponsorContract.name}. Vous pouvez négocier un renouvellement.` });
+    state.events.unshift({ date: `S${ledgerSeason} · S${ledgerWeek}`, text: `Fin du contrat sponsor ${p.sponsorContract.name}. Vous pouvez négocier un renouvellement.` });
   }
   return true;
 }
@@ -1573,7 +1574,8 @@ export function processSponsorPayment(state, ledgerWeek = state.week) {
 // Le joueur fait avancer sa carrière par blocs d'une semaine ; la simulation interne conserve les journées pour les points WTT et la fatigue.
 export function advanceWorldWeek(state) {
   const startWeek = state.week || 1;
-  state._weekStartSeason = state.season || 1;
+  const startSeason = state.season || 1; // la semaine 52 se termine dans la saison suivante
+  state._weekStartSeason = startSeason;
   const results = [];
   for (let i = 0; i < 7; i++) {
     const result = advanceWorldDay(state);
@@ -1598,7 +1600,7 @@ export function advanceWorldWeek(state) {
   // Déplacement international uniquement si un tournoi est réellement actif.
   if (state.activeTournament?.country && state.activeTournament.country !== state.travel.lastCountry) {
     const cost = 180 + Math.min(420, Math.round((state.activeTournament.travelDistance || 1) * 35));
-    p.money -= cost; state.financeLedger.unshift({season:state.season,week:startWeek,type:'Déplacement',amount:-cost,reason:`Voyage vers ${state.activeTournament.country}`});
+    p.money -= cost; state.financeLedger.unshift({season:startSeason,week:startWeek,type:'Déplacement',amount:-cost,reason:`Voyage vers ${state.activeTournament.country}`});
     state.travel.lastCountry = state.activeTournament.country; state.travel.consecutiveWeeksAway++;
   }
   // Imprévus : un seul événement au maximum, en moyenne toutes les 7 à 10 semaines.
@@ -1621,19 +1623,19 @@ export function advanceWorldWeek(state) {
       p.form=clamp(p.form-2,10,95); p.confidence=clamp((p.confidence||50)-1,10,95);
     } else if (eventRoll < .70) {
       surprise={type:'Prime partenaire',text:'Un partenaire local accorde une prime ponctuelle de 150 €.',choice:'bonus'};
-      p.money=(p.money||0)+150; state.financeLedger.unshift({season:state.season,week:startWeek,type:'Prime',amount:150,reason:'Partenaire local'});
+      p.money=(p.money||0)+150; state.financeLedger.unshift({season:startSeason,week:startWeek,type:'Prime',amount:150,reason:'Partenaire local'});
     } else if (eventRoll < .86) {
       surprise={type:'Contretemps de voyage',text:'Un léger retard de transport fatigue un peu le joueur, sans annuler le tournoi.',choice:'travel'};
       p.energy=clamp(p.energy-3,0,100);
     } else if (p.sponsorContract) {
       surprise={type:'Visibilité sponsor',text:'Une bonne exposition médiatique déclenche un bonus de 100 €.',choice:'sponsor'};
-      p.money=(p.money||0)+100; state.financeLedger.unshift({season:state.season,week:startWeek,type:'Bonus sponsor',amount:100,reason:p.sponsorContract.name});
+      p.money=(p.money||0)+100; state.financeLedger.unshift({season:startSeason,week:startWeek,type:'Bonus sponsor',amount:100,reason:p.sponsorContract.name});
     }
     if (surprise) state.eventCooldownUntil = startWeek + 3;
   }
   if (surprise) {
-    const item={...surprise,season:state.season,week:startWeek}; state.randomEvents.unshift(item); state.randomEvents=state.randomEvents.slice(0,40);
-    state.events ||= []; state.events.unshift({date:`S${state.season} · S${startWeek}`,text:`Imprévu — ${surprise.type} : ${surprise.text}`});
+    const item={...surprise,season:startSeason,week:startWeek}; state.randomEvents.unshift(item); state.randomEvents=state.randomEvents.slice(0,40);
+    state.events ||= []; state.events.unshift({date:`S${startSeason} · S${startWeek}`,text:`Imprévu — ${surprise.type} : ${surprise.text}`});
   }
   // Objectifs saisonniers et de carrière persistants.
   state.seasonObjectives ||= createSeasonObjectives(state.season||1);
