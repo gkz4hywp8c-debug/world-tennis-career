@@ -59,3 +59,25 @@ Sur la graine 21, aucune combinaison ne remplit les cinq critères. Deux règles
 
 - **S+3E+R2+L3+P2** : adversaires un peu plus relevés avec la progression lente ;
 - **S+3E+R+L+P2** et **S+3E+R2+L+P2** : accès L, le plus strict, déjà défini dans l'étude 3B + S (Futures 15 avant #200, Futures 25 avant #150, Contender 50, 75 et 100 avant #80, #60 et #40).
+
+## Choix pour la confirmation (écrit avant tout calcul de confirmation)
+
+**Résultat de l'exploration :** aucune combinaison ne remplit les cinq critères. Deux résistent toujours :
+- critère 3, pour le niveau 65 seulement : limité aux petits tournois, il garde 10 à 45 places d'avance en début de carrière ;
+- critère 4 : les joueurs de niveau 80 et 85 gagnent bien plus de matchs qu'aujourd'hui.
+
+**Combinaisons confirmées**, sur 30 saisons et les graines neuves 201 à 205 :
+
+| Combinaison | Raison |
+|---|---|
+| A, le jeu actuel | Référence |
+| **S+3E+R2+L3+P2** | La plus proche des critères : critères 1, 2 et 5 remplis, plus petite hausse des victoires |
+| S+3E+R+L3+P2 | La même avec des adversaires un peu moins forts |
+| S+3E+R+P2 | La même sans fermer les petits tournois |
+| S+3E+R2+L3+P2+Q9 | La première, plus les deux règles du lot 7 |
+
+Les accès les plus stricts (L) sont écartés : sur la graine 21, ils font échouer le critère 1.
+
+**Banc :** la confirmation ne se fait plus sur une copie bricolée, mais sur le vrai code des lots 4 à 11, règles allumées (`copie-vrai.py`, `carriere-vrai.mjs`). Il contient les reprises du contre-audit (CA-01, CA-02 et CA-06), absentes de l'exploration. Les résultats des deux étapes ne se comparent donc pas au match près.
+
+Les critères ne changent pas.
