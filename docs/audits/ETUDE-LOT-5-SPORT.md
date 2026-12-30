@@ -55,7 +55,17 @@ Toutes les combinaisons contiennent le barème S (expérimental), la condition p
 
 ## Si une carrière existante passait aux nouvelles règles
 
-REPRISE_ICI
+Même carrière, même hasard jusqu'à la saison 5. Trois graines par profil, réglage écrit dans le jeu (lot 7 compris).
+
+| Profil | Rang, fin de saison 5 | Rang après une saison de nouvelles règles | Rang en saison 12 | Rang en saison 12 avec les règles actuelles |
+|---|---|---|---|---|
+| Débutant bien géré | 370, 411, 423 | 118, 118, 119 | 92, 65, 71 | 16, 20, 411 |
+| Débutant moyen | 412, 348, 381 | 187, 249, 179 | 102, 86, 93 | 453, 17, 18 |
+| **Niveau 65** | **30, 23, 29** | **119, 118, 112** | 79, 70, 60 | 21, 18, 21 |
+| Niveau 80 | 22, 29, 26 | 44, 42, 43 | 16, 19, 17 | 20, 17, 16 |
+| Niveau 85 | 19, 24, 23 | 21, 22, 24 | 16, 11, 10 | 17, 16, 18 |
+
+**Attention :** un joueur de niveau 65 classé vers le 25e rang tomberait vers le 115e en une saison. Son classement actuel est artificiel, mais le propriétaire de la carrière verrait une forte chute. Aucune carrière n'a été perdue ni bloquée.
 
 ## Vos choix
 

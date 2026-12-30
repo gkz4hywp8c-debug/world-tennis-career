@@ -39,6 +39,7 @@ Réglage écrit dans le jeu, comparé au jeu actuel sur 30 saisons et 5 graines 
 - **L'argent devient encore plus abondant** : après 30 saisons, un joueur de niveau 85 a 84 M€ au lieu de 38 M€.
 - **La fin de carrière est plus dure** : à 47 ans, un très bon joueur est redescendu entre le 20e et le 60e rang.
 - **Moins de tournois en fin d'année** pour les 80 premiers : il en reste au moins 34 semaines sur 52.
+- **Chute visible pour certaines carrières existantes** : un joueur de niveau 65 classé vers le 25e rang passerait vers le 115e en une saison.
 - **Pas de retour simple** une fois une saison commencée avec les nouvelles règles.
 
 **Tests :** `lot6-regles.test.mjs` (14).

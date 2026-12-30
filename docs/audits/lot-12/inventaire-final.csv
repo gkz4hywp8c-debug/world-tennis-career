@@ -1,35 +1,35 @@
 Identifiant;Ancien nom;Description;Priorité;Version d’origine;Lot responsable;État réel;Contre-audit;Fichiers concernés;Test de validation
 WTC-001;B01;Points et tours faux dans les tableaux de 48 et 96 joueurs;P1;V10.2.0;2;Corrigé et validé;validé;src/engine.js, src/app.js;lot2-tournois : B01
-WTC-002;B02 = L01;Forme des adversaires bloquée à 95;P1;V9.0.3.3 ou avant;6D;Corrigé, règle éteinte;toujours ouvert;src/engine.js;lot6-regles : 6D forme
+WTC-002;B02 = L01;Forme des adversaires bloquée à 95;P1;V9.0.3.3 ou avant;6D;Correction prête, éteinte;toujours ouvert;src/engine.js;lot6-regles : 6D forme
 WTC-003;B03;Le circuit perd son niveau après 15 à 20 saisons;P1;V10.2.0;2;Corrigé et validé;validé;src/engine.js;lot2-circuit : B03
 WTC-004;B04;Les imprévus disparaissent après la première saison;P2;V9.0.3.3 ou avant;1;Corrigé et validé;validé;src/engine.js;lot1-corrections : B04
 WTC-005;B05;Passer la semaine abandonne le tournoi sans prévenir;P2;"Non mesurée ; présente en V10.5.7";1;Corrigé et validé;validé;src/app.js;lot1-corrections : B05
 WTC-006;B06;Points comptés deux fois pendant une semaine;P2;V9.0.3.3 ou avant;1;Corrigé et validé;validé;src/engine.js;lot1-corrections : B06
 WTC-007;B07 = L02, affichage;Stress jamais affiché;P2;V9.0.3.3 ou avant;3A;Corrigé et validé;affichage validé;src/app.js, src/career-status.js;lot3a-clarte : A1
-WTC-008;B07 = L02, récupération;Stress qui ne redescend pas tout seul;P1;V9.0.3.3 ou avant;6D;Corrigé, règle éteinte;aucune baisse naturelle en 20 semaines;src/engine.js, src/app.js;lot6-regles : 6D stress
+WTC-008;B07 = L02, récupération;Stress qui ne redescend pas tout seul;P1;V9.0.3.3 ou avant;6D;Correction prête, éteinte;aucune baisse naturelle en 20 semaines;src/engine.js, src/app.js;lot6-regles : 6D stress
 WTC-009;B08;Rang des recrues lu dans leur identifiant;P2;V9.0.3.3 ou avant;2;Corrigé et validé;validé;src/engine.js;lot2-circuit : B08
 WTC-010;B09;Wild cards sans rapport avec le classement;P2;V10.0.4;2;Corrigé et validé;validé;src/engine.js, src/app.js;lot2-semaine : B09
 WTC-011;B10;Repos possible en plein match, sans contrepartie entre les tours;P2;V9.0.3.3 ou avant;2;Corrigé et validé;validé;src/app.js;lot2-semaine : B10
-WTC-012;B11 = L07;Soins de récupération illimités;P2;V9.0.3.3 ou avant;6D;Corrigé, règle éteinte;toujours ouvert;src/app.js;lot6-regles : 6D soin
+WTC-012;B11 = L07;Soins de récupération illimités;P2;V9.0.3.3 ou avant;6D;Correction prête, éteinte;toujours ouvert;src/app.js;lot6-regles : 6D soin
 WTC-013;B12;Mentions légales vides, hébergeur inexact;P2;V10.2.0;11;Partiel;toujours ouvert;src/app.js;"lot11-preparation : B12 ; nom et contact de l’éditeur à fournir"
 WTC-014;B13 = L10, affichage;Effets des interviews non annoncés;P3;V9.0.3.3 ou avant;3A;Corrigé et validé;effets annoncés justes, 6 cas sur 6;src/app.js;lot3a-clarte : L10
-WTC-015;B13 = L10, limite;Interviews illimitées;P3;V9.0.3.3 ou avant;6D;Corrigé, règle éteinte;15 interviews acceptées la même semaine;src/app.js;lot6-regles : 6D interview
+WTC-015;B13 = L10, limite;Interviews illimitées;P3;V9.0.3.3 ou avant;6D;Correction prête, éteinte;15 interviews acceptées la même semaine;src/app.js;lot6-regles : 6D interview
 WTC-016;B14;Compétition par équipes comptée comme titre individuel;P3;V10.2.0;1;Corrigé et validé;validé;src/app.js, src/career-memory.js;lot1-corrections : B14
 WTC-017;B15;Statistiques indoor toujours à zéro;P3;V10.0.4;1;Corrigé et validé;validé;src/engine.js, src/app.js;lot1-corrections : B15
 WTC-018;B16;Deux champions pour un même tournoi;P3;"Non mesurée ; présente en V10.5.7";2;Corrigé;"cas courant corrigé ; reste CA-01";src/engine.js;lot4-contre-audit : CA-01
-WTC-019;B17 = L13;Le joueur sert toujours en premier;P3;V9.0.3.3 ou avant;7;Corrigé, règle éteinte;toujours ouvert;src/engine.js;lot7-qualites : L13
+WTC-019;B17 = L13;Le joueur sert toujours en premier;P3;V9.0.3.3 ou avant;7;Correction prête, éteinte;toujours ouvert;src/engine.js;lot7-qualites : L13
 WTC-020;B18 = L14;Contrastes faibles, textes trop petits, boutons d'XP serrés;P3;"Non mesurée ; présente en V10.5.7";3A;Corrigé;"pages corrigées ; reste CA-05";styles.css;Mesure dans Chromium + lot4-contre-audit : CA-05
 WTC-021;B19;Mauvaise saison dans le journal en semaine 52;P4;"Non mesurée ; présente en V10.5.7";1;Corrigé;"journal et sponsor justes ; reste CA-07";src/app.js;lot4-contre-audit : CA-07
 WTC-022;B20;Tournois simulés appelés « matchs »;P4;V9.0.3.3 ou avant;1;Corrigé et validé;validé;src/engine.js, src/app.js;lot1-corrections : B20
 WTC-023;B21;Fautes de texte (« prospèrent », « AMBRIANCE »);P4;V10.4.0 pour « AMBRIANCE »;1;Corrigé et validé;validé;src/engine.js, src/match-screen.js;lot1-corrections : B21
 WTC-024;B22;Image de partage introuvable;P4;V10.0.4;1;Corrigé et validé;validé;index.html;lot1-corrections : B22
 WTC-025;B23;README dépassé;P4;V10.5.7;1;Corrigé et validé;validé;README.md;lot1-corrections : B23
-WTC-026;L03;Confiance qui ne se rétablit pas;P2;V9.0.3.3 ou avant;6D;Corrigé, règle éteinte;toujours ouvert;src/engine.js;lot6-regles : 6D confiance
-WTC-027;L04 / D6;Neuf qualités vendues en XP sans effet en match;P2;V9.0.3.3 ou avant;7;Corrigé, règle éteinte;toujours ouvert;src/engine.js, src/app.js;lot7-qualites : L04
+WTC-026;L03;Confiance qui ne se rétablit pas;P2;V9.0.3.3 ou avant;6D;Correction prête, éteinte;toujours ouvert;src/engine.js;lot6-regles : 6D confiance
+WTC-027;L04 / D6;Neuf qualités vendues en XP sans effet en match;P2;V9.0.3.3 ou avant;7;Correction prête, éteinte;toujours ouvert;src/engine.js, src/app.js;lot7-qualites : L04
 WTC-028;L05;L'accueil montre la fatigue, sans effet en match, et pas l'énergie;P2;V9.0.3.3 ou avant;3A;Corrigé et validé;validé;src/app.js;lot3a-clarte : L05
 WTC-029;L06;Courbe de classement ancienne et inversée;P2;V9.0.3.3 ou avant;3A;Corrigé et validé;validé;src/app.js;lot3a-clarte : L06
 WTC-030;L08;Objectifs Top 100 et Top 10 qui se décochent;P3;"Non mesurée ; présente en V10.5.7";3A;Corrigé et validé;validé;src/app.js;lot3a-clarte : L08
-WTC-031;L09;Stress de 0 qui remonte à 17 après une victoire;P3;V9.0.3.3 ou avant;6D;Corrigé, règle éteinte;toujours ouvert;src/app.js;lot6-regles : 6D
+WTC-031;L09;Stress de 0 qui remonte à 17 après une victoire;P3;V9.0.3.3 ou avant;6D;Correction prête, éteinte;toujours ouvert;src/app.js;lot6-regles : 6D
 WTC-032;L11;Les boutons Repos ne disent pas qu'ils réduisent le stress;P3;"Non mesurée ; présente en V10.5.7";3A;Corrigé;"stress exact ; reste CA-03";src/app.js;lot4-contre-audit : CA-03
 WTC-033;L12;Objectifs et primes identiques à chaque saison;P3;V9.0.3.3 ou avant;9;Corrigé;toujours ouvert;src/engine.js;lot9-saison
 WTC-034;« B02 » du lot 2;"Points simulés absents de la Race ; WTT Finals avec de mauvais qualifiés";P2;"Non mesurée ; présente en V10.5.7";2;Corrigé et validé;écart médian Race et classement de 101 à 0;src/engine.js;lot2-circuit : B02
@@ -40,19 +40,19 @@ WTC-038;A3 (lot 3);Points à défendre calculés mais jamais montrés;P3;"Non me
 WTC-039;A6 / A10;Pages Statistiques, Race et Rivalités démesurées;P3;"Non mesurée ; présente en V10.5.7";3A;Corrigé et validé;validé;src/app.js;lot3a-clarte : A6
 WTC-040;R1, R2 / R03;Données effaçables par Safari, aucun rappel d'export;P2;"Non mesurée ; présente en V10.5.7";3A, 11;Partiel;validé;src/app.js;"lot3a-clarte ; essai iPhone manquant"
 WTC-041;R01;Publication possible sans tests réussis;P2;"Non mesurée ; présente en V10.5.7";1;Corrigé et validé;validé;.github/workflows/deploy-v10.5.5.yml;lot1-corrections : R01
-WTC-042;T1;WTT 250 et plus : adversaires choisis près du niveau du joueur;P2;V9.0.3.3 ou avant;5, 6A;Corrigé, règle éteinte;;src/engine.js;lot6-regles : 6A
-WTC-043;T2;Futures et Contender : niveau des adversaires plafonné;P2;V10.4.0;5, 6A;Corrigé, règle éteinte;;src/engine.js;lot6-regles : 6A
-WTC-044;T3;Autres matchs du tableau presque à pile ou face;P3;V9.0.3.3 ou avant;5, 6A;Corrigé, règle éteinte;;src/app.js;lot6-regles : 6A
+WTC-042;T1;WTT 250 et plus : adversaires choisis près du niveau du joueur;P2;V9.0.3.3 ou avant;5, 6A;Correction prête, éteinte;;src/engine.js;lot6-regles : 6A
+WTC-043;T2;Futures et Contender : niveau des adversaires plafonné;P2;V10.4.0;5, 6A;Correction prête, éteinte;;src/engine.js;lot6-regles : 6A
+WTC-044;T3;Autres matchs du tableau presque à pile ou face;P3;V9.0.3.3 ou avant;5, 6A;Correction prête, éteinte;;src/app.js;lot6-regles : 6A
 WTC-045;T4;Tableau affiché et circuit simulé calculés séparément;P3;"Non mesurée ; présente en V10.5.7";5, 6A;Ouvert, accepté;;src/engine.js, src/app.js;Deux calculs gardés : les réunir changerait tout le circuit, à étudier à part
 WTC-046;T5;Points des adversaires moyens soutenus artificiellement;P3;V10.4.0;5, 6A;Ouvert, accepté;;src/engine.js;Étude D7, limite 3 : le réduire ne suffit pas, gardé tel quel
-WTC-047;T6;Petits tournois trop rentables pour les bien classés;P2;"Non mesurée ; présente en V10.5.7";5, 6B;Corrigé, règle éteinte;;src/engine.js;lot6-regles : 6B
+WTC-047;T6;Petits tournois trop rentables pour les bien classés;P2;"Non mesurée ; présente en V10.5.7";5, 6B;Correction prête, éteinte;;src/engine.js;lot6-regles : 6B
 WTC-048;T7;Le tournoi conseillé peut mener à des qualifications à 0 point;P3;"Non mesurée ; présente en V10.5.7";5, 6B;Corrigé;;src/app.js;lot11-preparation : T7
-WTC-049;T8;Joueur sans vrai déclin, qui finit au-dessus de tout le circuit;P2;"Non mesurée ; présente en V10.5.7";5, 6C;Corrigé, règle éteinte;;src/engine.js, src/app.js;lot6-regles : 6C
-WTC-050;T9 = E2;La fatigue du joueur compte, celle de l'adversaire non;P2;"Non mesurée ; présente en V10.5.7";5, 6D;Corrigé, règle éteinte;;src/engine.js;lot6-regles : 6D fatigue adverse
-WTC-051;T10 = E3;Presque aucun frein à jouer toutes les semaines;P3;"Non mesurée ; présente en V10.5.7";5, 6D;Corrigé, règle éteinte;;src/engine.js;Étude du lot 5
-WTC-052;T11;Repos refusé à 100 % d'énergie, même avec un stress élevé;P3;"Non mesurée ; présente en V10.5.7";6D;Corrigé, règle éteinte;;src/app.js;lot6-regles : 6D repos
-WTC-053;T12 = E1 / D7;Les défaites d'entrée font le classement;P2;"Non mesurée ; présente en V10.5.7";5, 6E;Corrigé, règle éteinte;;src/engine.js;lot6-regles : 6E
-WTC-054;T13;WTT Finals : 405 points sans gagner un match;P3;"Non mesurée ; présente en V10.5.7";5, 6E;Corrigé, règle éteinte;;src/engine.js;lot6-regles : 6E
+WTC-049;T8;Joueur sans vrai déclin, qui finit au-dessus de tout le circuit;P2;"Non mesurée ; présente en V10.5.7";5, 6C;Correction prête, éteinte;;src/engine.js, src/app.js;lot6-regles : 6C
+WTC-050;T9 = E2;La fatigue du joueur compte, celle de l'adversaire non;P2;"Non mesurée ; présente en V10.5.7";5, 6D;Correction prête, éteinte;;src/engine.js;lot6-regles : 6D fatigue adverse
+WTC-051;T10 = E3;Presque aucun frein à jouer toutes les semaines;P3;"Non mesurée ; présente en V10.5.7";5, 6D;Correction prête, éteinte;;src/engine.js;Étude du lot 5
+WTC-052;T11;Repos refusé à 100 % d'énergie, même avec un stress élevé;P3;"Non mesurée ; présente en V10.5.7";6D;Correction prête, éteinte;;src/app.js;lot6-regles : 6D repos
+WTC-053;T12 = E1 / D7;Les défaites d'entrée font le classement;P2;"Non mesurée ; présente en V10.5.7";5, 6E;Correction prête, éteinte;;src/engine.js;lot6-regles : 6E
+WTC-054;T13;WTT Finals : 405 points sans gagner un match;P3;"Non mesurée ; présente en V10.5.7";5, 6E;Correction prête, éteinte;;src/engine.js;lot6-regles : 6E
 WTC-055;T14;Argent très abondant;P3;"Non mesurée ; présente en V10.5.7";5, 6E;Ouvert, accepté;;src/engine.js, src/app.js;Décision D11 : les primes sont conservées
 WTC-056;E4;Carrières très instables d'une partie à l'autre;P3;"Non mesurée ; présente en V10.5.7";5;Ouvert, accepté;;src/engine.js;Étude du lot 5
 WTC-057;NOVA V10.5.4 n° 3;Menu « Plus » : « Restaurer avant-import » et « Nouvelle carrière » sortent de l'écran, sous la barre du bas;P3;V10.5.3 ou avant;4;Corrigé;reproduit pour le lot 4;index.html, styles.css;lot4-technique
