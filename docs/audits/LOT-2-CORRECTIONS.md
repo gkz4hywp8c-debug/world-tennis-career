@@ -10,8 +10,8 @@
 
 | Contrôle | Résultat |
 |---|---|
-| Suite complète, clone neuf | **543 réussis sur 543** |
-| Tests ajoutés | 80, dont 33 pour les primes |
+| Suite complète, clone neuf | **573 réussis sur 573** |
+| Tests ajoutés | 110, dont 33 pour les primes et 30 pour la finalisation |
 | Probabilités de match | **identiques** : même empreinte sur 3 600 matchs, à chaque étape |
 | Circuit sur 30 saisons | stable avec 3 graines simulées, et 4 dans les tests |
 | Anciennes carrières | 23 rouvertes ; seule la date limite d'une invitation en cours est ajoutée |
@@ -37,6 +37,8 @@
 | `f4cb2be` | Primes — un match ne peut être payé qu'une fois |
 | `8f58157` | Primes — montants par tour des Contender, et tests |
 | `8194354` | Primes — barème WTT 1000 |
+| `a5ad674` | Finaliste en double |
+| `509e999` | Matchs numérotés : aucun paiement en double après restauration |
 
 Fichiers du jeu modifiés : `engine.js`, `app.js`, `save-guard.js`.
 
@@ -93,6 +95,7 @@ Le rang d'une recrue était lu dans les chiffres de son identifiant. Il dépend 
 ### B16 — Doubles champions
 - Si le joueur gagne un tournoi, il en est le seul champion. Les adversaires se partagent les places suivantes.
 - Si son tournoi dure encore le 7e jour, le résultat du circuit attend sa sortie.
+- **Finalisation :** la même règle vaut pour toutes les places. Finale perdue : le joueur est le seul finaliste et son vainqueur est le champion. Détail dans [LOT-2-FINALISATION.md](LOT-2-FINALISATION.md).
 
 ### B03 — Niveau du circuit
 - Chaque recrue reçoit un potentiel : les places laissées vides dans la courbe de niveau d'origine.
@@ -213,7 +216,7 @@ Mêmes 20 carrières et mêmes graines que dans l'étude, rejouées avec le code
 - **Abandon et repos confirmé :** les gains des matchs joués sont gardés, rien n'est ajouté. Abandonner avant le premier match rapporte 0 €.
 - **Forfait :** le jeu n'a pas de forfait distinct. Quitter un tournoi suit la règle de l'abandon.
 - **Reprise et rechargement :** même montant à chaque tour. Si l'application se ferme entre la fin du match et le versement, la prime est versée une seule fois à la reprise.
-- **Versement unique :** la protection reposait sur un drapeau. En le remettant à zéro dans un test, le même match était payé deux fois et le joueur avançait de deux tours. Aucun chemin normal de l'écran n'y menait. L'identifiant du dernier match payé est maintenant enregistré, ce qui bloque aussi les points, l'XP et les statistiques en double.
+- **Versement unique :** la protection reposait sur un drapeau. En le remettant à zéro dans un test, le même match était payé deux fois et le joueur avançait de deux tours. Aucun chemin normal de l'écran n'y menait. Les matchs sont maintenant numérotés et tout numéro déjà payé est clos, même après la restauration d'une ancienne sauvegarde. Cela bloque aussi les points, l'XP et les statistiques en double.
 - **Anciennes carrières :** aucun recalcul. Argent, total des primes, historique, journal financier et archives restent identiques. Un tournoi Contender ou WTT 1000 en cours suit les nouveaux montants à partir du match suivant.
 
 ### Ce qui n'a pas bougé
@@ -251,7 +254,6 @@ Mêmes 20 carrières et mêmes graines que dans l'étude, rejouées avec le code
 ## 7. Risques restants
 
 - **iPhone :** aucun test sur un appareil réel.
-- **Finaliste en double :** si le joueur perd en finale, un adversaire simulé reçoit aussi les points de finaliste. Seuls les doubles champions étaient demandés.
 - **Repos qui change de semaine :** l'historique hebdomadaire et l'imprévu de cette semaine sont sautés, comme avant.
 - **Écart d'un jour entre classement et Race :** un résultat vieux d'un an compte encore le jour anniversaire si l'adversaire n'a pas rejoué. C'est la règle du joueur depuis le lot 1.
 - **Libellé « Wild card » dans les tableaux :** l'entrée automatique des joueurs proches de la limite porte le même nom que l'invitation. Elle n'a pas changé.
