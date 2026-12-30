@@ -26,7 +26,7 @@ const CONTENDER = Object.keys(PRIMES).filter(l => /Contender/.test(l));
 const WTT_1000 = {normal: [13750, 35750, 57750, 99000, 176000, 321750, 541750, 1012000], exempt: [13750, 35750, 77000, 154000, 299750, 519750, 990000]};
 const pay = (engine, level, round, win) => engine.matchPrizeMoney(byLevel(level), {win, roundReached: round});
 /** Total touché par un joueur entré au 1er tour et battu au tour n° `lost` (ou titré si `lost` dépasse la finale). */
-const total = (level, lost) => PRIMES[level].reduce((sum, [, loss, win], i) => sum + (i < lost ? win : i === lost ? loss : 0), 0);
+const total = (level, lost) => PRIMES[level].reduce((sum, [round], i) => sum + (i <= lost ? pay(E, level, round, i < lost) : 0), 0); // montants demandés au jeu, jamais lus dans le tableau
 /** Carrière entrée directement au 1er tour du tableau principal, sans exemption. */
 const inDraw = async level => {
   for (const rank of {'WTT 250': [30, 20], 'WTT 500': [25, 40], 'WTT 1000': [36, 35, 34], Majeur: [90]}[level] || [219, 260, 300, 330, 180]) for (const lvl of [55, 45, 70, 84, 90]) {
@@ -65,7 +65,7 @@ test('Primes — tout le calendrier : pourcentages d’origine inchangés, seul 
 
 test('Primes — WTT 1000 : montants validés, sans et avec exemption, au-dessus du WTT 500 et sous les Majeurs', () => {
   assert.deepEqual(WTT_1000.normal.map((_, i) => total('WTT 1000', i)), WTT_1000.normal);
-  assert.deepEqual(WTT_1000.exempt.map((_, i) => total('WTT 1000', i + 1) - PRIMES['WTT 1000'][0][2]), WTT_1000.exempt);
+  assert.deepEqual(WTT_1000.exempt.map((_, i) => total('WTT 1000', i + 1) - pay(E, 'WTT 1000', 96, true)), WTT_1000.exempt);
   const five = PRIMES['WTT 500'].map((_, i) => total('WTT 500', i)).concat(total('WTT 500', 6)), major = Array.from({length: 8}, (_, i) => total('Majeur', i));
   for (let k = 1; k <= 7; k++) { // k = 1 : titre, 2 : finale, 3 : demi-finale...
     assert.ok(WTT_1000.normal.at(-k) > five.at(-k)); assert.ok(WTT_1000.normal.at(-k) < major.at(-k));

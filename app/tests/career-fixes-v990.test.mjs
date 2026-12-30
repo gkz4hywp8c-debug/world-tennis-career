@@ -101,7 +101,7 @@ test('historique hebdomadaire S1 · S52 avant incrément de saison',()=>{
 test('repos +16% / avance le jour / désactivable à 100%',()=>{
   assert.match(app,/energyGain=d===1\?16:d\*12/);
   assert.match(app,/for\(let i=0;i<d;i\+\+\)\{const weekBefore=state\.week/);
-  assert.match(app,/advanceWorldDay\(state\)/);
+  assert.match(app,/advanceWorldDay\(state,\{hold:i===d-1\}\)/); // lot 4 : le dernier jour laisse le joueur s'inscrire
   assert.match(app,/\+16% énergie · −12 fatigue/);
   assert.match(app,/restWhy\?'disabled'/);
   assert.match(app,/'Service','\+2 niveau','−12% énergie'/);

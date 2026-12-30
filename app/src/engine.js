@@ -1574,7 +1574,7 @@ function playerPlace(state, ev) {
 }
 /** Note la place du joueur à la sortie du tableau principal (round : joueurs en lice à son dernier match). */
 export function recordPlayerRun(state, ev, {won = false, round = 0, rivalId = null} = {}) {
-  state.playerRun = won || round > 0 ? {id: ev.id, season: state.season, place: won ? 0 : Math.max(1, Math.floor(nextRound(round))), rivalId} : null;
+  state.playerRun = won || round > 0 ? {id: ev.id, season: state.season, week: state.week, place: won ? 0 : Math.max(1, Math.floor(nextRound(round))), rivalId} : null;
 }
 
 /**
@@ -1619,8 +1619,31 @@ function awardWorldEvent(state, ev, field, dayIndex) {
   return results;
 }
 
+/** Adversaires affrontés par le joueur cette semaine-là : ils ne peuvent pas avoir joué un autre tournoi. */
+function metThisWeek(state, season, week) {
+  const names = new Set((state.player?.history || []).filter(h => h.season === season && h.week === week).map(h => h.opponent));
+  return names.size ? (state.opponents || []).filter(o => names.has(o.name)).map(o => o.id) : [];
+}
+/** Semaine calculée alors que le joueur pouvait encore s'inscrire : versée à la fin de son tournoi, ou le lendemain. */
+function settleHeldWeek(state) {
+  const held = state.pendingWeek;
+  if (!held) return;
+  state.pendingWeek = null;
+  const season = Math.floor(held.dayIndex / 364) + 1, week = Math.floor((held.dayIndex % 364) / 7) + 1, run = state.playerRun, results = [];
+  const met = new Set([...metThisWeek(state, season, week), run?.season === season && run.week === week ? run.rivalId : null]);
+  for (const {id, order} of held.events) {
+    const ev = (state.tournaments || []).find(t => t.id === id);
+    const field = order.map(o => (state.opponents || []).find(x => x.id === o)).filter(o => o && (id === run?.id || !met.has(o.id)));
+    if (ev && field.length) results.push(...awardWorldEvent(state, ev, field, held.dayIndex));
+  }
+  for (const o of state.opponents || []) o.matchesThisWeek = 0;
+  state.worldResults = [...(state.worldResults || []), ...results];
+  rankPlayers(state.player, state.opponents, state.dayIndex);
+}
+
 /** Verse les résultats du circuit restés en attente parce que le joueur disputait encore le tournoi. */
 export function settleWorldEvent(state) {
+  settleHeldWeek(state);
   const held = state.pendingWorldEvent;
   if (!held) return;
   state.pendingWorldEvent = null;
@@ -1633,7 +1656,8 @@ export function settleWorldEvent(state) {
   rankPlayers(state.player, state.opponents, state.dayIndex);
 }
 
-export function advanceWorldDay(state) {
+/** hold : le joueur s'arrête ce jour-là et peut encore s'inscrire ; les résultats de la semaine attendent donc son choix. */
+export function advanceWorldDay(state, {hold = false} = {}) {
   settleWorldEvent(state);
   state.dayIndex ??= 0;
   state.dayOfYear ??= ((state.dayIndex % 365) + 1);
@@ -1683,9 +1707,10 @@ export function advanceWorldDay(state) {
       .sort((a, b) => (b.points || 0) - (a.points || 0) || String(a.id).localeCompare(String(b.id)));
     const played = new Set();
     // Une semaine, un seul tournoi : les adversaires encore face au joueur, et son dernier vainqueur, ne jouent pas ailleurs.
-    const mine = state.lastTournamentWeek === week && state.lastTournamentSeason === state.season ? state.activeTournament : null;
+    const playing = state.lastTournamentWeek === week && state.lastTournamentSeason === state.season, held = [];
+    const mine = playing ? state.activeTournament : null;
     const own = mine?.id ?? (state.playerRun?.season === state.season ? state.playerRun.id : null);
-    const busy = new Set(mine ? (mine.draw?.bracket || []).flatMap(m => m.players) : [state.playerRun?.rivalId]);
+    const busy = new Set(playing ? [...(mine?.draw?.bracket || []).flatMap(m => m.players), mine ? null : state.playerRun?.rivalId, ...metThisWeek(state, state.season, week)] : []);
     const seed = state.dayIndex * 7919 + week * 104729;
     const random = (n) => { const x = Math.sin(seed + n * 127.1) * 43758.5453; return x - Math.floor(x); };
     for (const ev of weekEvents) {
@@ -1722,9 +1747,11 @@ export function advanceWorldDay(state) {
       // Tournoi que le joueur dispute encore : résultats du circuit en attente jusqu'à sa sortie (settleWorldEvent).
       if (state.activeTournament?.id === ev.id && state.lastTournamentWeek === week && state.lastTournamentSeason === state.season)
         state.pendingWorldEvent = { id: ev.id, dayIndex: state.dayIndex, order: ordered.map(o => o.id) };
+      else if (hold && !playing) held.push({id: ev.id, order: ordered.map(o => o.id)});
       else results.push(...awardWorldEvent(state, ev, ordered, state.dayIndex));
       ev.worldMatches = (ev.worldMatches || 0) + 1;
     }
+    if (held.length) state.pendingWeek = {dayIndex: state.dayIndex, events: held};
     for (const o of state.opponents) o.matchesThisWeek = 0;
   }
   for (const entity of [state.player, ...state.opponents]) {
@@ -1735,7 +1762,9 @@ export function advanceWorldDay(state) {
   // so 52-week expiry cannot flatten #100–#450 into a point pancake.
   // Recrues (opp-s4-n6) : leur place se lit dans leur niveau, jamais dans les chiffres de leur identifiant.
   const byLevel = new Map([...(state.opponents || [])].sort((a, b) => (b.level || 0) - (a.level || 0)).map((o, i) => [o.id, i]));
+  const waiting = new Set((state.pendingWeek?.events || []).flatMap(e => e.order)); // leurs points arrivent : pas de soutien avant
   for (const o of state.opponents || []) {
+    if (waiting.has(o.id)) continue;
     const idx = /^opp-s\d/.test(o.id) ? byLevel.get(o.id) : Number(String(o.id || '').replace(/\D/g, ''));
     if (!Number.isFinite(idx) || idx < 39 || idx > 499) continue;
     const target = pointsAtRank(idx + 1);

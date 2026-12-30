@@ -4,8 +4,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {makeStorage, openTab, career, seeded} from './helpers/browser.mjs';
 import {encodeSave} from '../src/save-codec.js';
-import {buildCareerState, pickEvent, playTournament, withSeededMathRandom} from './helpers/progression-snapshot.mjs';
+import {simulatorNow} from './helpers/progression-snapshot.mjs';
 import {rankPlayers, rankingPoints, seasonRacePoints, raceLeaderboard, advanceWorldWeek, grantRacePoints, makePlayer, makeOpponent, racePointsForFinish} from '../src/engine.js';
+
+/** Le moteur actuel, jamais une ancienne version (contre-audit, CA-09). */
+const {buildCareerState, pickEvent, playTournament, withSeededMathRandom} = simulatorNow;
 
 /** rankPlayers tel qu'en V10.5.5 (recherche Array.find), sauf le départage : depuis le lot 4, rang précédent puis identifiant, jamais le nom. */
 function reference(player, opponents, dayIndex = 0) {

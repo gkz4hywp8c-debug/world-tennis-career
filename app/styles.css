@@ -1965,3 +1965,10 @@ main:focus{outline:none}
   .top-nav .brand.compact b,.season-chip,.primary-nav .nav-icon{display:none}
   .primary-nav button{padding:10px 9px}
 }
+
+/* Lot 4 — reprises du contre-audit : écran de match et baisse de rang lisibles, textes à 11 px au moins */
+body.view-match .moments-btn,body.view-match .moments-btn.on,body.view-match .finish-btn,body.view-match .finish-btn span,body.view-match .finish-btn .btn-svg,
+body.view-match .coach-actions .primary,body.view-match .coach-actions button[data-coach="skip"],
+body.view-match .coach-plans .plan-btn.on,body.view-match .coach-plans .plan-btn.on .plan-ico,body.view-match .coach-plans .plan-btn.on .plan-label{color:#07111f!important;text-shadow:none!important}
+.rk.you i.down,.rk-you i.down,.rk .you i.down{color:#ffd0c2!important}
+.mobile-nav small,.primary-nav small,.icon-btn.cam-toggle{font-size:11px!important}

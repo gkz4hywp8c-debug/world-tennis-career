@@ -155,7 +155,7 @@ export const LOT2 = [
   // fin lot 2
 ];
 
-/** Lot 4 : noms des nouvelles recrues, et départage des égalités de points sans le nom. Aucun calcul de match, aucun tirage au sort. */
+/** Lot 4 : noms des recrues, égalités de points sans le nom, et reprises du contre-audit sur le circuit. Aucun calcul de match, aucun tirage au sort. */
 export const LOT4 = [
   ["Départage",
     "/** Égalité de points : celui qui était devant le reste, puis l'identifiant tranche. Le nom ne compte jamais. */\nconst breakTie = (a, b) => (Number(a.ranking) || 9999) - (Number(b.ranking) || 9999) || (String(a.id) < String(b.id) ? -1 : String(a.id) > String(b.id) ? 1 : 0);\nexport function rankPlayers(player, opponents, dayIndex = 0) {\n  const all = [{id:player.id,name:`${player.firstName} ${player.lastName}`,points:rankingPoints(player,dayIndex),ranking:player.ranking,player:true},\n    ...opponents.map(o=>({id:o.id,name:o.name,points:rankingPoints(o,dayIndex),ranking:o.ranking,player:false}))];\n  all.sort((a,b)=>b.points-a.points || breakTie(a,b));\n  for (const entry of all) delete entry.ranking;\n",
@@ -172,6 +172,27 @@ export const LOT4 = [
   ["N1",
     "    usedNames.add(neo.name);\n    neo.name = recruitName(Number(state.season) || 1, nextIdx, takenNames) || neo.name;\n    takenNames.add(neo.name);\n",
     "    usedNames.add(neo.name);\n"],
+  ["CA-01",
+    "/** Adversaires affrontés par le joueur cette semaine-là : ils ne peuvent pas avoir joué un autre tournoi. */\nfunction metThisWeek(state, season, week) {\n  const names = new Set((state.player?.history || []).filter(h => h.season === season && h.week === week).map(h => h.opponent));\n  return names.size ? (state.opponents || []).filter(o => names.has(o.name)).map(o => o.id) : [];\n}\n/** Semaine calculée alors que le joueur pouvait encore s'inscrire : versée à la fin de son tournoi, ou le lendemain. */\nfunction settleHeldWeek(state) {\n  const held = state.pendingWeek;\n  if (!held) return;\n  state.pendingWeek = null;\n  const season = Math.floor(held.dayIndex / 364) + 1, week = Math.floor((held.dayIndex % 364) / 7) + 1, run = state.playerRun, results = [];\n  const met = new Set([...metThisWeek(state, season, week), run?.season === season && run.week === week ? run.rivalId : null]);\n  for (const {id, order} of held.events) {\n    const ev = (state.tournaments || []).find(t => t.id === id);\n    const field = order.map(o => (state.opponents || []).find(x => x.id === o)).filter(o => o && (id === run?.id || !met.has(o.id)));\n    if (ev && field.length) results.push(...awardWorldEvent(state, ev, field, held.dayIndex));\n  }\n  for (const o of state.opponents || []) o.matchesThisWeek = 0;\n  state.worldResults = [...(state.worldResults || []), ...results];\n  rankPlayers(state.player, state.opponents, state.dayIndex);\n}\n\n/** Verse les résultats du circuit restés en attente parce que le joueur disputait encore le tournoi. */\nexport function settleWorldEvent(state) {\n  settleHeldWeek(state);\n  const held = state.pendingWorldEvent;\n  if (!held) return;\n",
+    "/** Verse les résultats du circuit restés en attente parce que le joueur disputait encore le tournoi. */\nexport function settleWorldEvent(state) {\n  const held = state.pendingWorldEvent;\n  if (!held) return;\n"],
+  ["CA-02",
+    "week: state.week, place: won ? 0 : Math.max(1, Math.floor(nextRound(round))), rivalId} : null;",
+    "place: won ? 0 : Math.max(1, Math.floor(nextRound(round))), rivalId} : null;"],
+  ["CA-01",
+    "/** hold : le joueur s'arrête ce jour-là et peut encore s'inscrire ; les résultats de la semaine attendent donc son choix. */\nexport function advanceWorldDay(state, {hold = false} = {}) {\n",
+    "export function advanceWorldDay(state) {\n"],
+  ["CA-02, CA-06",
+    "    const playing = state.lastTournamentWeek === week && state.lastTournamentSeason === state.season, held = [];\n    const mine = playing ? state.activeTournament : null;\n",
+    "    const mine = state.lastTournamentWeek === week && state.lastTournamentSeason === state.season ? state.activeTournament : null;\n"],
+  ["CA-02, CA-06",
+    "    const busy = new Set(playing ? [...(mine?.draw?.bracket || []).flatMap(m => m.players), mine ? null : state.playerRun?.rivalId, ...metThisWeek(state, state.season, week)] : []);\n",
+    "    const busy = new Set(mine ? (mine.draw?.bracket || []).flatMap(m => m.players) : [state.playerRun?.rivalId]);\n"],
+  ["CA-01",
+    "      else if (hold && !playing) held.push({id: ev.id, order: ordered.map(o => o.id)});\n      else results.push(...awardWorldEvent(state, ev, ordered, state.dayIndex));\n      ev.worldMatches = (ev.worldMatches || 0) + 1;\n    }\n    if (held.length) state.pendingWeek = {dayIndex: state.dayIndex, events: held};\n",
+    "      else results.push(...awardWorldEvent(state, ev, ordered, state.dayIndex));\n      ev.worldMatches = (ev.worldMatches || 0) + 1;\n    }\n"],
+  ["CA-01",
+    "  const waiting = new Set((state.pendingWeek?.events || []).flatMap(e => e.order)); // leurs points arrivent : pas de soutien avant\n  for (const o of state.opponents || []) {\n    if (waiting.has(o.id)) continue;\n    const idx = /^opp-s\\d/",
+    "  for (const o of state.opponents || []) {\n    const idx = /^opp-s\\d/"],
 ];
 
 function undo(source, list) {

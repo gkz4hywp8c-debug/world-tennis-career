@@ -26,6 +26,14 @@ test('B02 — adversaires : le résultat de la même semaine un an plus tôt est
   const both = s.opponents.slice(0, 39).filter(o => o.pointHistory.some(x => x.dayIndex === s.dayIndex) && o.pointHistory.some(x => x.dayIndex === s.dayIndex - 364));
   assert.equal(both.length, 0);
 }));
+test('B02 — le résultat d’il y a un an disparaît le jour même où l’adversaire rejoue (contre-audit, CA-10)', () => seeded(2, () => {
+  const s = at(career('A', 'a'), 2, 7); quiet(s, 6 - s.dayIndex % 7 - 1); assert.equal(s.dayOfYear % 7, 6);
+  for (const o of s.opponents) { o.energy = 100; o.pointHistory = o.pointHistory.filter(x => x.dayIndex !== s.dayIndex - 363); o.pointHistory.push({dayIndex: s.dayIndex - 363, points: 77}); }
+  const races = new Map(s.opponents.map(o => [o.id, (o.wins || 0) + (o.losses || 0)])); quiet(s, 1);
+  const played = s.opponents.filter(o => (o.wins || 0) + (o.losses || 0) > races.get(o.id)), kept = o => o.pointHistory.some(x => x.dayIndex === s.dayIndex - 364 && x.points === 77);
+  assert.ok(played.length > 30); assert.equal(played.filter(kept).length, 0, 'ancien résultat remplacé');
+  const idle = s.opponents.filter(o => !played.includes(o)); assert.ok(idle.length > 0 && idle.every(kept), 'sans match, il compte encore ce jour-là');
+}));
 test('B02 — WTT Finals simulées : les huit premiers de la Race, pas du classement mondial', () => seeded(3, () => {
   const s = at(career('A', 'a'), 1, 43); quiet(s, 5);
   s.opponents.forEach((o, i) => { o.racePointHistory = [{dayIndex: s.dayIndex, points: i >= 20 && i < 28 ? 5000 + i : 10}]; o.energy = 90; });

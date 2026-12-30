@@ -88,9 +88,11 @@ test('L10 — chaque interview annonce ses effets, et ce sont ceux qu’elle app
 });
 
 // ---- A3 ----
-test('A3 — points à défendre : même semaine, un an plus tôt, sur quatre semaines', () => {
+// Lot 4 (contre-audit, CA-04) : les points expirent au jour près. L'ancien calcul par semaine entière les annonçait trop tard en milieu de semaine.
+test('A3 — points à défendre : au jour près, sur quatre périodes de sept jours', () => {
   const day = 364 + 7 * 10 + 2, p = {pointHistory: [[7 * 10 + 3, 30], [7 * 12, 45], [7 * 13 + 6, 5], [7 * 14, 99], [7 * 9, 77], [day - 7, 60]].map(([dayIndex, points]) => ({dayIndex, points}))};
-  assert.deepEqual(C.pointsToDefend(p, day), {total: 80, list: [{week: 11, points: 30}, {week: 12, points: 0}, {week: 13, points: 45}, {week: 14, points: 5}]});
+  assert.deepEqual(C.pointsToDefend(p, day), {total: 179, list: [{week: 11, points: 30}, {week: 12, points: 45}, {week: 13, points: 0}, {week: 14, points: 104}]});
+  for (let k = 0; k < 4; k++) assert.equal(rankingPoints(p, day + 7 * k) - rankingPoints(p, day + 7 * (k + 1)), [30, 45, 0, 104][k], 'comme le moteur');
   assert.deepEqual(C.pointsToDefend({}, day).total, 0);
 });
 test('A3 — sans nouveau résultat, le total baisse exactement du montant affiché ; un résultat le remplace', () => {

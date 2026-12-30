@@ -48,3 +48,26 @@ Trois tests fixaient les anciens noms ou l'ancien départage.
 | Progression du lot 2 | Égalités départagées autrement | **Référence inchangée**, vérifiée sur le moteur d'avant le lot 4, plus une nouvelle référence pour le moteur actuel |
 
 Le verrou du moteur contient cinq nouveaux écarts : trois pour les noms, deux pour le départage.
+
+## Reprises du contre-audit (CA-01 à CA-11)
+
+| Défaut | Correction | Contrôle |
+|---|---|---|
+| CA-01, deux champions le 7e jour | Les résultats de la semaine attendent le choix du joueur, puis sont versés une seule fois | 6 cas : un seul champion ; rechargement sans perte |
+| CA-02, adversaire exclu du circuit | Écarté seulement la semaine de son match contre le joueur | 0 tournoi en 10 semaines avant, 3 à 7 après |
+| CA-03, énergie du repos | Le message donne les valeurs réelles, avant et après ; la page explique le gain quotidien | Comparé à la carrière |
+| CA-04, points à défendre | Calcul au jour près, par périodes de sept jours | 37 relevés justes sur 90 avant, 90 sur 90 après |
+| CA-05, écran de match illisible | Texte foncé sur boutons cyan ; textes d'au moins 11 px | Contraste calculé et vu dans Chromium |
+| CA-06, adversaire dans deux tournois | Les joueurs affrontés cette semaine ne jouent pas ailleurs | Test sur 3 graines |
+| CA-07, salaires de la semaine 52 | Datés de la semaine finie | Test par « semaine suivante » et par repos |
+| CA-08, jauge « Frais » | « À votre niveau » à partir de 98 % seulement | Test |
+| CA-09 et CA-10, tests trop faibles | Rebranchés sur le jeu actuel et sur ses montants | Tests renforcés |
+| CA-11, éléments non surveillés | 5 tests ajoutés | Date d'export, voisins de Race, remplaçant aux WTT Finals, sauvegardes abîmées, contrastes |
+
+**Effet sur le jeu :** aucun calcul de match ne change. CA-01, CA-02 et CA-06 corrigent qui joue et marque des points dans le circuit simulé.
+
+**Tests adaptés, sans affaiblissement :**
+- « A3 » décrivait l'ancien calcul par semaine entière. Il contrôle maintenant le calcul au jour près, comparé au moteur.
+- Trois tests cherchent un texte exact dans le code. Ils exigent désormais aussi la date transmise.
+
+**Restent notés, sans correction :** CA-12 (seulement si l'ancienne version est republiée), CA-13 (un match d'une carrière V10.0.4), date des frais de voyage (code jamais atteint).

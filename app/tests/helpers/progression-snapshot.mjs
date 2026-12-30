@@ -169,7 +169,8 @@ export const {buildCareerState, pickEvent, playTournament, withSeededMathRandom,
 /** La même carrière, jouée par le moteur du lot 2 (avant le départage sans nom du lot 4). */
 export const simulateCareerLot2 = simulatorFor(await beforeLot4()).simulateCareer;
 /** La même carrière, jouée par le moteur actuel. */
-export const simulateCareerNow = simulatorFor(current).simulateCareer;
+export const simulatorNow = simulatorFor(current);
+export const simulateCareerNow = simulatorNow.simulateCareer;
 
 /** Frozen V10.5.2 ranks for seed 15 (must stay identical). */
 export const V1052_PROGRESSION_SNAPSHOT = {

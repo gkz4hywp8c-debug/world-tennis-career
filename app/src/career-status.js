@@ -14,7 +14,7 @@ export function playerStatus(p) {
   const gauge = (id, name, value, [word, tone, effect]) => ({id, name, value: Math.round(value), word, tone, effect});
   return [
     gauge('energy', 'Énergie', energy, level(energy, [
-      [90, 'Frais', 'good', 'Vous jouez à votre niveau'], [60, 'Entamé', 'mid', 'Vous fait perdre des points'],
+      [98, 'Frais', 'good', 'Vous jouez à votre niveau'], [90, 'Presque frais', 'good', 'Vous fait perdre quelques points'], [60, 'Entamé', 'mid', 'Vous fait perdre des points'],
       [35, 'Fatigué', 'bad', 'Gros handicap en match'], [0, 'Épuisé', 'bad', 'Très gros handicap en match']])),
     gauge('stress', 'Stress', stress, stress <= 20 ? ['Serein', 'good', 'Aucun effet en match'] : level(stress, [
       [80.01, 'Sous pression', 'bad', 'Gros handicap en match'], [50.01, 'Tendu', 'mid', 'Vous fait perdre des points'],
@@ -51,13 +51,13 @@ export const PRESS_EFFECTS = {humble: {popularity: 2, image: 5, stress: 2}, ambi
 export const signed = n => `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(n)}`;
 
 /**
- * Points gagnés il y a un an et encore comptés, semaine par semaine : ils disparaissent à la fin de la semaine indiquée,
- * remplacés par le résultat de cette semaine-là s'il y en a un.
+ * Points gagnés il y a un an et encore comptés, par périodes de sept jours à partir d'aujourd'hui. Ils expirent au jour près,
+ * remplacés par le résultat de la même semaine s'il y en a un.
  */
 export function pointsToDefend(player, dayIndex, weeks = 4) {
   const now = Math.floor(dayIndex / 7), list = Array.from({length: weeks}, (_, i) => ({week: (now + i) % 52 + 1, points: 0}));
   for (const e of Array.isArray(player.pointHistory) ? player.pointHistory : []) {
-    const slot = Math.floor(e.dayIndex / 7) + 52 - now;
+    const slot = Math.floor((e.dayIndex + 364 - dayIndex) / 7); // comptés jusqu'au 364e jour, absents le lendemain
     if (slot >= 0 && slot < weeks && e.dayIndex >= dayIndex - 364 && e.dayIndex <= dayIndex) list[slot].points += Number(e.points) || 0;
   }
   return {list, total: list.reduce((n, x) => n + x.points, 0)};
