@@ -263,9 +263,9 @@ export function adoptCareer(data, {sourceKey = null} = {}) {
   if (!remove(importJournalKey)) return abort('write');
   return {ok: true, keptIn: slot};
 }
-/** Delete every career key (new career, after explicit confirmation). */
+/** Delete every career key (new career, after explicit confirmation). All or nothing: a refused deletion puts everything back. */
 export function clearAllCareerKeys() {
-  const failed = [];
+  const failed = [], before = snapshotKeys(), stamp = lastStamp;
   checked.clear();
   for (const k of CAREER_STORAGE_KEYS) {
     try { localStorage.removeItem(k); } catch { /* checked below */ }
@@ -273,7 +273,9 @@ export function clearAllCareerKeys() {
     try { still = localStorage.getItem(k); } catch { still = '?'; }
     if (still != null) failed.push(k);
   }
-  lastStamp = 0; wiped = false; remember();
-  return {ok: failed.length === 0, failed};
+  const lost = failed.length ? rollbackKeys(before) : [];
+  if (failed.length) lastStamp = stamp; else { lastStamp = 0; wiped = false; }
+  remember();
+  return {ok: failed.length === 0, failed, lost};
 }
 export function estimateCareerStorageBytes() { return CAREER_STORAGE_KEYS.reduce((n, k) => n + (get(k)?.length || 0) * 2, 0); }

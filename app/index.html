@@ -2,6 +2,8 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<!-- Seuls les fichiers du jeu et les deux petits scripts en bas de page (empreintes ci-dessous) peuvent s’exécuter. Un test recalcule ces empreintes. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-qa6qkTx9brCW8JBU3KoTM2Iw7wcOKK+FOrAf8U0RjIk=' 'sha256-1TPJeyqMlBkndPe6tjy3fxnSgW/sjKPwxEaa/1Mw7Mo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#07111f">
 <meta name="description" content="Simulation de carrière de tennis professionnel.">
@@ -69,7 +71,7 @@
     </div>
   </header>
 
-  <main>
+  <main tabindex="0" aria-label="Page">
     <div id="content" class="content"></div>
   </main>
 

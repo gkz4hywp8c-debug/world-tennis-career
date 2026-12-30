@@ -89,7 +89,9 @@ test('B03 — les 500 adversaires d’origine évoluent exactement comme avant ;
   const now = run(E.refreshOpponentPoolForNewSeason), was = run(old.refreshOpponentPoolForNewSeason), kept = l => l.filter(o => /^opp-\d+$/.test(o.id));
   assert.deepEqual(kept(now), kept(was)); assert.ok(kept(now).length < 500);
   assert.ok(now.every(o => /^opp-\d+$/.test(o.id) ? o.career.potential === undefined : o.career.potential >= 44 && o.career.potential <= 94));
-  assert.deepEqual(now.map(o => [o.id, o.name, o.age]), was.map(o => [o.id, o.name, o.age]), 'mêmes départs, mêmes noms, mêmes âges');
+  assert.deepEqual(now.map(o => [o.id, o.age]), was.map(o => [o.id, o.age]), 'mêmes départs, mêmes âges');
+  // Lot 4 (N1) : seul un nom numéroté peut avoir changé, et il n'est jamais remplacé par un autre nom numéroté.
+  now.forEach((o, i) => { if (/^opp-\d+$/.test(o.id) || !/ \d+$/.test(was[i].name)) assert.equal(o.name, was[i].name); else assert.doesNotMatch(o.name, /\d/); });
 });
 test('B03 — carrière déjà effondrée : le haut niveau revient, sans toucher aux joueurs en place', () => seeded(7, () => {
   const s = career('A', 'a'); s.season = 21; s.dayIndex = 20 * 364;
@@ -106,6 +108,6 @@ test('Sauvegarde — les nouvelles données passent par l’encodage et le contr
   const i = inspectSave(JSON.parse(JSON.stringify(s))); assert.ok(i.ok); assert.deepEqual(i.repairs, []);
 }));
 test('Progression — carrière de référence du lot 2 (l’ancienne, inchangée, reste vérifiée dans v1053 et v1054)', async () => {
-  const {simulateCareerNow, LOT2_PROGRESSION_SNAPSHOT} = await import('./helpers/progression-snapshot.mjs');
+  const {simulateCareerLot2: simulateCareerNow, LOT2_PROGRESSION_SNAPSHOT} = await import('./helpers/progression-snapshot.mjs');
   assert.deepEqual({midF: simulateCareerNow(56, 'futures', 15), midH: simulateCareerNow(56, 'highest', 15), strongF: simulateCareerNow(75, 'futures', 15), strongH: simulateCareerNow(75, 'highest', 15)}, LOT2_PROGRESSION_SNAPSHOT);
 });

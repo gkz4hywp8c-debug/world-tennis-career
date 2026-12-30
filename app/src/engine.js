@@ -1463,6 +1463,22 @@ export function settleSeasonObjectives(state) {
 
 
 
+/**
+ * Noms des recrues : 60 prénoms × 60 noms, soit 3 600 identités, au lieu de numéroter les 900 noms de départ (« Hugo Petit 2 »).
+ * Aucun tirage au sort ici : le hasard des matchs et du circuit n'est pas décalé.
+ */
+const RECRUIT_FIRST = [...FIRST_NAMES, 'Mateus','Diego','Javier','Pablo','Marco','Luca','Matteo','Davide','Jonas','Lukas','Niklas','Emil','Anton','Viktor','Piotr','Tomasz','Marek','Ivan','Andrei','Mihai','Kenji','Haruto','Ren','Daniel','Samuel','Benjamin','Oliver','Harry','Jack','William'];
+const RECRUIT_LAST = [...LAST_NAMES, 'Santos','Ferreira','Costa','Almeida','Navarro','Ortega','Vidal','Ricci','Marini','Conti','Weber','Schneider','Hoffmann','Lindberg','Nystrom','Dvorak','Kowalski','Zielinski','Horvat','Petrov','Popescu','Tanaka','Sato','Mori','Walker','Carter','Bennett','Collins','Hughes','Parker'];
+export function recruitName(season, n, taken = new Set()) {
+  const total = RECRUIT_FIRST.length * RECRUIT_LAST.length;
+  for (let k = 0; k < total; k++) {
+    const i = ((season * 200 + n + k) * 1049) % total;
+    const name = `${RECRUIT_FIRST[i % RECRUIT_FIRST.length]} ${RECRUIT_LAST[Math.floor(i / RECRUIT_FIRST.length)]}`;
+    if (!taken.has(name)) return name;
+  }
+  return null;
+}
+
 /** Age AI, drift match attributes, retire veterans, inject newcomers (pool stays 500). */
 /** Courbe de niveau du circuit d'origine : #1 = 94, #100 = 76, #250 = 58, #500 = 44 (celle de makeOpponent). */
 const naturalLevel = rank => 44 + 50 * Math.pow(Math.max(0, 500 - rank) / 499, 1.8);
@@ -1509,6 +1525,8 @@ export function refreshOpponentPoolForNewSeason(state) {
   }
   let nextIdx = 0;
   const usedNames = new Set(keep.map(o => o.name));
+  // Jamais le nom d'un joueur en activité, du joueur lui-même ou d'un ancien rival.
+  const takenNames = new Set([...usedNames, `${state.player?.firstName} ${state.player?.lastName}`, ...Object.values(state.rivalries || {}).map(r => r?.name)]);
   const kept = keep.length, potentials = vacantPotentials(keep, Math.max(0, 500 - kept));
   while (keep.length < 500) {
     let neo;
@@ -1522,6 +1540,8 @@ export function refreshOpponentPoolForNewSeason(state) {
       neo.racePointHistory = [];
     } while (usedNames.has(neo.name) && nextIdx < 5000);
     usedNames.add(neo.name);
+    neo.name = recruitName(Number(state.season) || 1, nextIdx, takenNames) || neo.name;
+    takenNames.add(neo.name);
     // Arrive entre 17 et 21 ans sous son potentiel : 2,6 points de niveau par année restant avant sa maturité.
     const potential = potentials[keep.length - kept];
     const shift = Math.max(40, potential - 2.6 * (MATURE_AGE - neo.age)) - skillOf(neo.attrs);

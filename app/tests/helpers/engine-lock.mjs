@@ -155,14 +155,34 @@ export const LOT2 = [
   // fin lot 2
 ];
 
-/** engine.js tel qu'il était avant le lot 2. */
-export function withoutLot2(source) {
-  for (const [bug, now, before] of [...LOT2].reverse()) {
+/** Lot 4 : noms des nouvelles recrues uniquement. Aucun calcul, aucun tirage au sort. */
+export const LOT4 = [
+  ["N1",
+    "/**\n * Noms des recrues : 60 prénoms × 60 noms, soit 3 600 identités, au lieu de numéroter les 900 noms de départ (« Hugo Petit 2 »).\n * Aucun tirage au sort ici : le hasard des matchs et du circuit n'est pas décalé.\n */\nconst RECRUIT_FIRST = [...FIRST_NAMES, 'Mateus','Diego','Javier','Pablo','Marco','Luca','Matteo','Davide','Jonas','Lukas','Niklas','Emil','Anton','Viktor','Piotr','Tomasz','Marek','Ivan','Andrei','Mihai','Kenji','Haruto','Ren','Daniel','Samuel','Benjamin','Oliver','Harry','Jack','William'];\nconst RECRUIT_LAST = [...LAST_NAMES, 'Santos','Ferreira','Costa','Almeida','Navarro','Ortega','Vidal','Ricci','Marini','Conti','Weber','Schneider','Hoffmann','Lindberg','Nystrom','Dvorak','Kowalski','Zielinski','Horvat','Petrov','Popescu','Tanaka','Sato','Mori','Walker','Carter','Bennett','Collins','Hughes','Parker'];\nexport function recruitName(season, n, taken = new Set()) {\n  const total = RECRUIT_FIRST.length * RECRUIT_LAST.length;\n  for (let k = 0; k < total; k++) {\n    const i = ((season * 200 + n + k) * 1049) % total;\n    const name = `${RECRUIT_FIRST[i % RECRUIT_FIRST.length]} ${RECRUIT_LAST[Math.floor(i / RECRUIT_FIRST.length)]}`;\n    if (!taken.has(name)) return name;\n  }\n  return null;\n}\n\n/** Age AI, drift match attributes, retire veterans, inject newcomers (pool stays 500). */\n",
+    "/** Age AI, drift match attributes, retire veterans, inject newcomers (pool stays 500). */\n"],
+  ["N1",
+    "  const usedNames = new Set(keep.map(o => o.name));\n  // Jamais le nom d'un joueur en activité, du joueur lui-même ou d'un ancien rival.\n  const takenNames = new Set([...usedNames, `${state.player?.firstName} ${state.player?.lastName}`, ...Object.values(state.rivalries || {}).map(r => r?.name)]);\n",
+    "  const usedNames = new Set(keep.map(o => o.name));\n"],
+  ["N1",
+    "    usedNames.add(neo.name);\n    neo.name = recruitName(Number(state.season) || 1, nextIdx, takenNames) || neo.name;\n    takenNames.add(neo.name);\n",
+    "    usedNames.add(neo.name);\n"],
+];
+
+function undo(source, list) {
+  for (const [bug, now, before] of [...list].reverse()) {
     const found = source.split(now).length - 1;
     if (found !== 1) throw new Error(`${bug} : écart autorisé trouvé ${found} fois au lieu d’une`);
     source = source.replace(now, () => before);
   }
   return source;
+}
+/** engine.js tel qu'il était avant le lot 4. */
+export const withoutLot4 = source => undo(source, LOT4);
+export const beforeLot4 = () => import('data:text/javascript;base64,' + Buffer.from(withoutLot4(readFileSync(ENGINE, 'utf8'))).toString('base64'));
+
+/** engine.js tel qu'il était avant le lot 2. */
+export function withoutLot2(source) {
+  return undo(withoutLot4(source), LOT2);
 }
 const ENGINE = new URL('../../src/engine.js', import.meta.url);
 /** Le moteur d'avant le lot 2, chargé pour comparaison (engine.js n'importe aucun autre fichier). */

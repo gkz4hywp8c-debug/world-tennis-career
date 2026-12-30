@@ -353,12 +353,12 @@ export function renderMatchScreen({match, playerName, playerRanking, opponentNam
   const setsWon = side => (display.sets||[]).filter(s => s.winner === side).length;
   const games = scoreSet.games || [0,0];
   const servePip = `<span class="sb-serve-pip" title="Service"></span>`;
-  const row = (side, name) => `<div class="sb-row ${serverSide===side?'serving':''}">
+  const row = (side, name) => `<div role="row" class="sb-row ${serverSide===side?'serving':''}">
       <span class="sb-serve" aria-hidden="true">${serverSide===side?servePip:''}</span>
-      <span class="sb-name">${shortName(name)}</span>
-      <span class="sb-sets" title="Sets">${setsWon(side)}</span>
-      <span class="sb-games" title="Jeux">${games[side]}</span>
-      <span class="sb-points" title="Points">${scorePoint(side)}</span>
+      <span role="rowheader" class="sb-name">${shortName(name)}</span>
+      <span role="cell" class="sb-sets" title="Sets">${setsWon(side)}</span>
+      <span role="cell" class="sb-games" title="Jeux">${games[side]}</span>
+      <span role="cell" class="sb-points" title="Points">${scorePoint(side)}</span>
     </div>`;
   const coachPanel = coach ? `<div class="coach-talk" role="dialog" aria-label="Causerie coach">
       <b>Causerie express</b>
@@ -380,10 +380,10 @@ export function renderMatchScreen({match, playerName, playerRanking, opponentNam
           <button type="button" class="icon-btn" id="togglePause" aria-label="${paused?'Reprendre':'Pause'}" title="Pause">${ico(paused?'play':'pause','tool-svg')}</button>
         </div>
       </div>
-      <div class="sb-grid" role="table">
+      <div class="sb-grid" role="table" aria-label="Score">
         <div class="sb-head" role="row">
-          <span class="sb-serve"></span><span class="sb-name-h"></span>
-          <span>Sets</span><span>Jeux</span><span>Points</span>
+          <span class="sb-serve" aria-hidden="true"></span><span class="sb-name-h" role="columnheader" aria-label="Joueur"></span>
+          <span role="columnheader">Sets</span><span role="columnheader">Jeux</span><span role="columnheader">Points</span>
         </div>
         ${row(0, playerName)}
         ${row(1, opponentName)}

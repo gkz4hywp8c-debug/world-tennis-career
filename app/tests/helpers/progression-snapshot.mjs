@@ -2,7 +2,7 @@
  * Shared fixed-seed career progression simulator (same logic as visual-v1032).
  * Used for V10.5.7 non-regression vs V10.5.2 snapshot.
  */
-import {beforeLot2} from './engine-lock.mjs';
+import {beforeLot2, beforeLot4} from './engine-lock.mjs';
 import * as current from '../../src/engine.js';
 
 /*
@@ -166,6 +166,8 @@ function simulatorFor(engine) {
   return {buildCareerState, pickEvent, playTournament, withSeededMathRandom, simulateCareer};
 }
 export const {buildCareerState, pickEvent, playTournament, withSeededMathRandom, simulateCareer} = simulatorFor(await beforeLot2());
+/** La même carrière, jouée par le moteur du lot 2 (avant les nouveaux noms du lot 4, qui départagent les égalités de points). */
+export const simulateCareerLot2 = simulatorFor(await beforeLot4()).simulateCareer;
 /** La même carrière, jouée par le moteur actuel. */
 export const simulateCareerNow = simulatorFor(current).simulateCareer;
 
@@ -183,3 +185,5 @@ export const LOT2_PROGRESSION_SNAPSHOT = {
   strongF: {26: {rank: 131, pts: 253}, 52: {rank: 111, pts: 506}, 104: {rank: 114, pts: 323}},
   strongH: {26: {rank: 82, pts: 495}, 52: {rank: 26, pts: 1212}, 104: {rank: 22, pts: 1642}}
 };
+/** Moteur actuel. Seul écart avec le lot 2 : midF, semaine 104, #206 au lieu de #205 à points égaux (161), car le nom départage les égalités. */
+export const LOT4_PROGRESSION_SNAPSHOT = {...LOT2_PROGRESSION_SNAPSHOT, midF: {...LOT2_PROGRESSION_SNAPSHOT.midF, 104: {rank: 206, pts: 161}}};

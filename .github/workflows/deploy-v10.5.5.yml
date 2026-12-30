@@ -72,7 +72,12 @@ jobs:
           grep -q 'name="application-version" content="10.5.7"' "$APP_ROOT/index.html"
           grep -q "World Tennis Career V10.5.7" "$APP_ROOT/index.html"
           mkdir -p _site
-          cp -a "$APP_ROOT/." _site/
+          # Seuls les fichiers dont le jeu a besoin sont publiés : ni tests, ni rapports, ni outils de développement.
+          for item in index.html styles.css manifest.webmanifest sw.js og.jpg src icons; do
+            cp -a "$APP_ROOT/$item" _site/
+          done
+          # Tout fichier que le mode hors ligne met en cache doit être publié.
+          grep -oE "'\./[^']+'" "$APP_ROOT/sw.js" | tr -d "'" | sort -u | while read -r f; do test -e "_site/$f" || { echo "Fichier manquant : $f"; exit 1; }; done
           test -f _site/index.html
           test -f _site/src/app.js
           test -f _site/src/save-store.js
