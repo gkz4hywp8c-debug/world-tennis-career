@@ -1,4 +1,4 @@
-const CACHE='wtc-v1057-career-cache';
+const CACHE='wtc-v1060-career-cache';
 const PRECACHE=[
   './','./index.html','./styles.css',
   './src/app.js','./src/engine.js','./src/career-memory.js','./src/match-screen.js','./src/point-animation.js','./src/icons.js',

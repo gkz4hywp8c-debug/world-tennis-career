@@ -19,16 +19,16 @@ const sw=read('sw.js');
 const matchScreen=read('src/match-screen.js');
 const manifest=read('manifest.webmanifest');
 
-test('V10.5.7 version bump (title, meta, header, SW cache)',()=>{
-  assert.match(app,/SAVE_VERSION='10\.5\.7'/);
-  assert.match(html,/V10\.5\.7/);
-  assert.match(html,/application-version" content="10\.5\.7"/);
-  assert.match(html,/<small>V10\.5\.7<\/small>/);
-  assert.match(sw,/wtc-v1057-career-cache/);
-  assert.match(manifest,/"version"\s*:\s*"10\.5\.7"/);
-  assert.match(eng,/migrated\.version='10\.5\.7'/);
+test('V10.6.0 version bump (title, meta, header, SW cache)',()=>{
+  assert.match(app,/SAVE_VERSION='10\.6\.0'/);
+  assert.match(html,/V10\.6\.0/);
+  assert.match(html,/application-version" content="10\.6\.0"/);
+  assert.match(html,/<small>V10\.6\.0<\/small>/);
+  assert.match(sw,/wtc-v1060-career-cache/);
+  assert.match(manifest,/"version"\s*:\s*"10\.6\.0"/);
+  assert.match(eng,/migrated\.version='10\.6\.0'/);
   const migrated=migrateSaveData({version:'10.1.0',season:1,week:1,dayIndex:0,player:makePlayer(),opponents:[makeOpponent(0)],tournaments:[{id:'t',name:'T'}],events:[]});
-  assert.equal(migrated.version,'10.5.7');
+  assert.equal(migrated.version,'10.6.0');
 });
 
 test('A : aucun plan tactique n’est dominant contre tous les styles',()=>{
@@ -225,8 +225,9 @@ test('12 : mentions légales accessibles (setup + Réglages)',()=>{
   assert.match(app,/function legalBlocks\(/);
   assert.match(app,/if\(!state\)/);
   assert.match(app,/backToSetup/);
-  assert.match(app,/\[Nom de l'éditeur\]/);
-  assert.match(app,/\[Contact\]/);
+  // Lot 11 : plus aucune mention à trous
+  assert.doesNotMatch(app,/\[Nom de l'éditeur\]|\[Contact\]|Grok Build/);
+  assert.match(app,/Éditeur : <strong>\$\{PUBLISHER\}/); assert.match(app,/Hébergement : GitHub Pages — GitHub, Inc\./);
   assert.match(app,/localStorage/);
   assert.match(app,/Toutes les compétitions et tous les joueurs sont fictifs/);
   assert.match(app,/view==='settings'/); assert.match(html,/data-view="settings"/); assert.doesNotMatch(app,/v==='settings'\)v='legal'/);

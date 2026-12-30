@@ -1,9 +1,9 @@
-name: Vérification du code V10.5.7
+name: Vérification du code
 
 # Tests uniquement : ce workflow ne publie rien et n'a aucun droit d'écriture.
 on:
   push:
-    branches: ["fix/**", "feat/**", "audit/**"]
+    branches: ["fix/**", "feat/**", "audit/**", "release/**"]
   pull_request:
     paths: ["app/**", ".github/workflows/verify-v10.5.7.yml"]
   workflow_dispatch:
@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   verify:
-    name: Tests du code V10.5.7 (dossier app/)
+    name: Tests du code (dossier app/)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:

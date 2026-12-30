@@ -299,6 +299,9 @@ export const LOT6 = [
     "  if (rules.draw && !special) return rankedDraw({ player, opponents, ranking, level: lvl, size, entry, qualifiers, wildCards: wildCardCount, direct: isDirect || isWildCard });\n  let slots = new Array(size);\n",
     "  let slots = new Array(size);\n"],
 ];
+/** Lot 11 — numéro de version. */
+export const LOT11 = [["R6", "migrated.version='10.6.0'", "migrated.version='10.5.7'"]];
+export const withoutLot11 = source => undo(source, LOT11);
 /** Lot 7 — effet des neuf qualités et tirage du premier serveur, inactifs tant que `rules` est vide. */
 export const LOT7 = [
   ["L04",
@@ -315,7 +318,7 @@ export const LOT7 = [
     "tiePoints:[0,0]}], server:0, pointNo:0,"],
 ];
 /** engine.js tel qu'il était avant le lot 7. */
-export const withoutLot7 = source => undo(source, LOT7);
+export const withoutLot7 = source => undo(withoutLot11(source), LOT7);
 /** engine.js tel qu'il était avant le lot 6. */
 export const withoutLot6 = source => undo(withoutLot7(source), LOT6);
 export const beforeLot6 = () => import('data:text/javascript;base64,' + Buffer.from(withoutLot6(readFileSync(ENGINE, 'utf8'))).toString('base64'));

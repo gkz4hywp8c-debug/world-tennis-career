@@ -48,11 +48,11 @@ function assertFullStats(stats, label = 'stats') {
   }
 }
 
-test('version markers are 10.5.7 / wtc-v1057', () => {
-  assert.match(appSrc, /SAVE_VERSION='10\.5\.7'/);
+test('version markers are 10.6.0 / wtc-v1060', () => {
+  assert.match(appSrc, /SAVE_VERSION='10\.6\.0'/);
   assert.match(appSrc, /preImportKey/);
-  assert.match(swSrc, /wtc-v1057-career-cache/);
-  assert.match(html, /application-version" content="10\.5\.7"/);
+  assert.match(swSrc, /wtc-v1060-career-cache/);
+  assert.match(html, /application-version" content="10\.6\.0"/);
 });
 
 test('migrate: stats missing / null / {} / partial recreate every field', () => {
@@ -63,7 +63,7 @@ test('migrate: stats missing / null / {} / partial recreate every field', () => 
     assert.equal(validateSaveData(raw), true, `validate ${JSON.stringify(stats)}`);
     const m = migrateSaveData(raw);
     assertFullStats(m.player.stats, JSON.stringify(stats));
-    assert.equal(m.version, '10.5.7');
+    assert.equal(m.version, '10.6.0');
     if (stats && typeof stats === 'object' && stats.played === 3) assert.equal(m.player.stats.played, 3);
     if (stats && stats.bySurface?.hard?.w === 1) assert.equal(m.player.stats.bySurface.hard.w, 1);
   }
@@ -393,7 +393,7 @@ test('save + reload career survives via storeKey', async () => {
   const migrated = migrateSaveData(parsed);
   assert.equal(migrated.player.id, 'reload-id');
   assert.equal(migrated.player.money, 4242);
-  assert.equal(migrated.version, '10.5.7');
+  assert.equal(migrated.version, '10.6.0');
 });
 
 test('persist never writes preImportKey', () => {

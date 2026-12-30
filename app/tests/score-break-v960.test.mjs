@@ -10,15 +10,15 @@ const css=readFileSync(new URL('../styles.css',import.meta.url),'utf8');
 const sw=readFileSync(new URL('../sw.js',import.meta.url),'utf8');
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
 
-test('V10.5.7 version, cache network-first et clé wtc-v60',()=>{
-  assert.match(app,/SAVE_VERSION='10\.5\.7'/);
+test('V10.6.0 version, cache network-first et clé wtc-v60',()=>{
+  assert.match(app,/SAVE_VERSION='10\.6\.0'/);
   assert.match(readFileSync(new URL('../src/save-store.js',import.meta.url),'utf8'),/storeKey = 'wtc-v60-career'/);
-  assert.match(html,/10\.5\.7/);
-  assert.match(sw,/wtc-v1057-career-cache/);
+  assert.match(html,/10\.6\.0/);
+  assert.match(sw,/wtc-v1060-career-cache/);
   assert.match(sw,/skipWaiting/);
   assert.match(sw,/clients\.claim/);
   const migrated=migrateSaveData({version:'9.5.0',season:1,week:1,dayIndex:0,player:makePlayer(),opponents:[makeOpponent(0)],tournaments:[{id:'t',name:'T'}],events:[]});
-  assert.equal(migrated.version,'10.5.7');
+  assert.equal(migrated.version,'10.6.0');
 });
 
 test('break à 1-0 / 40-AD → 2-0 sans reset du set',()=>{

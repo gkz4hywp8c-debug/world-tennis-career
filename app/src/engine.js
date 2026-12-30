@@ -1409,7 +1409,7 @@ export function migrateSaveData(data) {
   migrated.settings.matchPace ??= 'point';
   migrated.settings.instantPlay ??= false;
   migrated.settings.matchSpeed = [1,2,3].includes(Number(migrated.settings.matchSpeed))?Number(migrated.settings.matchSpeed):1;
-  migrated.version='10.5.7';
+  migrated.version='10.6.0';
   // V10.5: Moments forts becomes default even when an older save stored false.
   if (migrated.settings.highlightsMigratedV105 !== true) {
     migrated.settings.highlightsOnly = true;

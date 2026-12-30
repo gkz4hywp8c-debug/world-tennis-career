@@ -21,11 +21,11 @@ const engSrc = readFileSync(join(root, 'src/engine.js'), 'utf8');
 const swSrc = readFileSync(join(root, 'sw.js'), 'utf8');
 const cssSrc = readFileSync(join(root, 'styles.css'), 'utf8');
 
-test('version markers 10.5.7 / wtc-v1057', () => {
-  assert.match(appSrc, /SAVE_VERSION='10\.5\.7'/);
-  assert.match(engSrc, /migrated\.version='10\.5\.7'/);
-  assert.match(swSrc, /wtc-v1057-career-cache/);
-  assert.match(html, /application-version" content="10\.5\.7"/);
+test('version markers 10.6.0 / wtc-v1060', () => {
+  assert.match(appSrc, /SAVE_VERSION='10\.6\.0'/);
+  assert.match(engSrc, /migrated\.version='10\.6\.0'/);
+  assert.match(swSrc, /wtc-v1060-career-cache/);
+  assert.match(html, /application-version" content="10\.6\.0"/);
 });
 
 test('engine game logic untouched aside from version stamp', () => {
