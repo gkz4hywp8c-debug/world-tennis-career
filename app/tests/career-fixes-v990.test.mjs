@@ -104,9 +104,9 @@ test('repos +16% / avance le jour / désactivable à 100%',()=>{
   assert.match(app,/advanceWorldDay\(state,\{hold:i===d-1\}\)/); // lot 4 : le dernier jour laisse le joueur s'inscrire
   assert.match(app,/\+16% énergie · −12 fatigue/);
   assert.match(app,/restWhy\?'disabled'/);
-  assert.match(app,/'Service','\+2 niveau','−12% énergie'/);
+  assert.match(app,/'Service',gainLabel\('serve'\),'−12% énergie'/);
   assert.match(app,/trainBtn\('secondary','serve',450/);
-  assert.match(app,/'Vitesse','\+2 niveau','−14% énergie'/);
+  assert.match(app,/'Vitesse',gainLabel\('speed'\),'−14% énergie'/);
   assert.match(app,/trainBtn\('primary','speed',500/);
 });
 

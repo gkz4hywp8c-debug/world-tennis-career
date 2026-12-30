@@ -53,6 +53,15 @@ test('6C — coût en XP croissant, entraînement dégressif, déclin limité', 
     assert.deepEqual([s.player.age, 70 - s.player.attrs.speed, 70 - s.player.attrs.forehand, s.player.attrs.mental], [age, phys, tech, 20]); }
 });
 
+test('6C — entraînement : le bouton annonce exactement ce que la séance donne, éteint (+2) comme allumé', async () => {
+  for (const [isOn, level, gain] of [[false, 55, 2], [false, 95, 2], [true, 55, 2], [true, 75, 1], [true, 92, .5]]) for (const [attr, cost, energy] of [['forehand', 450, 12], ['serve', 450, 12], ['speed', 500, 14]]) {
+    globalThis.NEW_RULES_ON = isOn; const s = world(); Object.assign(s, {rulesSeason: 1, rulesAnnounced: true}); Object.assign(s.player, {energy: 90, money: 9000}); s.player.attrs[attr] = level;
+    const api = await open(s); api.navigate('training'); const button = document.querySelector(`[data-training="${attr}"]`), p = () => api.state.player;
+    assert.match(button.textContent, new RegExp(`\\+${String(gain).replace('.', ',')} niveau · −${energy}% énergie`)); const money = p().money, before = p().energy; button.onclick();
+    assert.deepEqual([p().attrs[attr] - level, money - p().money, before - p().energy], [gain, cost, energy]); tabs.pop()();
+  }
+});
+
 test('6D — forme du circuit entre 40 et 60 sur 10 saisons ; stress et confiance reviennent à l’équilibre', {timeout: 120000}, () => {
   on(['form', 'mental']); const s = world(4), med = []; Object.assign(s.player, {stress: 95, confidence: 12});
   seeded(4, () => { for (let d = 0; d < 3640; d++) { E.advanceWorldDay(s); if (d === 60) assert.ok(s.player.stress < 25 && s.player.confidence > 45, `${s.player.stress} ${s.player.confidence}`); if (d % 182 === 181) med.push(s.opponents.map(o => o.form).sort((a, b) => a - b)[250]); } });

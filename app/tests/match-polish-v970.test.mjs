@@ -55,9 +55,9 @@ test('layout Match desktop ≥821px sans chevauchement',()=>{
 });
 
 test('entraînement : gain bouton = gain moteur (+2)',()=>{
-  assert.match(app,/'Service','\+2 niveau','−12% énergie'/);
-  assert.match(app,/Coup droit/); assert.match(app,/\+2 niveau/); assert.match(app,/−12% énergie/);
-  assert.match(app,/'Vitesse','\+2 niveau','−14% énergie'/);
+  assert.match(app,/'Service',gainLabel\('serve'\),'−12% énergie'/);
+  assert.match(app,/Coup droit/); assert.match(app,/−12% énergie/); // le « +2 niveau » affiché est contrôlé à l'écran dans lot6-regles
+  assert.match(app,/'Vitesse',gainLabel\('speed'\),'−14% énergie'/);
   assert.match(app,/function trainingGain/);
   assert.match(app,/trainingGain\(attr/);
   assert.match(app,/return 2/);
