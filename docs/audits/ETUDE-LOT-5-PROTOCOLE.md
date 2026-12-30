@@ -81,3 +81,7 @@ Les accès les plus stricts (L) sont écartés : sur la graine 21, ils font éch
 **Banc :** la confirmation ne se fait plus sur une copie bricolée, mais sur le vrai code des lots 4 à 11, règles allumées (`copie-vrai.py`, `carriere-vrai.mjs`). Il contient les reprises du contre-audit (CA-01, CA-02 et CA-06), absentes de l'exploration. Les résultats des deux étapes ne se comparent donc pas au match près.
 
 Les critères ne changent pas.
+
+### Rectification du choix (écrite avant qu'une seule carrière de confirmation soit terminée)
+
+La graine 22 est complète. **S+3E+R2+L+P2** remplit les critères 1, 2 et 5 avec la plus petite hausse des victoires (+2 % au niveau 80, +47 % au niveau 85). Je l'avais écartée trop tôt, d'après une combinaison voisine. Elle remplace **S+3E+R+P2**, déjà loin des critères (+118 % et +131 %). Il reste quatre combinaisons et le jeu actuel.
