@@ -25,6 +25,15 @@ Version 2 : intègre la « Spécification complète — tutoriel interactif de p
 
 L'inscription automatique a aujourd'hui un coût : lors du relevé, le joueur partait pour les États-Unis et **125 € de déplacement étaient déjà débités** à son arrivée dans le match.
 
+### Décisions du propriétaire (validées)
+
+- **S1** : démonstrations lançables et rejouables, sans commande inventée. Le tutoriel dit que les échanges sont simulés par le moteur et fait essayer plan de jeu, pause, vitesse, moments forts, vue et « Finir ».
+- **S2** : remplacement autorisé des **deux seules** assertions contradictoires. Vérifier : ni inscription, ni débit, ni tournoi lancé, ni calendrier modifié ; arrivée sur l'Accueil ; une inscription manuelle fonctionne ensuite. Aucun autre contrôle affaibli.
+- **S3** : « Commencer mon aventure » et « Passer le tutoriel » seulement. Parcours indépendants dans les Options.
+- **S4** : textes sur le classement, la Race et les points à défendre rédigés après l'approbation du barème D7.
+- **« Prochain match »** : expliquer qu'il peut inscrire au tournoi conseillé et débiter le voyage. Fonctionnement inchangé.
+- **Ordre** : rapport D7, décision sur D7, puis seulement développement du tutoriel sur une branche dédiée.
+
 ## 2. Fonctionnement actuel
 
 **Premier lancement**
