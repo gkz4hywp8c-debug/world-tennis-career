@@ -1,0 +1,32 @@
+name: Vérification du code V10.5.7
+
+# Tests uniquement : ce workflow ne publie rien et n'a aucun droit d'écriture.
+on:
+  push:
+    branches: ["fix/v10.5.7-save-safety"]
+  pull_request:
+    paths: ["app/**", ".github/workflows/verify-v10.5.7.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Tests du code V10.5.7 (dossier app/)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: python3 -m pip install --user Pillow
+      - run: npm ci --ignore-scripts
+      - name: Syntaxe JavaScript
+        run: for f in src/*.js sw.js tests/*.mjs tests/helpers/*.mjs; do node --check "$f"; done
+      - name: Suite complète
+        run: npm test

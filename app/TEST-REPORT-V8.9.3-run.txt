@@ -1,0 +1,484 @@
+TAP version 13
+# Subtest: création joueur initialise les attributs et le bilan
+ok 1 - création joueur initialise les attributs et le bilan
+  ---
+  duration_ms: 2.707183
+  type: 'test'
+  ...
+# Subtest: un match utilise les sets et un score de tennis
+ok 2 - un match utilise les sets et un score de tennis
+  ---
+  duration_ms: 0.748963
+  type: 'test'
+  ...
+# Subtest: le moteur termine un match sans score impossible
+ok 3 - le moteur termine un match sans score impossible
+  ---
+  duration_ms: 4.349236
+  type: 'test'
+  ...
+# Subtest: le classement place le joueur selon ses points
+ok 4 - le classement place le joueur selon ses points
+  ---
+  duration_ms: 0.711756
+  type: 'test'
+  ...
+# Subtest: calendrier contient plusieurs surfaces et formats
+ok 5 - calendrier contient plusieurs surfaces et formats
+  ---
+  duration_ms: 0.182896
+  type: 'test'
+  ...
+# Subtest: le calendrier avance exactement d’un jour et simule le monde
+ok 6 - le calendrier avance exactement d’un jour et simule le monde
+  ---
+  duration_ms: 89.600123
+  type: 'test'
+  ...
+# Subtest: le passage à la nouvelle saison est quotidien et incrémente l’âge une fois
+ok 7 - le passage à la nouvelle saison est quotidien et incrémente l’âge une fois
+  ---
+  duration_ms: 0.806369
+  type: 'test'
+  ...
+# Subtest: le classement ne limite plus le monde à 36 adversaires
+ok 8 - le classement ne limite plus le monde à 36 adversaires
+  ---
+  duration_ms: 7.514302
+  type: 'test'
+  ...
+# Subtest: les points sortent du classement après 52 semaines
+ok 9 - les points sortent du classement après 52 semaines
+  ---
+  duration_ms: 0.547998
+  type: 'test'
+  ...
+# Subtest: le calendrier propose des choix hebdomadaires progressifs
+ok 10 - le calendrier propose des choix hebdomadaires progressifs
+  ---
+  duration_ms: 0.855634
+  type: 'test'
+  ...
+# Subtest: les tableaux principaux utilisent des tailles 32, 64 ou 128
+ok 11 - les tableaux principaux utilisent des tailles 32, 64 ou 128
+  ---
+  duration_ms: 1.570525
+  type: 'test'
+  ...
+# Subtest: le tableau et les qualifications conservent les attributs des adversaires
+ok 12 - le tableau et les qualifications conservent les attributs des adversaires
+  ---
+  duration_ms: 11.689475
+  type: 'test'
+  ...
+# Subtest: les points augmentent avec le tour atteint
+ok 13 - les points augmentent avec le tour atteint
+  ---
+  duration_ms: 0.21154
+  type: 'test'
+  ...
+# Subtest: les adversaires possèdent un profil de style exploitable
+ok 14 - les adversaires possèdent un profil de style exploitable
+  ---
+  duration_ms: 0.211009
+  type: 'test'
+  ...
+# Subtest: le retour adverse utilise des statistiques existantes et le match reste jouable
+ok 15 - le retour adverse utilise des statistiques existantes et le match reste jouable
+  ---
+  duration_ms: 1.154816
+  type: 'test'
+  ...
+# Subtest: la simulation hebdomadaire avance de sept jours en une seule action
+ok 16 - la simulation hebdomadaire avance de sept jours en une seule action
+  ---
+  duration_ms: 1.585878
+  type: 'test'
+  ...
+# Subtest: les améliorations coûtent davantage à haut niveau
+ok 17 - les améliorations coûtent davantage à haut niveau
+  ---
+  duration_ms: 0.137778
+  type: 'test'
+  ...
+# Subtest: les événements spéciaux sont présents aux semaines dédiées
+ok 18 - les événements spéciaux sont présents aux semaines dédiées
+  ---
+  duration_ms: 0.796544
+  type: 'test'
+  ...
+# Subtest: la Race ATP ne compte que les points gagnés pendant la saison
+ok 19 - la Race ATP ne compte que les points gagnés pendant la saison
+  ---
+  duration_ms: 0.161785
+  type: 'test'
+  ...
+# Subtest: les adversaires débutants ont un niveau proche du joueur débutant
+ok 20 - les adversaires débutants ont un niveau proche du joueur débutant
+  ---
+  duration_ms: 0.176236
+  type: 'test'
+  ...
+# Subtest: le matchmaking choisit des adversaires proches du niveau réel
+ok 21 - le matchmaking choisit des adversaires proches du niveau réel
+  ---
+  duration_ms: 8.207691
+  type: 'test'
+  ...
+# Subtest: les qualifications ITF d’un débutant évitent les têtes de série élites
+ok 22 - les qualifications ITF d’un débutant évitent les têtes de série élites
+  ---
+  duration_ms: 11.127595
+  type: 'test'
+  ...
+# Subtest: âge initial calculé depuis l’année de naissance
+ok 23 - âge initial calculé depuis l’année de naissance
+  ---
+  duration_ms: 0.185981
+  type: 'test'
+  ...
+# Subtest: Race complète : les points annuels classent joueur et 500 adversaires sans reprendre les points ATP initiaux
+ok 24 - Race complète : les points annuels classent joueur et 500 adversaires sans reprendre les points ATP initiaux
+  ---
+  duration_ms: 0.337741
+  type: 'test'
+  ...
+# Subtest: objectifs saisonniers utilisent des compteurs séparés et récompensent une seule fois
+ok 25 - objectifs saisonniers utilisent des compteurs séparés et récompensent une seule fois
+  ---
+  duration_ms: 0.33691
+  type: 'test'
+  ...
+# Subtest: nouvelle saison archive les statistiques précédentes puis réinitialise les compteurs
+ok 26 - nouvelle saison archive les statistiques précédentes puis réinitialise les compteurs
+  ---
+  duration_ms: 1.257802
+  type: 'test'
+  ...
+# Subtest: terminer un match long en cinq sets ne reste jamais bloqué
+ok 27 - terminer un match long en cinq sets ne reste jamais bloqué
+  ---
+  duration_ms: 3.268573
+  type: 'test'
+  ...
+# Subtest: migration V8.6 vers V8.9 valide et conserve les données essentielles
+ok 28 - migration V8.6 vers V8.9 valide et conserve les données essentielles
+  ---
+  duration_ms: 0.651445
+  type: 'test'
+  ...
+# Subtest: validation refuse une sauvegarde incomplète
+ok 29 - validation refuse une sauvegarde incomplète
+  ---
+  duration_ms: 0.222356
+  type: 'test'
+  ...
+# Subtest: ATP Finals dépend de la position Race et non du classement mondial
+ok 30 - ATP Finals dépend de la position Race et non du classement mondial
+  ---
+  duration_ms: 0.188264
+  type: 'test'
+  ...
+# Subtest: paiement sponsor hebdomadaire : aucun paiement à la signature, un seul versement après sept jours
+ok 31 - paiement sponsor hebdomadaire : aucun paiement à la signature, un seul versement après sept jours
+  ---
+  duration_ms: 1.459256
+  type: 'test'
+  ...
+# Subtest: filet de sécurité termine aussi un match forcé au-delà du budget de simulation
+ok 32 - filet de sécurité termine aussi un match forcé au-delà du budget de simulation
+  ---
+  duration_ms: 0.179792
+  type: 'test'
+  ...
+# Subtest: validation refuse une sauvegarde avec un match en cours sans adversaire valide
+ok 33 - validation refuse une sauvegarde avec un match en cours sans adversaire valide
+  ---
+  duration_ms: 0.127613
+  type: 'test'
+  ...
+# Subtest: Le rendu Match contient un score, un résultat, un bouton principal et un court uniques
+ok 34 - Le rendu Match contient un score, un résultat, un bouton principal et un court uniques
+  ---
+  duration_ms: 4.64887
+  type: 'test'
+  ...
+# Subtest: Le rendu Match ne contient aucun des textes et éléments supprimés
+ok 35 - Le rendu Match ne contient aucun des textes et éléments supprimés
+  ---
+  duration_ms: 0.521148
+  type: 'test'
+  ...
+# Subtest: Les états Jouer le point et Point en cours sont mutuellement exclusifs
+ok 36 - Les états Jouer le point et Point en cours sont mutuellement exclusifs
+  ---
+  duration_ms: 0.5288
+  type: 'test'
+  ...
+# Subtest: Après 20 points rapides, chaque rendu conserve exactement un score, un résultat, un bouton et un court
+ok 37 - Après 20 points rapides, chaque rendu conserve exactement un score, un résultat, un bouton et un court
+  ---
+  duration_ms: 5.082455
+  type: 'test'
+  ...
+# Subtest: Les transitions et animations d’interface sont désactivées, seule la balle garde son mouvement
+ok 38 - Les transitions et animations d’interface sont désactivées, seule la balle garde son mouvement
+  ---
+  duration_ms: 0.413846
+  type: 'test'
+  ...
+# Subtest: Les trois barres tactiques sont alignées, sans libellé latéral et en pleine largeur
+ok 39 - Les trois barres tactiques sont alignées, sans libellé latéral et en pleine largeur
+  ---
+  duration_ms: 0.384962
+  type: 'test'
+  ...
+# Subtest: chaque point enregistre un résultat visuel, une trajectoire 2D et les choix tactiques
+ok 40 - chaque point enregistre un résultat visuel, une trajectoire 2D et les choix tactiques
+  ---
+  duration_ms: 6.803907
+  type: 'test'
+  ...
+# Subtest: la tactique prudente réduit le risque et la tactique agressive augmente le potentiel
+ok 41 - la tactique prudente réduit le risque et la tactique agressive augmente le potentiel
+  ---
+  duration_ms: 0.15917
+  type: 'test'
+  ...
+# Subtest: une balle de break est identifiée lorsque le joueur retourne à 40-0
+ok 42 - une balle de break est identifiée lorsque le joueur retourne à 40-0
+  ---
+  duration_ms: 0.26462
+  type: 'test'
+  ...
+# Subtest: une balle de match en tie-break est reconnue
+ok 43 - une balle de match en tie-break est reconnue
+  ---
+  duration_ms: 0.303239
+  type: 'test'
+  ...
+# Subtest: le moteur conserve les tactiques et le dernier point lors de la migration V8.8 vers V8.9
+ok 44 - le moteur conserve les tactiques et le dernier point lors de la migration V8.8 vers V8.9
+  ---
+  duration_ms: 1.201998
+  type: 'test'
+  ...
+# Subtest: écran Match compact : score, court 2D et actions fixes sans titre encombrant
+ok 45 - écran Match compact : score, court 2D et actions fixes sans titre encombrant
+  ---
+  duration_ms: 0.513046
+  type: 'test'
+  ...
+# Subtest: les trois rangées de chips visibles remplacent les menus tactiques natifs
+ok 46 - les trois rangées de chips visibles remplacent les menus tactiques natifs
+  ---
+  duration_ms: 0.342167
+  type: 'test'
+  ...
+# Subtest: balles de break, tie-breaks et balles de match affichent une bannière de pression
+ok 47 - balles de break, tie-breaks et balles de match affichent une bannière de pression
+  ---
+  duration_ms: 0.107633
+  type: 'test'
+  ...
+# Subtest: une préparation pré-match propose repos, entraînement et plan tactique
+ok 48 - une préparation pré-match propose repos, entraînement et plan tactique
+  ---
+  duration_ms: 0.284169
+  type: 'test'
+  ...
+# Subtest: le son et les vibrations sont configurables et désactivables
+ok 49 - le son et les vibrations sont configurables et désactivables
+  ---
+  duration_ms: 0.385042
+  type: 'test'
+  ...
+# Subtest: le plan pré-match automatique adapte la tactique au style de l’adversaire
+ok 50 - le plan pré-match automatique adapte la tactique au style de l’adversaire
+  ---
+  duration_ms: 0.18513
+  type: 'test'
+  ...
+# Subtest: une victoire affiche une célébration persistante après la fin du match
+ok 51 - une victoire affiche une célébration persistante après la fin du match
+  ---
+  duration_ms: 0.103577
+  type: 'test'
+  ...
+# Subtest: les choix Intention, Cible et Service/Retour persistent sur dix points et nourrissent l’adaptation adverse
+ok 52 - les choix Intention, Cible et Service/Retour persistent sur dix points et nourrissent l’adaptation adverse
+  ---
+  duration_ms: 0.93903
+  type: 'test'
+  ...
+# Subtest: les intentions traduisent bien prudence, équilibre, agressivité et variation
+ok 53 - les intentions traduisent bien prudence, équilibre, agressivité et variation
+  ---
+  duration_ms: 0.103347
+  type: 'test'
+  ...
+# Subtest: le bouton Jouer le point est protégé contre les doubles appuis pendant l’animation
+ok 54 - le bouton Jouer le point est protégé contre les doubles appuis pendant l’animation
+  ---
+  duration_ms: 0.148094
+  type: 'test'
+  ...
+# Subtest: les styles adaptent le court en premier sur 390x844 et sur petit écran
+ok 55 - les styles adaptent le court en premier sur 390x844 et sur petit écran
+  ---
+  duration_ms: 0.102705
+  type: 'test'
+  ...
+# Subtest: migration V8.9.1 vers V8.9.2 conserve match, choix tactiques et dernier résultat
+ok 56 - migration V8.9.1 vers V8.9.2 conserve match, choix tactiques et dernier résultat
+  ---
+  duration_ms: 0.300455
+  type: 'test'
+  ...
+# Subtest: V8.9.2 : écran Match garde le score fixe, le court et les deux joueurs
+ok 57 - V8.9.2 : écran Match garde le score fixe, le court et les deux joueurs
+  ---
+  duration_ms: 0.320926
+  type: 'test'
+  ...
+# Subtest: V8.9.2 : la répétition d’un schéma augmente bien son adaptation adverse
+ok 58 - V8.9.2 : la répétition d’un schéma augmente bien son adaptation adverse
+  ---
+  duration_ms: 0.395178
+  type: 'test'
+  ...
+# Subtest: V8.9.2 : le point en cours peut être passé en touchant le court et Simuler le match demande confirmation
+ok 59 - V8.9.2 : le point en cours peut être passé en touchant le court et Simuler le match demande confirmation
+  ---
+  duration_ms: 0.150147
+  type: 'test'
+  ...
+# Subtest: V8.9.2 : le bilan de fin affiche score, récompenses réelles et prochain adversaire
+ok 60 - V8.9.2 : le bilan de fin affiche score, récompenses réelles et prochain adversaire
+  ---
+  duration_ms: 0.194124
+  type: 'test'
+  ...
+# Subtest: création : trois champs obligatoires seulement et personnalisation avancée facultative
+ok 61 - création : trois champs obligatoires seulement et personnalisation avancée facultative
+  ---
+  duration_ms: 1.214266
+  type: 'test'
+  ...
+# Subtest: création : un nouveau joueur est automatiquement inscrit au premier tournoi accessible
+ok 62 - création : un nouveau joueur est automatiquement inscrit au premier tournoi accessible
+  ---
+  duration_ms: 36.927297
+  type: 'test'
+  ...
+# Subtest: première rencontre : les indications permanentes sont retirées du nouvel écran Match
+ok 63 - première rencontre : les indications permanentes sont retirées du nouvel écran Match
+  ---
+  duration_ms: 0.308096
+  type: 'test'
+  ...
+# Subtest: palmarès : les deux anciennes pages sont réunies et les anciennes routes restent compatibles
+ok 64 - palmarès : les deux anciennes pages sont réunies et les anciennes routes restent compatibles
+  ---
+  duration_ms: 0.176797
+  type: 'test'
+  ...
+# Subtest: équipe et finances sont regroupées dans une seule page sans perdre le journal financier
+ok 65 - équipe et finances sont regroupées dans une seule page sans perdre le journal financier
+  ---
+  duration_ms: 0.205881
+  type: 'test'
+  ...
+# Subtest: déplacements et récupération sont intégrés à la préparation avec anciennes routes compatibles
+ok 66 - déplacements et récupération sont intégrés à la préparation avec anciennes routes compatibles
+  ---
+  duration_ms: 0.168605
+  type: 'test'
+  ...
+# Subtest: les six métiers du staff ont un effet concret affiché et mesurable
+ok 67 - les six métiers du staff ont un effet concret affiché et mesurable
+  ---
+  duration_ms: 0.418743
+  type: 'test'
+  ...
+# Subtest: lisibilité mobile : zoom autorisé, tailles minimales et retours tactiles
+ok 68 - lisibilité mobile : zoom autorisé, tailles minimales et retours tactiles
+  ---
+  duration_ms: 0.213883
+  type: 'test'
+  ...
+# Subtest: migration V8.7 vers V8.9 conserve les carrières existantes sans réafficher le guide initial
+ok 69 - migration V8.7 vers V8.9 conserve les carrières existantes sans réafficher le guide initial
+  ---
+  duration_ms: 0.967793
+  type: 'test'
+  ...
+# Subtest: six métiers sont proposés dans le staff
+ok 70 - six métiers sont proposés dans le staff
+  ---
+  duration_ms: 2.196381
+  type: 'test'
+  ...
+# Subtest: les quatre durées de contrat demandées sont disponibles
+ok 71 - les quatre durées de contrat demandées sont disponibles
+  ---
+  duration_ms: 0.236968
+  type: 'test'
+  ...
+# Subtest: la navigation mobile contient un accès à Équipe
+ok 72 - la navigation mobile contient un accès à Équipe
+  ---
+  duration_ms: 0.133762
+  type: 'test'
+  ...
+# Subtest: les contrats sont payés et expirent au fil des semaines
+ok 73 - les contrats sont payés et expirent au fil des semaines
+  ---
+  duration_ms: 0.241345
+  type: 'test'
+  ...
+# Subtest: la navigation mobile regroupe les pages sans doublons en cinq catégories
+ok 74 - la navigation mobile regroupe les pages sans doublons en cinq catégories
+  ---
+  duration_ms: 0.539376
+  type: 'test'
+  ...
+# Subtest: la signature sponsor ne verse plus de prime immédiate
+ok 75 - la signature sponsor ne verse plus de prime immédiate
+  ---
+  duration_ms: 0.1651
+  type: 'test'
+  ...
+# Subtest: les sauvegardes sont validées, migrées et protégées par deux copies locales
+ok 76 - les sauvegardes sont validées, migrées et protégées par deux copies locales
+  ---
+  duration_ms: 0.264821
+  type: 'test'
+  ...
+# Subtest: version V8.9.3 harmonisée dans l’application, le HTML, le manifeste et le cache
+ok 77 - version V8.9.3 harmonisée dans l’application, le HTML, le manifeste et le cache
+  ---
+  duration_ms: 0.290039
+  type: 'test'
+  ...
+# Subtest: l’inscription ATP Finals vérifie la position Race réelle
+ok 78 - l’inscription ATP Finals vérifie la position Race réelle
+  ---
+  duration_ms: 0.399474
+  type: 'test'
+  ...
+# Subtest: nouvelle carrière supprime aussi les sauvegardes de secours pour ne pas restaurer l’ancienne carrière
+ok 79 - nouvelle carrière supprime aussi les sauvegardes de secours pour ne pas restaurer l’ancienne carrière
+  ---
+  duration_ms: 0.432644
+  type: 'test'
+  ...
+1..79
+# tests 79
+# suites 0
+# pass 79
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 239.327682

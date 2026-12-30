@@ -1,10 +1,10 @@
-name: Publier WORLD TENNIS CAREER V10.5.5
+name: Publier WORLD TENNIS CAREER V10.5.7
 
 on:
   push:
     branches: [main]
     paths:
-      - "archives/world-tennis-career/world-tennis-career-v10.5.5.zip"
+      - "app/**"
       - ".github/workflows/deploy-v10.5.5.yml"
   workflow_dispatch:
 
@@ -30,30 +30,24 @@ jobs:
       - name: Configurer GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Extraire et contrôler V10.5.5
+      - name: Contrôler et préparer V10.5.7
         shell: bash
         run: |
           set -euo pipefail
-          ARCHIVE="archives/world-tennis-career/world-tennis-career-v10.5.5.zip"
-          test -f "$ARCHIVE"
-          mkdir -p "$RUNNER_TEMP/wtc-extracted" _site
-          unzip -q "$ARCHIVE" -d "$RUNNER_TEMP/wtc-extracted"
-          APP_ROOT="$RUNNER_TEMP/wtc-extracted/world-tennis-career-v10.5.5"
+          APP_ROOT="app"
           test -f "$APP_ROOT/index.html"
           test -f "$APP_ROOT/manifest.webmanifest"
           test -f "$APP_ROOT/sw.js"
-          grep -q "V10.5.5" "$APP_ROOT/index.html" || {
-            echo "::error::L'index de l'archive ne déclare pas V10.5.5."
-            grep -nE "V[0-9]+\\.[0-9]+" "$APP_ROOT/index.html" | head -20 || true
-            exit 1
-          }
+          grep -q 'name="application-version" content="10.5.7"' "$APP_ROOT/index.html"
+          grep -q "World Tennis Career V10.5.7" "$APP_ROOT/index.html"
+          mkdir -p _site
           cp -a "$APP_ROOT/." _site/
           test -f _site/index.html
-          grep -q "V10.5.5" _site/index.html
-          echo "Version attendue confirmée dans _site/index.html:"
-          grep -n "V10.5.5" _site/index.html | head -10
-          echo "Fichiers servis:"
-          ls -la _site | head -40
+          test -f _site/src/app.js
+          test -f _site/src/save-store.js
+          echo "Version publiée :"
+          grep -nE 'application-version|World Tennis Career V10.5.7' _site/index.html
+          echo "Fichiers préparés : $(find _site -type f | wc -l)"
 
       - name: Préparer l'artefact Pages
         uses: actions/upload-pages-artifact@v3

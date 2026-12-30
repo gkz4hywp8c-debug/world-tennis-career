@@ -1,0 +1,15 @@
+{
+  "name": "world-tennis-career",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "linkedom": "^0.18.12"
+  },
+  "scripts": {
+    "test": "node --test tests/*.mjs",
+    "test:v1053": "node --test tests/v1053-corrective.test.mjs",
+    "test:v1054": "node --test tests/v1054-corrective.test.mjs",
+    "test:v1055": "node --test tests/v1055-corrective.test.mjs",
+    "test:v1057": "node --test tests/v1057-*.test.mjs"
+  }
+}

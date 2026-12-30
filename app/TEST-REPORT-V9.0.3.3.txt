@@ -1,0 +1,38 @@
+WORLD TENNIS CAREER V9.0.3.3 — RAPPORT DE TEST
+Date : 24/12/2026
+
+AUTOMATIQUE
+Commande exécutée : node --test tests/*.test.mjs
+Résultat exact :
+1..118
+# tests 118
+# suites 0
+# pass 118
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+
+MESURES DE CALIBRATION
+- 1 contact : 1,50 s
+- 3 contacts : 2,50 s
+- 5 contacts : 3,00 s
+- 7 contacts : 4,00 s
+- 9 contacts : 4,80 s
+- 1 000 séquences / 5 000 rebonds : gauche 2 041 ; centre 1 439 ; droite 1 520.
+- Profondeur : courte 1 000 ; mi-court 372 ; profonde 3 628.
+- Maximum de rebonds centraux consécutifs hors tactique Centre : 1.
+- Positions de base : défense 146 ; équilibré 138 ; attaque 130.
+- Filet : 3,05 s en zone de volée ; 82,8 % de la fenêtre mesurée après la montée.
+- Écart balle/raquette maximal au contact : 1,78e-15 unité ; seuil : 1,5.
+- Court : 80 % de largeur du viewBox.
+
+CONTRÔLES DE NON-RÉGRESSION
+- src/engine.js non modifié : probabilités et résultats du moteur préservés.
+- Aucune migration ni modification du format de sauvegarde.
+- Préparation visuelle du service : 220 ms avant le premier contact.
+- Contrôleur d'animation : annulation et invalidation du rappel avant simulation du jeu ou du match.
+- Rendu statique : un joueur par camp, une balle, un court et un bouton Jouer le point.
+
+LIMITES
+Les tests Node valident le modèle de séquence, la géométrie et les invariants de rendu HTML. Ils ne remplacent pas un test tactile/visuel sur iPhone réel. Les contrôles iPhone de la checklist restent à effectuer manuellement.

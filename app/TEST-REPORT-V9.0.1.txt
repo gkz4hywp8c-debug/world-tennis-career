@@ -1,0 +1,27 @@
+WORLD TENNIS CAREER V9.0.1 — RAPPORT DE TESTS
+
+Commande : node --test
+Résultat : PASS
+Tests réussis : 98
+Tests échoués : 0
+Tests annulés : 0
+Tests ignorés : 0
+Durée exacte : 523.419696 ms
+
+Vérifications de syntaxe :
+- node --check src/app.js : PASS
+- node --check src/engine.js : PASS
+- node --check src/match-screen.js : PASS
+- node --check src/point-animation.js : PASS
+- node --check sw.js : PASS
+
+Tests spécifiques animation :
+- 1 000 points générés, toutes les coordonnées restent dans la zone autorisée.
+- Orientation verticale des joueurs contrôlée après les changements de serveur, set et tie-break.
+- Côté égalité/avantage contrôlé pour les scores 0, 15, 30, 40, avantage et tie-break.
+- Service contrôlé dans le carré opposé.
+- Fins visuelles ace, coup gagnant, faute dans le filet et faute provoquée contrôlées.
+- Contrôleur unique : ancien rappel annulé, passage de l’animation sans balle fantôme.
+- 20 démarrages et passages rapides sans animation active résiduelle.
+
+Limite : les tests automatisés valident les coordonnées, le contrôleur et le rendu HTML. Ils ne remplacent pas un essai tactile réel sur iPhone.

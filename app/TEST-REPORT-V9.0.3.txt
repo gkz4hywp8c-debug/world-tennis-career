@@ -1,0 +1,27 @@
+WORLD TENNIS CAREER V9.0.3 — RAPPORT DE TESTS
+
+Commande : node --test
+Résultat exact :
+# tests 104
+# suites 0
+# pass 104
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+
+Vérifications de syntaxe :
+- node --check src/app.js : PASS
+- node --check src/match-screen.js : PASS
+- node --check src/point-animation.js : PASS
+- node --check sw.js : PASS
+
+Tests ajoutés : 6
+- 1 000 séquences bornées, côté joueur conservé en bas.
+- Service envoyé vers le carré adverse.
+- Choix tactiques modifiant la géométrie visuelle.
+- Fins ace, gagnant, faute directe et faute provoquée.
+- Annulation du contrôleur sans animation active résiduelle.
+- Alternance de côté selon le score.
+
+Les tests automatisés ne remplacent pas la checklist tactile sur iPhone.

@@ -1,0 +1,942 @@
+import {renderMatchScreen,aimZoneToTactics,flashLabelForPoint,crowdReactionForPoint,playPlanToTactics,selectedPlayPlan,momentumLean} from './match-screen.js';
+import {ico,btnIcon,STAFF_ICON} from './icons.js';
+import {buildPointSequence,courtSideX,PointAnimationController} from './point-animation.js';
+import {ensureCareerMemory,recordCompletedMatch,recordRankingMilestones,addTournamentTrophy,headToHead,preMatchRivalryLine} from './career-memory.js';
+import {storeKey,backupKey,previousKey,preImportKey,preImportStagingKey,preImportLegacyKey,importJournalKey,openSave,commitSave,hasConflict,noteExternalChange,snapshotKeys,rollbackKeys,openJournal,closeJournal,readPreImport,protectCareer,clearAllCareerKeys,estimateCareerStorageBytes} from './save-store.js';
+import {decodeSave} from './save-codec.js';
+import {inspectSave} from './save-guard.js';
+import {showRescue,showConflict} from './rescue.js';
+import {makePlayer,makeOpponent,createMatch,playPoint,playPointResolved,simulateGame,applyMatchResult,rankPlayers,TOURNAMENTS,scoreText,clamp,advanceWorldDay,createTournamentDraw,tournamentPoints,racePointsForFinish,grantRacePoints,displayEventPoints,opponentProfile,weeklyTournamentOffers,skillUpgradeCost,spendSkillXP,advanceWorldWeek,seasonRacePoints,raceLeaderboard,createSeasonObjectives,validateSaveData,migrateSaveData,seasonObjectiveValue,settleSeasonObjectives,finishMatchSafely,balancedOpponentPool,winChance,staffBonus,pointSituation,isHighlightSituation,recommendedStrategy,travelDistanceBetween,resetTournamentStatuses,isServeFaultPending,roundLabel as engineRoundLabel,maybeOpponentStanceShift,planMatchupBonus,surfaceParams,processSponsorPayment} from './engine.js';
+const $=s=>document.querySelector(s);
+// Clés, écriture vérifiée, quota, onglets et journal d'import : voir save-store.js.
+const SAVE_VERSION='10.5.7';
+function tournamentWeekLocked(){return !!state && state.lastTournamentSeason===state.season && state.lastTournamentWeek===state.week;}
+let tournamentFilter='all';
+const STYLE_LABELS={allround:'Polyvalent',baseline:'Attaquant de fond de court',counter:'Défenseur / contreur',server:'Gros serveur',servevolley:'Serveur-volleyeur',aggressive:'Offensif agressif',tactical:'Tactique et régulier'};
+const STRATEGY_LABELS={balanced:'Équilibré',aggressive:'Attaquer tôt',defensive:'Faire jouer',variation:'Varier le jeu',backhand:'Cibler le revers',net:'Monter au filet'};
+const pointAnimationController=new PointAnimationController(); let pointAnimating=false; let pointAnimationToken=0; let pointScoreSnapshot=null; let pointResultFlash=''; let pointFlashHoldTimer=0; let matchAutoTimer=0; let booting=true, bootFailure=null, openedSave=null, saveStatus='none'; let state=load(); let match=state?.liveMatch||null; let currentOpponent=state?.liveOpponentId?state.opponents?.find(o=>o.id===state.liveOpponentId)||null:null; let currentTournament=state?.liveTournamentId?state.tournaments?.find(t=>t.id===state.liveTournamentId)||null:null; // Causerie / pause must survive reload when coachTalk is on the saved match.
+let matchPaused=!!(match?.coachTalk); let rankings=[]; let view='home';
+let pendingContinueArmed=false; // prevents double VICTOIRE modal / double Continuer
+let coachTalkAutoTimer=0;
+function clearCoachTalkAuto(){clearTimeout(coachTalkAutoTimer);coachTalkAutoTimer=0;}
+function courtPreserveRatio(){return window.matchMedia('(min-width:821px)').matches?'xMidYMid meet':'xMidYMid slice';}
+function settleFinishedMatchIfNeeded(){if(match?.finished&&!match.resultSettled&&currentOpponent&&currentTournament) completeMatch();}
+/** True when the open tournament still has a next match the player may start manually. */
+function tournamentAwaitingNextMatch(){
+  const active=state?.activeTournament;
+  if(!active||!currentTournament) return false;
+  if(active.qualMatchesLeft>0) return true;
+  // Title already claimed (round<=1 after win path finishes tournament).
+  if(active.round>1) return true;
+  return false;
+}
+/**
+ * Voluntary next-match start only — never called from result Continuer.
+ * Returns {ok, reason} for tests / UI.
+ */
+function startNextTournamentMatch(){
+  if(state?.pendingMatchContinue) return {ok:false, reason:'pending-result'};
+  if(match&&!match.finished) return {ok:false, reason:'match-in-progress'};
+  if(match?.finished&&!match.resultSettled){ settleFinishedMatchIfNeeded(); return {ok:false, reason:'settling'}; }
+  const active=state?.activeTournament;
+  if(!active||!currentTournament) return {ok:false, reason:'no-tournament'};
+  if(active.qualMatchesLeft>0){
+    currentOpponent=chooseOpponent((active.draw?.qualifyingPool||[]).filter(o=>o.id!==currentOpponent?.id));
+  } else if(active.round>1){
+    currentOpponent=tournamentOpponent(active);
+  } else {
+    return {ok:false, reason:'tournament-complete'};
+  }
+  if(!currentOpponent) return {ok:false, reason:'no-opponent'};
+  state.lastMatchCelebration=null;
+  match=prepareNewMatch(createMatch(player(),currentOpponent,currentTournament.surface,currentTournament.bestOf||3,{indoor:/indoor|salle/i.test(currentTournament.name||'')}),currentOpponent);
+  if(match){match.opponentStyle=currentOpponent?.style;match.courtView=state.settings?.courtView||'3d';}
+  persist();
+  navigate('match');
+  return {ok:true};
+}
+function resumePendingMatchContinue(){
+  const pending=state?.pendingMatchContinue; if(!pending) return;
+  if(pendingContinueArmed) return;
+  if(notices.some(n=>n.id==='pending-match-continue')) return;
+  if(document.querySelector('.notice[data-pending-continue]')) return;
+  pendingContinueArmed=true;
+  let consumed=false;
+  const summary=pending.summary||'Match terminé.\n\nAppuyez sur Continuer pour poursuivre.';
+  const win=!!pending.win;
+  notices.push({
+    id:'pending-match-continue',
+    message:summary,
+    mood:pending.mood||(win?'win':'loss'),
+    title:!!pending.title,
+    onContinue:()=>{
+      if(consumed) return;
+      consumed=true;
+      pendingContinueArmed=false;
+      state.pendingMatchContinue=null;
+      // Never auto-start the next match — player decides via « Match suivant ».
+      const active=state.activeTournament;
+      match=null;
+      currentOpponent=null;
+      if(active){
+        // Keep currentTournament so manual resume can recreate the next match.
+        if(!tournamentAwaitingNextMatch()){
+          state.activeTournament=null;
+          currentTournament=null;
+          navigate('tournaments');
+        } else {
+          navigate('home');
+        }
+      } else {
+        currentTournament=null;
+        navigate('home');
+      }
+      persist();
+    }
+  });
+  showNotice();
+}
+const STAFF_CATALOG={coach:{title:'Entraîneur principal',icon:'coach',focus:'Tactique, plan de jeu et progression technique',effect:'Bonus de niveau sur service, coups droit/revers, retour, tactique et régularité ; la tactique progresse aussi légèrement chaque semaine.',offers:[['Développement','Léo Martin',3,450],['Performance','Hugo Bernard',4,850],['Élite','Marc Laurent',5,1450]]},physio:{title:'Kinésithérapeute',icon:'physio',focus:'Prévention, soins et retour après blessure',effect:'Bonus sur endurance, vitesse, agilité, résistance et récupération ; +3 énergie et 1 jour de blessure récupéré par semaine.',offers:[['Local','Camille Robert',3,350],['Performance','Sarah Moreau',4,700],['Élite','Alexandre Petit',5,1150]]},fitness:{title:'Préparateur physique',icon:'fitness',focus:'Endurance, vitesse et charge d’entraînement',effect:'Bonus sur vitesse, puissance, endurance, agilité et explosivité ; −4 fatigue et +2 énergie par semaine.',offers:[['Développement','Thomas Leroy',3,400],['Performance','Nina Garcia',4,780],['Élite','Maxime Roux',5,1250]]},mental:{title:'Préparateur mental',icon:'mental',focus:'Confiance, concentration et gestion de la pression',effect:'Bonus sur mental, concentration, tactique, confiance et pression ; −4 stress et +1 confiance par semaine.',offers:[['Développement','Julie Fontaine',3,300],['Performance','Antoine Chevalier',4,650],['Élite','Élodie Garnier',5,1050]]},agent:{title:'Agent sportif',icon:'agent',focus:'Négociation, sponsors et opportunités',effect:'Augmente de 18 % le montant des offres sponsor tant que le contrat est actif.',offers:[['Indépendant','Louis Perrin',3,250],['Confirmé','Emma Faure',4,600],['International','Nathan Girard',5,1000]]},nutrition:{title:'Nutritionniste',icon:'nutrition',focus:'Récupération, énergie et habitudes de compétition',effect:'Bonus sur endurance, puissance, vitesse et récupération ; +2 énergie chaque semaine.',offers:[['Suivi','Manon Chevalier',3,220],['Performance','Paul Mercier',4,450],['Élite','Inès Lambert',5,750]]}};
+const CONTRACT_LENGTHS=[4,8,12,24];
+function hydrateIcons(root=document){root.querySelectorAll('[data-ico]').forEach(el=>{const name=el.getAttribute('data-ico');if(!name)return;el.removeAttribute('data-ico');el.innerHTML=ico(name, el.classList.contains('btn-ico')?'btn-svg':'nav-svg');});}
+
+/**
+ * Lecture seule : ne remplace jamais une sauvegarde. Si la copie la plus récente est saine mais
+ * que le jeu ne sait pas l'ouvrir, c'est l'écran de secours qui propose un choix, pas un repli
+ * silencieux sur une copie plus ancienne.
+ */
+function load(){
+ try{
+  openedSave=openSave();
+  if(openedSave.status==='empty')return null;
+  if(openedSave.status!=='ok'){bootFailure={reason:openedSave.reason};return null;}
+  return prepareCareer(openedSave.candidates[0].data);
+ }catch(error){console.error('Ouverture de la sauvegarde impossible',error);bootFailure={reason:'startup',error};return null;}
+}
+/** Contrôle profond, migration, puis mémoire de carrière : lève une erreur si la carrière ne peut pas démarrer. */
+function prepareCareer(data){
+ const inspected=inspectSave(data);
+ if(!inspected.ok)throw Error('Structure invalide : '+inspected.errors.join(', '));
+ const migrated=migrateSaveData(inspected.data);
+ ensureCareerMemory(migrated);
+ if(!validateSaveData(migrated)||!inspectSave(migrated).ok)throw Error('Migration invalide');
+ return migrated;
+}
+const SAVE_MESSAGES={
+ primary:'Sauvegardé',
+ backup:'Copie de secours seule — exportez votre carrière',
+ failed:'Non sauvegardé — exportez votre carrière',
+ conflict:'Carrière ouverte dans un autre onglet'
+};
+/**
+ * Sauvegarde la carrière. true = sauvegarde principale écrite, relue et validée.
+ * Le détail (primary / backup / failed / conflict) est dans saveStatus et affiché au joueur.
+ */
+function persist(){if(!state)return false;
+ if(booting||bootFailure)return false; // Rien n'est écrit tant que le premier affichage n'a pas réussi.
+ state.liveMatch=match;state.liveOpponentId=currentOpponent?.id||null;state.liveTournamentId=currentTournament?.id||null;state.version=SAVE_VERSION;
+ for(const opponent of state.opponents||[]){if(Array.isArray(opponent.rankingHistory)&&opponent.rankingHistory.length>2)opponent.rankingHistory=opponent.rankingHistory.slice(-2);}
+ const result=commitSave(state);
+ reportSave(result);
+ return result.status==='primary';
+}
+function reportSave(result){
+ const before=saveStatus;saveStatus=result.status;
+ const el=$('#saveStatus');if(el){el.textContent=SAVE_MESSAGES[saveStatus];el.dataset.state=saveStatus;el.hidden=false;}
+ if(saveStatus==='primary'||saveStatus===before)return;
+ if(saveStatus==='conflict'){showConflict({onExport:exportSave});return;}
+ console.error('Échec sauvegarde locale',result.status,result.reason,result.errors||'',result.error||'');
+ alert(saveStatus==='backup'
+  ?'Sauvegarde principale refusée par le navigateur. Votre progression est bien enregistrée, mais uniquement sur la copie de secours. Exportez votre carrière (menu Plus) dès que possible.'
+  :'Votre progression récente n’est pas enregistrée : le navigateur refuse l’écriture. Vos anciennes sauvegardes sont intactes. Exportez votre carrière maintenant (menu Plus), avant de fermer le jeu.');
+}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function player(){return state.player}
+function playerName(p=player()){return [p.firstName,p.lastName].filter(Boolean).join(' ')}
+function readBoundedField(selector,min,max,message){const raw=$(selector)?.value;const value=Number(raw);if(raw===''||!Number.isFinite(value)||value<min||value>max){alert(message);$(selector)?.focus();return null;}return value;}
+function bindSaveActions(){
+ const exportButtons=['#exportSave','#exportSaveDesktop'];
+ const importInputs=['#importFile','#importFileDesktop'];
+ const newButtons=['#newSave','#newSaveDesktop'];
+ for(const id of exportButtons) if($(id)) $(id).onclick=exportSave;
+ for(const id of importInputs) if($(id)) $(id).onchange=importSave;
+ for(const id of newButtons) if($(id)) $(id).onclick=()=>requestNewCareer({reload:true});
+ // Optional restore control (settings / more sheet)
+ document.querySelectorAll('[data-restore-preimport]').forEach(btn=>{
+   btn.onclick=async()=>{
+     if(!await askConfirm('Restaurer la carrière d’avant le dernier import ?'))return;
+     restorePreImportCareer({reload:true});
+   };
+ });
+}
+function pressHistoryRows(){const rows=(state.pressHistory||player().pressHistory||[]).slice(0,8);return rows.map(x=>`<div class="staff-row"><span>${esc(x.answer||x.text||'Déclaration')}<small>S${esc(x.season??'—')} · S${esc(x.week??'—')}</small></span><b>${Number(x.delta)>0?'+':''}${Number(x.delta)||0} popularité</b></div>`).join('')||'<p class="muted">Aucune interview pour le moment.</p>';}
+function invitationCandidate(){const ranking=player().ranking;const list=(state.tournaments||[]).filter(t=>t.week===state.week&&t.category==='tour'&&(!t.status||t.status==='À venir'));const locked=list.filter(t=>ranking>(t.maxRank??9999)).sort((a,b)=>(b.maxRank||0)-(a.maxRank||0));return locked[0]||list.sort((a,b)=>Math.abs((a.maxRank||9999)-ranking)-Math.abs((b.maxRank||9999)-ranking))[0]||null;}
+function invitationPanel(){if(!state.invitationAvailable)return '';const offer=invitationCandidate();if(!offer)return `<section class="wildcard-banner"><b>Wild card proposée</b><span>Aucun tournoi compatible cette semaine</span><button class="secondary" id="declineInvitation">Décliner</button></section>`;state.invitationTournamentId=offer.id;return `<section class="wildcard-banner"><div><b>Wild card proposée</b><small>${esc(offer.name)} · ${label(offer.surface)}</small></div><div class="invitation-actions"><button class="primary" id="acceptInvitation">Accepter</button><button class="secondary" id="declineInvitation">Décliner</button></div></section>`;}
+function acceptInvitation(){const id=state.invitationTournamentId||invitationCandidate()?.id;if(!id){alert('Aucun tournoi n’est disponible pour cette invitation cette semaine.');return;}enterTournament(id,{invitation:true});}
+function declineInvitation(){state.invitationAvailable=false;state.invitationTournamentId=null;persist();renderView();}
+function sponsorPanel(){const p=player();const contract=p.sponsorContract;const offer=currentSponsorOffer();if(contract?.remainingWeeks>0){return `<div class="sponsor-grid"><section class="panel sponsor-panel"><h3>Sponsor</h3><b>${esc(contract.name)}</b><small>${money(contract.weekly||0)} / sem · ${esc(contract.remainingWeeks)} sem. restantes</small></section><section class="panel sponsor-panel muted-card"><h3>Offre sponsor</h3><p>Contrat en cours</p></section></div>`;}if(state.sponsorOfferWithdrawn){return `<div class="sponsor-grid"><section class="panel sponsor-panel"><h3>Sponsor</h3><p>Aucun contrat en cours</p></section><section class="panel sponsor-panel muted-card"><h3>Offre sponsor</h3><p>Offre retirée après négociation. Une nouvelle proposition pourra réapparaître plus tard.</p></section></div>`;}return `<div class="sponsor-grid"><section class="panel sponsor-panel"><h3>Sponsor</h3><p>Aucun contrat en cours</p></section><section class="panel sponsor-panel"><h3>Négociation express</h3><b>${money(offer.weekly)} / semaine</b><small>${esc(offer.name)} · 26 semaines · ${esc(offer.tier)}</small><div class="quick-actions sponsor-actions"><button class="primary" id="sponsorOffer" data-sponsor-action="accept">${btnIcon('sponsor')}Accepter · Signer un sponsor</button><button class="secondary" data-sponsor-action="negotiate">Négocier +15 %</button><button class="secondary" data-sponsor-action="refuse">Refuser</button></div></section></div>`;}
+function applyTournamentTravel(tournament){const p=player();state.travel ||= {lastCountry:p.country||'France',consecutiveWeeksAway:0};state.financeLedger ||= [];const dest=tournament.country||p.country;if(dest!==state.travel.lastCountry){const distance=state.activeTournament?.travelDistance||travelDistanceBetween(state.travel.lastCountry,dest);const cost=travelCostTo({...tournament,country:dest});p.money-=cost;state.financeLedger.unshift({season:state.season,week:state.week,type:'Déplacement',amount:-cost,reason:`Voyage vers ${dest}`});state.travel.lastCountry=dest;}state.travel.consecutiveWeeksAway=dest===p.country?0:(state.travel.consecutiveWeeksAway||0)+1;}
+function init(){
+ hydrateIcons();
+ // Export, import et restauration d'abord : ils doivent fonctionner même si l'affichage échoue ensuite.
+ bindSaveActions();
+ if(bootFailure){showRescue(bootFailure);return;}
+ if(!state){$('#setup').hidden=false;$('#app').hidden=true;}else{$('#setup').hidden=true;$('#app').hidden=false;refresh();
+  if(match?.coachTalk) matchPaused=true;
+  settleFinishedMatchIfNeeded();
+  // pendingMatchContinue is resumed once from renderView (via refresh) — do not call twice.
+ }
+ $('#createCareer').onclick=createCareer;
+ document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>navigate(b.dataset.view));
+ $('#tutorial').onclick=()=>alert('Bienvenue ! Créez votre joueur, choisissez un tournoi, préparez-vous puis jouez les matchs. Les résultats alimentent votre classement, vos finances et votre historique.');
+ $('#setupLegal')?.addEventListener('click',()=>{view='legal';$('#setup').hidden=true;$('#app').hidden=false;renderView();});
+}
+function createCareer(){
+ const fullName=$('#playerName').value.trim().replace(/\s+/g,' ');if(fullName.split(' ').filter(Boolean).length<2){alert('Indiquez votre prénom et votre nom dans ce champ.');$('#playerName').focus();return;}
+ const parts=fullName.split(' '),first=parts.shift(),last=parts.join(' ');
+ const birth=readBoundedField('#birthYear',1990,2010,'Indiquez une année de naissance entre 1990 et 2010.');
+ if(birth==null)return;
+ const height=readBoundedField('#height',150,215,'Indiquez une taille entre 150 et 215 cm.');
+ if(height==null)return;
+ const weight=readBoundedField('#weight',45,120,'Indiquez un poids entre 45 et 120 kg.');
+ if(weight==null)return;
+ const hand=$('#hand')?.value||'Droitier',backhandType=$('#backhand')?.value||'Deux mains';
+ const p=makePlayer({firstName:first,lastName:last,country:$('#country').value,birthYear:birth,style:$('#style').value,hand,backhandType,height,weight});
+ p.age=Math.max(0,2027-Number(p.birthYear||2005));p.pointHistory=[];p.racePointHistory=[];p.seasonStats={played:0,wins:0,losses:0,titles:0};state={version:SAVE_VERSION,settings:{sound:true,haptics:true,matchPace:'auto',instantPlay:true,matchSpeed:1,highlightsOnly:true,coachTalk:true},preMatchPrep:null,nextMatchStrategy:null,pressHistory:[],staff:{coach:null,agent:null,fitness:null,physio:null,mental:null,nutrition:null},sponsors:[],records:{},racePoints:0,rivalries:{},financeLedger:[],seasonArchive:[],weeklyHistory:[],randomEvents:[],seasonObjectives:null,careerObjectives:null,travel:{lastCountry:$('#country').value,consecutiveWeeksAway:0},season:1,week:1,dayIndex:0,dayOfYear:1,lastSimulatedDay:0,lastPlayerMatchDay:-1,firstMatchGuidanceDismissed:false,tournamentStatusSeason:1,player:p,opponents:Array.from({length:500},(_,i)=>makeOpponent(i)),tournaments:TOURNAMENTS.map(t=>({...t,status:'À venir',worldMatches:0,statusSeason:1})),calendar:[],events:[],worldResults:[],academy:[],archive:[],createdAt:Date.now()};
+ rankPlayers(p,state.opponents,state.dayIndex);persist();$('#setup').hidden=true;$('#app').hidden=false;refresh();
+ const firstOffer=weeklyTournamentOffers(state.tournaments,state.week,p.ranking,1)[0];
+ if(firstOffer)enterTournament(firstOffer.id);else navigate('home');
+}
+
+function circuitTier(ranking){
+ const r=Number(ranking)||9999;
+ if(r<=10) return {id:'slam',label:'Majeur',next:null,progress:1};
+ if(r<=15) return {id:'masters',label:'WTT 1000',next:'Majeur',progress:(15-r)/5};
+ if(r<=30) return {id:'atp500',label:'WTT 500',next:'WTT 1000',progress:(30-r)/15};
+ if(r<=60) return {id:'atp250',label:'WTT 250',next:'WTT 500',progress:(60-r)/30};
+ if(r<=250) return {id:'challenger',label:'Contender',next:'WTT 250',progress:(250-r)/190};
+ return {id:'itf',label:'Futures',next:'Contender',progress:Math.min(1,Math.max(0,(2500-r)/2200))};
+}
+function daysLabel(n){const d=Math.max(0,Number(n)||0);return d<=1?`${d} jour`:`${d} jours`;}
+function travelCostTo(tournament){const p=player();const from=state.travel?.lastCountry||p.country;const dest=tournament.country||p.country;if(dest===from)return 0;const distance=travelDistanceBetween(from,dest);const futures=/Futures/.test(String(tournament?.level||''));/* V10.4: Futures trips stay affordable for newcomers */if(futures)return 35+Math.min(90,Math.round(distance*10));return 180+Math.min(420,Math.round(distance*35));}
+function negotiateSponsor(action){
+ const p=player(); const offer=currentSponsorOffer();
+ if(action==='accept'){sponsorOffer();return;}
+ if(action==='refuse'){state.sponsorOfferWithdrawn=true;state.events.unshift({date:todayLabel(),text:`Offre sponsor ${offer.name} refusée.`});refresh();alert('Offre refusée.');return;}
+ if(action==='negotiate'){
+  if(state.sponsorOfferWithdrawn){alert('Aucune offre disponible. Revenez plus tard.');return;}
+  if(Math.random()<0.55){
+   const boosted=Math.round(offer.weekly*1.15);
+   p.sponsor=offer.name; p.sponsorContract={name:offer.name,weekly:boosted,remainingWeeks:26,tier:offer.tier,nextPaymentDayIndex:state.dayIndex+7};
+   state.sponsorOfferWithdrawn=false;
+   state.financeLedger.unshift({season:state.season,week:state.week,type:'Signature sponsor',amount:0,reason:`${offer.name} négocié · ${boosted} €/sem`});
+   refresh();alert(`Négociation réussie : ${money(boosted)}/semaine.`);
+  } else {
+   state.sponsorOfferWithdrawn=true;
+   state.events.unshift({date:todayLabel(),text:`Négociation sponsor échouée avec ${offer.name}. Offre retirée.`});
+   refresh();alert('Le sponsor a retiré son offre. Une nouvelle proposition pourra apparaître plus tard.');
+  }
+ }
+}
+
+function navigate(v){
+  if(v==='legacy')v='honors';if(v==='finance')v='team';if(v==='travel')v='training';
+  if(v!=='match'){
+    const needsSettle=!!(match?.finished&&!match.resultSettled);
+    stopPointAnimation(); clearAutoPoint();
+    if(needsSettle) settleFinishedMatchIfNeeded();
+  }
+  view=v;
+  try{document.querySelector('main')?.scrollTo?.(0,0);}catch{}
+  document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===v));
+  renderView();
+  if(v==='match') settleFinishedMatchIfNeeded();
+}
+function refresh(){state.version=SAVE_VERSION;ensureCareerMemory(state);state.settings ||= {sound:true,haptics:true};state.settings.sound ??= true;state.settings.haptics ??= true;state.settings.matchPace ??= 'auto';state.settings.instantPlay ??= true;state.settings.matchSpeed = [1,2,3].includes(Number(state.settings.matchSpeed))?Number(state.settings.matchSpeed):1;state.settings.courtView = state.settings.courtView==='2d'?'2d':'3d';state.settings.highlightsOnly = state.settings.highlightsOnly!==false;state.settings.coachTalk = state.settings.coachTalk!==false;state.preMatchPrep ||= null;state.nextMatchStrategy ||= null; state.season=Number(state.season)||1;state.pressHistory ||= []; state.staff ||= {coach:null,agent:null,fitness:null,physio:null,mental:null,nutrition:null}; state.sponsors ||= []; state.records ||= {}; state.racePoints ??= 0;state.rivalries ||= {};state.financeLedger ||= [];state.seasonArchive ||= [];state.weeklyHistory ||= [];state.randomEvents ||= [];state.travel ||= {lastCountry:state.player.country||'France',consecutiveWeeksAway:0};state.seasonObjectives ||= createSeasonObjectives(state.season);state.careerObjectives ||= [{id:'top100',label:'Atteindre le top 100'},{id:'challenger',label:'Remporter un Contender'},{id:'top10',label:'Atteindre le top 10'},{id:'slam',label:'Remporter un Majeur'}];state.player.age=Math.max(0,2027+state.season-1-(Number(state.player.birthYear)||2010));state.player.seasonStats ||= {played:0,wins:0,losses:0,titles:0};state.player.popularity=Math.max(0,Number(state.player.popularity??5));state.player.stress=Math.max(0,Number(state.player.stress??20));state.player.pressReputation=Math.max(0,Number(state.player.pressReputation??50));state.player.staff ||= {};for(const role of Object.keys(STAFF_CATALOG)){const old=state.player.staff[role];if(old===true)state.player.staff[role]={role,name:role==='coach'?(state.player.coach||'Entraîneur historique'):role==='physio'?'Spécialiste historique':role==='agent'?'Agent historique':'Membre historique',level:'Historique',rating:2,weeklyCost:0,totalWeeks:4,remainingWeeks:4,signedSeason:state.season||1,signedWeek:state.week||1};else if(old===false)state.player.staff[role]=null;}state.player.sponsors ||= [];state.raceHistory ||= [];state.pressHistory ||= [];state.player.xp=Math.max(0,Number(state.player.xp||0));state.player.xpEarned=Math.max(0,Number(state.player.xpEarned||0));state.player.xpSpent=Math.max(0,Number(state.player.xpSpent||0));state.player.skillHistory ||= [];state.liveMatch && (state.liveMatch.pointTotals ||= [0,0]);const previousTournaments=state.tournaments||[];if((state.season||1)>=2 && state.tournamentStatusSeason!==state.season){const played=(state.player.seasonStats?.played||0)>0||(state.player.history||[]).some(h=>Number(h.season)===state.season)||(state.player.trophyHistory||[]).some(h=>Number(h.season)===state.season);if(!played)resetTournamentStatuses(state);else state.tournamentStatusSeason=state.season;}state.tournaments=TOURNAMENTS.map(t=>{const prior=previousTournaments.find(x=>x.week===t.week&&x.level===t.level);const keep=prior && (prior.statusSeason==null || prior.statusSeason===state.season) && (state.tournamentStatusSeason==null || state.tournamentStatusSeason===state.season);return {...t,status:keep?(prior.status||'À venir'):'À venir',worldMatches:keep?(prior.worldMatches||0):0,statusSeason:state.season};});state.tournamentStatusSeason=state.season;state.dayIndex ??= Math.max(0,((state.week||1)-1)*7);state.dayOfYear ??= (state.dayIndex%364)+1;state.lastSimulatedDay ??= state.dayIndex;state.lastPlayerMatchDay ??= -1;state.player.pointHistory ||= (state.player.points>0?[{dayIndex:state.dayIndex,points:state.player.points}]:[]);state.player.racePointHistory ||= state.player.pointHistory.filter(x=>x.dayIndex>=(state.season-1)*364);state.opponents ||= [];if(state.opponents.length<500){const old=new Map(state.opponents.map(o=>[o.id,o]));state.opponents=Array.from({length:500},(_,i)=>{const base=makeOpponent(i);const prior=old.get(base.id);return prior?{...base,...prior,ranking:i+1,points:base.points,pointHistory:base.pointHistory}:base;});}if(match){match.detailed ||= {};Object.assign(match.detailed,{serveTarget:match.detailed.serveTarget||'body',returnPlan:match.detailed.returnPlan||'deep',rallyPlan:match.detailed.rallyPlan||'cross',risk:match.detailed.risk||'normal'});match.lastPoint ||= null;}if(state.matchmakingVersion!==4){state.opponents=state.opponents.map((o,i)=>{const balanced=makeOpponent(i);return {...o,name:balanced.name,level:balanced.level,attrs:balanced.attrs};});state.matchmakingVersion=4;}for(const o of state.opponents){o.pointHistory ||= [{dayIndex:state.dayIndex,points:o.points||0}];o.racePointHistory ||= o.pointHistory.filter(x=>x.dayIndex>0);}currentOpponent=currentOpponent?state.opponents.find(o=>o.id===currentOpponent.id)||null:null;currentTournament=currentTournament?state.tournaments.find(t=>t.id===currentTournament.id)||null:null;if(state.player.sponsorContract?.weekly&&!Number.isFinite(state.player.sponsorContract.nextPaymentDayIndex))state.player.sponsorContract.nextPaymentDayIndex=state.dayIndex+7;
+ rankings=rankPlayers(player(),state.opponents,state.dayIndex);trackRanks();persist();renderView();$('#seasonLabel').textContent=`SAISON ${state.season} · SEMAINE ${state.week}/52`;}
+function legalBlocks(){return `<section class="panel legal-block"><h3>Mentions légales</h3><p>Éditeur : <strong>[Nom de l'éditeur]</strong></p><p>Contact : <strong>[Contact]</strong></p><p>Hébergement : infrastructure Grok Build / Cursor (publication web).</p></section><section class="panel legal-block"><h3>Politique de confidentialité</h3><p>Les données de carrière sont stockées uniquement en local dans votre navigateur (localStorage). Aucun compte n’est requis. Aucun outil de suivi publicitaire n’est intégré à cette application.</p><p>L’exportation de sauvegarde est volontaire et reste sous votre contrôle.</p></section><section class="panel legal-block"><h3>Conditions générales d’utilisation</h3><p>Ce jeu est fourni à titre de divertissement. Vous êtes responsable de vos sauvegardes locales. L’éditeur peut faire évoluer le jeu sans préavis.</p></section><section class="panel legal-block"><h3>Crédits</h3><p>World Tennis Career — simulation de carrière tennistique fictive.</p><p><strong>Toutes les compétitions et tous les joueurs sont fictifs, sans lien avec des organisations réelles.</strong></p></section>`;}
+function shell(title,sub,body){const rank=state?.player?.ranking;return `<header class="page-head"><div><h1>${title}</h1>${sub?`<p class="muted">${sub}</p>`:''}</div>${rank!=null?`<div class="head-rank">#${rank}<small>CLASSEMENT</small></div>`:''}</header>${body}`;}
+function renderView(){
+ if(!state){
+  if(view==='legal'){
+   $('#content').innerHTML=shell('Mentions légales','Informations légales, confidentialité et conditions.',legalBlocks()+`<p class="setup-legal"><button type="button" id="backToSetup" class="linkish">← Retour à la création</button></p>`);
+   $('#backToSetup')?.addEventListener('click',()=>{$('#app').hidden=true;$('#setup').hidden=false;view='home';});
+  }
+  return;
+ }
+ const p=player();let html='';
+ if(view==='home') { const raceRank=raceLeaderboard(p,state.opponents,state.season).findIndex(x=>x.player)+1; const nextOffers=weeklyTournamentOffers(state.tournaments,state.week,p.ranking,raceRank); const next=nextOffers[0]; const fatigue=Math.round(p.fatigueLoad||0); const tier=circuitTier(p.ranking); const ladder=['Futures','Contender','WTT 250','WTT 500','WTT 1000','Majeur']; const ladderIdx=({itf:0,challenger:1,atp250:2,atp500:3,masters:4,slam:5})[tier.id]||0; const weekBusy=tournamentWeekLocked(); const awaitingNext=tournamentAwaitingNextMatch(); const cta=match&&!match.finished?`<button class="primary cta-play" data-view="match">Reprendre le match</button>`:awaitingNext?`<button class="primary cta-play" id="startNextMatch">Match suivant</button><button class="secondary" data-view="tournaments">Voir le tableau</button>`:next&&!weekBusy?`<button class="primary cta-play" data-enter="${esc(next.id)}">Prochain match</button><button class="secondary" id="advanceDay">${btnIcon('nextWeek')}Semaine suivante</button>`:`<button class="primary cta-play" id="advanceDay">Semaine suivante</button>`; html=`<section class="hero nextgen-hero"><div class="hero-main"><span class="season-pill">SAISON ${state.season} · SEMAINE ${state.week}/52</span><h1>${esc(playerName(p))}</h1><p class="hero-sub">${esc(p.country)} · ${p.age} ans · ${esc(STYLE_LABELS[p.style]||p.style)}</p><div class="hero-stats"><div><b>#${p.ranking}</b><small>Classement</small></div><div><b>${Math.round(p.form)}/100</b><small>Forme</small></div><div><b>${fatigue}%</b><small>Fatigue</small></div><div><b>${money(p.money)}</b><small>Solde</small></div></div><div class="hero-cta">${cta}</div></div><div class="court-mark" aria-hidden="true"><span>W</span></div></section>
+<section class="panel circuit-ladder">
+ <div class="section-title"><h3>Montée de circuit</h3><span class="tag gold">${esc(tier.label)}</span></div>
+ <div class="ladder-track" aria-label="Progression Futures à Majeur">${ladder.map((name,i)=>`<span class="ladder-step ${i<=ladderIdx?'on':''} ${i===ladderIdx?'current':''}">${name}</span>`).join('<span class="ladder-sep">→</span>')}</div>
+ <div class="ladder-bar"><span style="width:${Math.round(tier.progress*100)}%"></span></div>
+ <p class="muted">${tier.next?`Prochain palier : ${esc(tier.next)}`:'Sommet du circuit atteint.'}</p>
+</section><div class="grid two home-secondary"><section class="panel compact"><div class="section-title"><h3>Prochain tournoi</h3><span class="tag gold">${ico('trophy','tag-svg')}</span></div>${next?`<b>${esc(next.name)}</b><small>${label(next.surface)} · ${displayEventPoints(next)} points</small>`:'<p class="muted">Aucun tournoi accessible</p>'}</section><section class="panel compact"><div class="section-title"><h3>Derniers résultats</h3><span class="tag gold">${ico('trophy','tag-svg')}</span></div>${p.history.slice(0,3).map(h=>`<div class="history-line"><b class="${h.win?'win':'loss'}">${h.win?'V':'D'}</b><span>${esc(h.opponent)}<small>${esc(h.tournament)}</small></span></div>`).join('')||'<p class="muted">Aucun match disputé pour le moment</p>'}</section></div><section class="panel tech-progress desktop-only"><h3>Progression technique</h3><div class="tech-bars">${[['serve','Service','cyan'],['forehand','Coup droit','violet'],['backhand','Revers','lime'],['speed','Vitesse','blue'],['mental','Mental','sky']].map(([k,n,c])=>`<div class="tech-bar ${c}"><span>${n}</span><div class="meter"><i style="width:${Math.min(100,p.attrs[k]+(staffBonus(p)[k]||0))}%"></i></div><b>${Math.round(p.attrs[k])}</b></div>`).join('')}</div></section>`; }
+ else if(view==='tournaments') { const raceRank=raceLeaderboard(p,state.opponents,state.season).findIndex(x=>x.player)+1; const weekBusy=tournamentWeekLocked(); let offers=weeklyTournamentOffers(state.tournaments,state.week,p.ranking,raceRank); if(tournamentFilter==='clay')offers=offers.filter(t=>t.surface==='clay'); else if(tournamentFilter==='hard')offers=offers.filter(t=>t.surface==='hard'); else if(tournamentFilter==='grass')offers=offers.filter(t=>t.surface==='grass'); else if(tournamentFilter==='itf')offers=offers.filter(t=>/Futures/.test(t.level||'')); else if(tournamentFilter==='challenger')offers=offers.filter(t=>/Contender/.test(t.level||'')); else if(tournamentFilter==='atp')offers=offers.filter(t=>/WTT 250|WTT 500|WTT 1000|Majeur|WTT Finals/.test(t.level||'')); const filters=[['all','Toutes'],['clay','Terre battue'],['hard','Dur'],['grass','Gazon'],['itf','Futures'],['challenger','Contender'],['atp','WTT']]; const prepKey=`${state.season}-${state.week}`,prepUsed=state.preMatchPrep?.key===prepKey; html=`<header class="page-head lean"><h1>Calendrier & tournois</h1></header><div class="week-bar"><b>Semaine ${state.week}</b><button type="button" id="weekNext" aria-label="Semaine suivante">›</button></div><div class="filter-pills">${filters.map(([v,n])=>`<button type="button" data-filter="${v}" class="${tournamentFilter===v?'on':''}">${n}</button>`).join('')}</div>${invitationPanel()}<div class="calendar-layout"><section class="panel tournament-panel"><div class="tournament-list">${offers.map(t=>`<div class="tournament"><div class="t-main"><b>${esc(t.name)}</b><small><span class="surface-tag">${label(t.surface)}</span> · Dotation totale ${money(t.prize)} · ${displayEventPoints(t)} pts</small></div><button class="primary small-btn" data-enter="${esc(t.id)}" ${weekBusy || p.energy<20 || p.injury || travelCostTo(t)>p.money || t.status!=='À venir' || state.activeTournament?.id===t.id?'disabled':''} ${weekBusy?'title="Déjà un tournoi cette semaine"':''}>${state.activeTournament?.id===t.id?'En cours':t.status==='Champion'?'Champion':/Éliminé|Terminé/.test(t.status||'')?'Terminé':weekBusy?'Déjà un tournoi cette semaine':p.injury?'Blessé':travelCostTo(t)>p.money?'Déplacement trop cher':p.energy<20?'Énergie min. 20 %':`${btnIcon('register')}S'inscrire`}</button></div>`).join('')||'<p class="muted">Aucun tournoi pour ce filtre.</p>'}</div></section>${state.activeTournament?bracketPanel():'<section class="panel bracket-empty desktop-only"><h3>Tableau du tournoi</h3><p class="muted">Inscrivez-vous pour afficher le tableau.</p></section>'}</div><section class="panel compact prep-mini"><div class="section-title"><h3>Préparation</h3><span class="tag ${prepUsed?'':'green'}">${prepUsed?'FAIT':'1×'}</span></div><div class="prep-grid mini"><button class="prep-card" data-prep="rest" ${prepUsed?'disabled':''}><b>Repos</b></button><button class="prep-card" data-prep="training" ${prepUsed?'disabled':''}><b>Entraînement</b></button><div class="prep-card prep-strategy"><select id="prepStrategy" ${prepUsed?'disabled':''}><option value="auto">Adapter au profil adverse</option><option value="balanced">Équilibré</option><option value="aggressive">Attaquer tôt</option><option value="defensive">Faire jouer</option><option value="variation">Varier le jeu</option><option value="backhand">Cibler le revers</option></select><button class="small-btn" data-prep="strategy" ${prepUsed?'disabled':''}>Préparer le plan</button></div></div>${prepUsed?`<p class="prep-confirm">${esc(state.preMatchPrep.label)}</p>`:''}</section>`; }
+ else if(view==='match') html=match?matchPanel():(tournamentAwaitingNextMatch()?tournamentPanel():`<section class="panel empty compact-empty"><div class="empty-icon">${ico('ball','empty-svg')}</div><h2>Aucun match en cours</h2><p>Inscrivez-vous à un tournoi pour lancer votre prochain match.</p><button class="primary" data-view="tournaments">Voir le calendrier</button></section>`);
+ else if(view==='player') html=shell('Fiche joueur','Votre profil, vos attributs et vos points de progression.',`<section class="panel profile profile-fiche"><div><div class="avatar">${esc((p.firstName||'J')[0])}${esc((p.lastName||p.firstName||'')[0])}</div><h2>${esc(playerName(p))}</h2><p>${esc(p.country)} · ${p.age} ans · ${esc(p.hand)} · ${esc(p.backhandType)}</p></div><div class="profile-numbers"><b>#${p.ranking}<small>Classement actuel</small></b><b>#${p.bestRanking}<small>Meilleur classement</small></b><b>${p.stats.titles}<small>Titres</small></b></div></section><section class="panel xp-panel"><div class="section-title"><h3>Points de progression</h3><span class="tag green">XP</span></div><div class="xp-balance"><strong>${p.xp||0} XP</strong><span>Gagnés : ${p.xpEarned||0} · Dépensés : ${p.xpSpent||0}</span></div></section><section class="panel"><div class="section-title"><h3>Améliorer mes qualités</h3><span class="muted">+1 niveau par achat</span></div><div class="attributes">${Object.entries(p.attrs).map(([k,v])=>{const cost=skillUpgradeCost(v);return `<div class="attribute upgrade-attribute"><span>${label(k)}</span><div class="meter"><i style="width:${Math.min(100,v+(staffBonus(p)[k]||0))}%"></i></div><b>${Math.round(v)}${staffBonus(p)[k]?` +${staffBonus(p)[k]}`:''}</b><button class="small-btn" data-upgrade="${esc(k)}" ${v>=100||(p.xp||0)<cost?'disabled':''}>+1 · ${cost} XP</button></div>`;}).join('')}</div></section><section class="panel"><h3>Forme et historique WTT</h3><p>Forme ${Math.round(p.form)}/100 · Charge de fatigue ${Math.round(p.fatigueLoad||0)}/100</p>${p.injury?`<p class="tag">${esc(p.injury.type)} · ${daysLabel(p.injury.days)} restant${p.injury.days>1?'s':''}</p>`:'<p class="muted">Aucune blessure active.</p>'}<div class="history-line"><b>#${p.ranking}</b><span>Dernière position simulée<small>${p.rankingHistory?.length||0} relevés hebdomadaires enregistrés</small></span></div></section>`);
+ else if(view==='training') {
+  const attrs=[['serve','Service'],['forehand','Coup droit'],['backhand','Revers'],['speed','Physique'],['tactics','Tactique'],['mental','Mental']];
+  const injured=!!p.injury;
+  const trainKey=`${state.season}-${state.week}`;
+  const alreadyTrained=!!(state.weeklyTrainingKey===trainKey);
+  const lockReason=(cost,needEnergy=true)=>{
+    if(injured) return `Blessé — ${daysLabel(p.injury.days)} restant${p.injury.days>1?'s':''}`;
+    if(alreadyTrained) return 'Déjà entraîné cette semaine';
+    if(p.money<cost) return 'Pas assez d’argent';
+    if(needEnergy && p.energy<25) return 'Trop fatigué (énergie < 25 %)';
+    return '';
+  };
+  const trainBtn=(cls,attr,cost,title,gain,energyNote)=>{
+    const why=lockReason(cost,attr!=='recovery');
+    const disabled=why?'disabled':'';
+    return `<button class="${cls} train-option" data-training="${attr}" data-cost="${cost}" ${disabled} title="${esc(why||title)}"><span class="train-name">${esc(title)}</span><span class="train-meta"><span class="train-gain">${esc(gain)}</span><span class="train-sep"> · </span><span class="train-cost">${esc(energyNote)} · ${money(cost)}</span></span>${why?`<span class="train-lock">${esc(why)}</span>`:''}</button>`;
+  };
+  const restWhy=(p.energy>=100&&(p.fatigueLoad||0)<=0)?'Énergie déjà maximale':'';
+  html=`<header class="page-head lean"><h1>Entraînement</h1></header>
+<section class="panel travel-compact"><div class="section-title"><h3>Récupération & déplacements</h3><span class="tag green">S${state.week}</span></div>
+<div class="grid three"><div><small>DESTINATION</small><b>${esc(state.travel?.lastCountry||p.country)}</b></div><div><small>SEMAINES À L’ÉTRANGER</small><b>${esc(state.travel?.consecutiveWeeksAway||0)}</b></div><div><small>ÉNERGIE</small><b>${Math.round(p.energy)}%</b></div></div>
+<div class="quick-actions"><button class="secondary" data-rest="1" ${restWhy?'disabled':''} title="${esc(restWhy||'Repos 1 jour')}"><span class="train-name">Repos · 1 jour</span><span class="train-meta">+16% énergie · −12 fatigue</span>${restWhy?`<span class="train-lock">${esc(restWhy)}</span>`:''}</button>
+<button class="secondary" data-rest="3" ${restWhy?'disabled':''} title="${esc(restWhy||'Repos 3 jours')}"><span class="train-name">Repos · 3 jours</span><span class="train-meta">+36% énergie · −39 fatigue</span>${restWhy?`<span class="train-lock">${esc(restWhy)}</span>`:''}</button></div></section>
+<div class="status-trio"><div class="status-card cyan"><small>Énergie</small><b>${Math.round(p.energy)}%</b></div><div class="status-card magenta"><small>Fatigue</small><b>${Math.round(p.fatigueLoad||0)}%</b></div><div class="status-card gold"><small>XP</small><b>${p.xp||0}</b></div></div>
+<section class="panel"><div class="attr-grid">${attrs.map(([k,n])=>`<div class="attr-card"><span>${n}</span><b>${Math.round(p.attrs[k]||0)}</b><div class="meter"><i style="width:${Math.min(100,p.attrs[k]||0)}%"></i></div></div>`).join('')}</div></section>
+<section class="train-actions"><h3>Technique</h3><div class="train-row">${trainBtn('primary','forehand',450,'Coup droit','+2 niveau','−12% énergie')}${trainBtn('secondary','serve',450,'Service','+2 niveau','−12% énergie')}</div>
+<h3>Physique</h3><div class="train-row">${trainBtn('primary','speed',500,'Vitesse','+2 niveau','−14% énergie')}</div>
+<h3>Récupération</h3><div class="train-row"><button class="primary" data-rest="1" ${restWhy?'disabled':''} title="${esc(restWhy||'')}">Repos · 1 jour<span class="train-meta">+16% énergie</span>${restWhy?`<span class="train-lock">${esc(restWhy)}</span>`:''}</button>${trainBtn('secondary','recovery',250,'Soins récupération','+28% énergie','sans fatigue')}</div>
+<h3>Préparation match</h3><div class="train-row"><button class="secondary outline-cyan" data-view="tournaments">Préparer le plan</button></div></section>`;
+ }
+ else if(view==='ranking') html=shell('Classement','',rankingBody());
+ else if(view==='finance') { navigate('team'); return; }
+ else if(view==='stats') html=shell('Statistiques','Le bilan de vos performances, match après match.',`<section class="grid three">${[['Matchs',p.stats.played],['Victoires',p.stats.wins],['Défaites',p.stats.losses],['% victoires',p.stats.played?Math.round(p.stats.wins/p.stats.played*100)+'%':'—'],['Titres',p.stats.titles],['Série actuelle',p.stats.streak]].map(x=>`<div class="panel metric"><small>${x[0]}</small><b>${x[1]}</b></div>`).join('')}</section><section class="panel"><h3>Résultats par surface</h3>${Object.entries(p.stats.bySurface).map(([k,v])=>`<div class="staff-row"><span>${label(k)}</span><b>${v.w} V · ${v.l} D</b></div>`).join('')}</section><section class="panel"><h3>Historique</h3>${p.history.map(h=>`<div class="history-line"><b class="${h.win?'win':'loss'}">${h.win?'V':'D'}</b><span>${esc(h.opponent)}<small>${esc(h.tournament)} · ${esc(h.roundLabel||roundLabel(h.round||0))} · ${esc(h.score)} · +${esc(h.points)} pts · ${money(h.prize)}</small></span></div>`).join('')||'<p class="muted">Aucun match.</p>'}</section>`);
+ else if(view==='race') { const ranked=raceLeaderboard(p,state.opponents,state.season); const own=ranked.findIndex(x=>x.player)+1; const qualified=ranked.slice(0,8); html=shell('Race WTT','La course annuelle vers les WTT Finals.',`<section class="grid three"><div class="panel metric"><small>VOTRE RACE</small><b>#${own}</b><small>Saison ${state.season}</small></div><div class="panel metric"><small>POINTS RACE</small><b>${ranked[own-1]?.points||0}</b><small>Points gagnés cette saison</small></div><div class="panel metric"><small>QUALIFICATION</small><b>${own<=8?'Dans le Top 8':'Hors Top 8'}</b><small>Huit places disponibles</small></div></section><section class="panel"><h3>Les 8 qualifiés potentiels</h3>${qualified.map((r,i)=>`<div class="rank-line ${r.player?'you':''}"><b>${i+1}</b><span>${esc(r.name)}${r.player?'<small>VOUS</small>':''}</span><strong>${r.points} pts</strong></div>`).join('')}</section><section class="panel race-full"><h3>Classement complet de la Race · ${ranked.length} joueurs</h3><button type="button" class="secondary full find-me" data-find-me>Me retrouver · #${own}</button>${ranked.map((r,i)=>`<div class="rank-line ${r.player?'you':''}"><b>${i+1}</b><span>${esc(r.name)}${r.player?'<small>VOUS</small>':''}${i<8?'<small>QUALIFIÉ POTENTIEL</small>':''}</span><strong>${r.points} pts</strong></div>`).join('')}</section>`); }
+ else if(view==='news') { const pressRep=Math.round(p.pressReputation??50); const lastPress=(state.pressHistory||p.pressHistory||[])[0]; const pressTone=pressRep>=75?'Très bonne presse':pressRep>=55?'Presse favorable':pressRep>=40?'Image neutre':'Presse critique'; html=shell('Actualités & médias','La vie du circuit et votre relation avec le public.',`<section class="grid two"><div class="panel metric"><small>POPULARITÉ</small><b>${Math.round(p.popularity||50)}/100</b><div class="meter"><i style="width:${Math.min(100,p.popularity||50)}%"></i></div></div><div class="panel metric"><small>IMAGE PUBLIQUE</small><b>${pressTone} · ${pressRep}/100</b><small>${lastPress?`Dernière déclaration : ${esc(lastPress.answer||lastPress.text||'Interview')}`:'Aucune déclaration récente — vos interviews apparaissent ici.'}</small></div></section><section class="panel"><h3>Interview express · 1 tap</h3><div class="quick-actions press-taps"><button class="primary" data-press-tap="humble">Humble</button><button class="secondary" data-press-tap="ambitious">Ambitieux</button><button class="secondary" data-press-tap="rival">Revanche</button></div><p class="muted">Chaque réponse influence moral et image publique.</p></section><section class="panel"><h3>Journal du circuit</h3>${(state.events||[]).slice(0,15).map(e=>`<div class="history-line"><b>•</b><span>${esc(e.text)}<small>${esc(e.date)}</small></span></div>`).join('')||'<p class="muted">Les nouvelles du circuit apparaîtront ici au fil de la saison.</p>'}</section><section class="panel"><h3>Vos déclarations précédentes</h3>${pressHistoryRows()}</section>`); }
+ else if(view==='honors') { const wins=p.stats.wins||0, played=p.stats.played||0; const records=[['Victoires en carrière',wins],['Titres remportés',p.stats.titles||0],['Meilleur classement',`#${p.bestRanking||p.ranking}`],['Meilleure série',p.stats.bestStreak||0],['Matchs disputés',played],['Finales',p.stats.finals||0]]; const levels=[...new Set(TOURNAMENTS.map(t=>t.level).filter(Boolean))]; const trophies=p.trophyHistory||[]; html=shell('Palmarès & records','Tous vos titres, records et archives réunis au même endroit.',`<section class="grid three">${records.map(x=>`<div class="panel metric"><small>${x[0]}</small><b>${x[1]}</b></div>`).join('')}</section><section class="panel"><h3>Collection de trophées</h3>${levels.map(level=>{const list=trophies.filter(h=>(h.level||TOURNAMENTS.find(t=>t.name===h.tournament)?.level||'Tournoi')===level);return `<div class="trophy-level"><h4>${esc(level)}</h4>${list.length?list.map(h=>`<div class="history-line"><span><b>${esc(h.tournament)}</b><small>Saison ${esc(h.season||'—')} · ${label(h.surface||'')}</small>${h.opponent||h.score?`<small>Finale contre ${esc(h.opponent||'—')} · ${esc(h.score||'')}</small>`:''}</span></div>`).join(''):'<div class="trophy-empty">À conquérir</div>'}</div>`;}).join('')}</section><section class="panel"><h3>Records personnels</h3><div class="staff-row"><span>Pourcentage de victoires</span><b>${played?Math.round(wins/played*100):0}%</b></div><div class="staff-row"><span>Victoires sur dur</span><b>${p.stats.bySurface?.hard?.w||0}</b></div><div class="staff-row"><span>Victoires sur terre battue</span><b>${p.stats.bySurface?.clay?.w||0}</b></div><div class="staff-row"><span>Victoires sur gazon</span><b>${p.stats.bySurface?.grass?.w||0}</b></div></section><section class="panel"><h3>Archives de carrière</h3>${(state.seasonArchive||[]).map(a=>`<div class="staff-row"><span>Saison ${esc(a.season)}<small>Rang #${esc(a.ranking)} · ${esc(a.wins)}-${esc(a.losses)}</small></span><b>${esc(a.titles)} titres</b></div>`).join('')||'<p class="muted">Les saisons terminées seront archivées ici.</p>'}</section>`); }
+ else if(view==='rivalries') { const list=Object.entries(state.rivalries||{}).map(([id,r])=>({id,r,stats:headToHead(r)})).filter(x=>x.stats?.played).sort((a,b)=>Number(b.stats.official)-Number(a.stats.official)||b.stats.played-a.stats.played||a.r.name.localeCompare(b.r.name)); html=shell('Rivalités','',`<section class="panel rivalry-list">${list.length?list.map(({r,stats})=>`<div class="rivalry-row"><div><b>${esc(r.name)}</b><small>${stats.official?'Rival officiel':'Rencontres'} · ${stats.played} match${stats.played>1?'s':''}</small><small>Dernier match : ${esc(stats.last?.score||'—')} · ${label(stats.last?.surface||'')}</small><small>Série : ${esc(stats.streak)}</small></div><strong>${stats.wins} – ${stats.losses}</strong></div>`).join(''):'<p class="muted">Aucune rivalité pour le moment.</p>'}</section>`); }
+ else if(view==='team') { const staff=p.staff||{}; const payroll=Object.values(staff).reduce((n,c)=>n+(c?.weeklyCost||0),0); const income=p.sponsorContract?.remainingWeeks>0?(p.sponsorContract.weekly||0):0; const focusRoles=[['coach','Entraîneur'],['fitness','Préparateur physique'],['agent','Agent sportif']]; html=`<header class="page-head lean"><h1>Carrière & finances</h1></header><div class="finance-strip"><div><small>Solde</small><b>${money(p.money)}</b></div><div><small>Revenus / sem</small><b>${money(income)}</b></div><div><small>Dépenses / sem</small><b>${money(payroll)}</b></div></div>${sponsorPanel()}<section class="staff-compact">${focusRoles.map(([role,title])=>{const c=staff[role]&&typeof staff[role]==='object'?staff[role]:null;const cfg=STAFF_CATALOG[role];return `<article class="panel staff-mini"><h3>${title}</h3>${c?`<p>Sous contrat · ${esc(c.remainingWeeks)} sem.</p><button class="secondary" data-end-contract="${role}">Terminer</button>`:`<p>Poste à pourvoir</p><button class="primary" data-hire-toggle="${role}">Recruter</button><div class="hire-inline" hidden data-hire="${role}"><fieldset class="pick"><legend>Choisir</legend>${cfg.offers.map((o,i)=>`<label><input type="radio" name="offer-${role}" data-staff-offer="${role}" value="${i}" ${i===0?'checked':''}><span><b>${o[1]}</b><small>${money(o[3])}/sem</small></span></label>`).join('')}</fieldset><fieldset class="pick weeks"><legend>Durée</legend>${CONTRACT_LENGTHS.map(n=>`<label><input type="radio" name="weeks-${role}" data-staff-duration="${role}" value="${n}" ${n===8?'checked':''}><span>${n}</span></label>`).join('')}</fieldset><button class="primary" data-sign-contract="${role}">Proposer le contrat</button></div>`}</article>`;}).join('')}</section><section class="panel team-full"><details><summary>Toute l’équipe (${Object.keys(STAFF_CATALOG).length} postes)</summary><div class="team-grid">${Object.entries(STAFF_CATALOG).map(([role,cfg])=>{const c=staff[role]&&typeof staff[role]==='object'?staff[role]:null;return `<article class="panel staff-card ${c?'staff-active':''}"><div class="staff-card-top"><span class="staff-icon">${ico(STAFF_ICON[role]||cfg.icon||'staff')}</span><span class="tag ${c?'green':''}">${c?(c.suspended?'SUSPENDU':'SOUS CONTRAT'):'POSTE À POURVOIR'}</span></div><h3>${cfg.title}</h3>${c?`<div class="staff-person"><div><b>${esc(c.name)}</b><small>${esc(c.level)} · ${esc(c.remainingWeeks)} sem.</small></div><b class="staff-salary">${money(c.weeklyCost)}</b></div><p class="staff-effect"><strong>${role==='agent'?'Offres sponsor +18 %':Object.entries(staffBonus({staff:{[role]:c}})).map(([k,v])=>`${label(k)} +${v}`).join(' · ')}</strong></p><button class="secondary" data-end-contract="${role}">Terminer le contrat</button>`:`<fieldset class="pick"><legend>Choisir</legend>${cfg.offers.map((o,i)=>`<label><input type="radio" name="offer-full-${role}" data-staff-offer="${role}" value="${i}" ${i===0?'checked':''}><span><b>${o[1]}</b><small>${o[0]}</small></span><em>${money(o[3])}</em></label>`).join('')}</fieldset><fieldset class="pick weeks"><legend>Durée</legend>${CONTRACT_LENGTHS.map(n=>`<label><input type="radio" name="weeks-full-${role}" data-staff-duration="${role}" value="${n}" ${n===8?'checked':''}><span>${n}</span></label>`).join('')}</fieldset><button class="primary" data-sign-contract="${role}">Proposer le contrat</button>`}</article>`;}).join('')}</div></details></section><section class="panel"><h3>Journal financier</h3>${(state.financeLedger||[]).slice(0,8).map(x=>`<div class="staff-row"><span>${esc(x.type)} · ${esc(x.reason)}<small>S${esc(x.season)} · S${esc(x.week)}</small></span><b>${money(x.amount)}</b></div>`).join('')||'<p class="muted">Les opérations apparaîtront ici.</p>'}</section><section class="panel save-career"><h3>Sauvegarde & Carrière</h3><div class="save-actions side-save"><button type="button" id="exportSaveDesktop">${btnIcon('export')}Exporter</button><label class="side-import">${btnIcon('import')}Importer<input type="file" id="importFileDesktop" accept="application/json,.json" hidden></label><button type="button" id="newSaveDesktop">${btnIcon('newCareer')}Nouvelle carrière</button></div></section>`; }
+ else if(view==='legacy') { navigate('honors'); return; }
+ else if(view==='travel') { navigate('training'); return; }
+ else if(view==='objectives') { const goals=state.seasonObjectives?.goals||[]; const career=state.careerObjectives||[]; const trophies=p.trophyHistory||[]; html=shell('Objectifs','Des ambitions adaptées à votre progression.',`<section class="panel"><h3>Objectifs de saison ${state.season}</h3>${goals.map(g=>{const val=seasonObjectiveValue(p,g.id);const done=val>=g.target;return `<div class="staff-row"><span>${esc(g.label)}<small>Récompense : ${money(g.reward||0)}</small></span><b>${g.claimed?'✓ Récompensé':done?'Atteint':val+' / '+esc(g.target)}</b></div>`}).join('')}</section><section class="panel"><h3>Objectifs de carrière</h3>${career.map(g=>{const done=g.id==='top100'?p.ranking<=100:g.id==='top10'?p.ranking<=10:g.id==='challenger'?trophies.some(h=>/Contender|Challenger/i.test(h.level||h.tournament||'')):g.id==='slam'?trophies.some(h=>/Majeur|Grand Chelem/i.test(h.level||h.tournament||'')):false;return `<div class="staff-row"><span>${esc(g.label)}</span><b>${done?'✓ Accompli':'À accomplir'}</b></div>`}).join('')}</section>`); }
+ else if(view==='settings') { const s=state.settings||{}; html=shell('Options','Réglages de match et d’accessibilité.',`<section class="panel legal-block"><h3>Préférences de match</h3><div class="feedback-settings"><button type="button" data-feedback-setting="sound" aria-pressed="${s.sound!==false}">Son ${s.sound===false?'off':'on'}</button><button type="button" data-feedback-setting="haptics" aria-pressed="${s.haptics!==false}">Vibration ${s.haptics===false?'off':'on'}</button><button type="button" data-feedback-setting="coachTalk" aria-pressed="${s.coachTalk!==false}">Causerie ${s.coachTalk===false?'off':'on'}</button><button type="button" data-feedback-setting="highlightsOnly" aria-pressed="${s.highlightsOnly!==false}">Moments forts ${s.highlightsOnly===false?'off':'on'}</button></div><p class="muted">Causerie off : le match enchaîne automatiquement entre les sets. Moments forts accélère les points ordinaires.</p></section>`); }
+ else if(view==='legal') { html=shell('Mentions légales','Informations légales, confidentialité et conditions.',legalBlocks()); }
+ else html=shell('Historique','Archives de votre carrière.',`<section class="panel"><h3>Moments marquants</h3>${(state.careerMoments||[]).length?(state.careerMoments||[]).map(m=>`<div class="history-line career-moment"><span><b>${esc(m.title)}</b><small>${esc(m.context||'')}</small></span></div>`).join(''):'<p class="muted">Vos moments marquants apparaîtront ici.</p>'}</section><section class="panel"><h3>Historique des saisons</h3>${(state.seasonArchive||[]).map(a=>`<div class="staff-row"><span>Saison ${esc(a.season)}<small>Classement #${esc(a.ranking)} · ${esc(a.wins)}-${esc(a.losses)} · ${esc(a.titles)} titres</small></span><b>${money(a.money)}</b></div>`).join('')||'<p class="muted">Les saisons terminées seront archivées ici.</p>'}${(state.weeklyHistory||[]).length?`<h3>Historique hebdomadaire récent</h3>${(state.weeklyHistory||[]).slice(0,10).map(w=>`<div class="staff-row"><span>S${esc(w.season)} · S${esc(w.week)}<small>Rang #${esc(w.ranking)} · ${esc(w.points)} pts${w.event?' · Imprévu : '+esc(w.event):''}</small></span><b>${money(w.money)}</b></div>`).join('')}`:'<p class="muted">Pas encore d’historique hebdomadaire.</p>'}</section><section class="panel"><h3>Journal de carrière</h3><p class="muted">Saison ${state.season} · Semaine ${state.week}</p>${state.events.map(e=>`<div class="history-line"><b>•</b><span>${esc(e.text)}<small>${esc(e.date)}</small></span></div>`).join('')||'<p class="muted">Votre histoire reste à écrire.</p>'}</section>`);
+ if(state.lastMatchCelebration&&view!=='match'){const v=state.lastMatchCelebration;html=`<section class="match-celebration victory-toast" role="status">${ico(v.title===true?'trophy':'ball','celebrate-svg')}<div><b>${v.title===true?'TOURNOI GAGNÉ':'MATCH GAGNÉ'} · ${esc(v.tournament||'Match')}</b><p>${v.title===true?'Finale remportée contre':'Vous avez battu'} ${esc(v.opponent||'votre adversaire')} · ${esc(v.score||'')}</p></div><button id="dismissVictory" aria-label="Fermer la célébration">${ico('close','tool-svg')}</button></section>`+html;}
+ if(match?.coachTalk) matchPaused=true;
+ clearCoachTalkAuto();
+ if(match?.coachTalk && state.settings?.coachTalk!==false){
+  coachTalkAutoTimer=setTimeout(()=>{if(match?.coachTalk) applyCoachTalk('skip');},3200);
+ }
+ document.body.classList.toggle('view-match',view==='match'&&!!match);$('#content').innerHTML=html;hydrateIcons($('#content'));const courtSvg=$('#pointCourt svg');if(courtSvg)courtSvg.setAttribute('preserveAspectRatio',courtPreserveRatio());
+ document.body.classList.toggle('court-desktop',window.matchMedia('(min-width:821px)').matches);
+ $('#dismissVictory')?.addEventListener('click',()=>{state.lastMatchCelebration=null;persist();renderView();});
+ $('#content').querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>navigate(b.dataset.view));
+ $('#content').querySelectorAll('[data-enter]').forEach(b=>b.onclick=()=>enterTournament(b.dataset.enter));$('#content').querySelectorAll('[data-prep]').forEach(b=>b.onclick=()=>applyPreMatchPrep(b.dataset.prep));
+ $('#content').querySelectorAll('[data-training]').forEach(b=>b.onclick=()=>train(b.dataset.training,Number(b.dataset.cost)));
+ $('#content').querySelectorAll('[data-sponsor-action]').forEach(b=>b.onclick=()=>negotiateSponsor(b.dataset.sponsorAction));
+ $('#content').querySelectorAll('[data-press-tap]').forEach(b=>b.onclick=()=>pressAction(b.dataset.pressTap));
+ $('#content').querySelectorAll('[data-upgrade]').forEach(b=>b.onclick=()=>upgradeSkill(b.dataset.upgrade));
+ $('#quickTrain')?.addEventListener('click',()=>train('recovery',250));$('#advanceDay')?.addEventListener('click',advanceWeek);
+ $('#startNextMatch')?.addEventListener('click',()=>{const r=startNextTournamentMatch();if(!r.ok&&r.reason==='no-tournament')navigate('tournaments');});
+ $('#finishMatch')?.addEventListener('click',finishMatch);
+ $('#strategy')?.addEventListener('change',e=>{if(match){match.strategy=e.target.value;persist();}});$('#content').querySelectorAll('[data-point-choice]').forEach(el=>el.addEventListener('change',()=>{if(match){match.detailed ||= {};match.detailed[el.dataset.pointChoice]=el.value;persist();}}));$('#content').querySelectorAll('[data-feedback-setting]').forEach(b=>b.onclick=()=>{state.settings ||= {sound:true,haptics:true};const k=b.dataset.feedbackSetting;state.settings[k]=!state.settings[k];persist();renderView();});
+ $('#acceptInvitation')?.addEventListener('click',acceptInvitation);$('#declineInvitation')?.addEventListener('click',declineInvitation);
+ $('#weekNext')?.addEventListener('click',advanceWeek);
+ bindSaveActions();
+ $('#content').querySelectorAll('[data-rest]').forEach(b=>b.onclick=()=>restDays(Number(b.dataset.rest))); $('#pressPositive')?.addEventListener('click',()=>pressAction('humble')); $('#pressConfident')?.addEventListener('click',()=>pressAction('ambitious'));$('#content').querySelectorAll('[data-sign-contract]').forEach(b=>b.onclick=()=>signStaffContract(b.dataset.signContract));$('#content').querySelectorAll('[data-end-contract]').forEach(b=>b.onclick=()=>endStaffContract(b.dataset.endContract));
+ if(view==='match'&&match&&!match.finished&&!pointAnimating&&!matchPaused&&!match.coachTalk) scheduleAutoPoint(220);
+ else if(view!=='match') clearAutoPoint();
+ if(state?.pendingMatchContinue && !document.querySelector('.notice')) resumePendingMatchContinue();
+}
+document.addEventListener('click',e=>{if(e.target.id==='goTeam')navigate('team');});
+document.addEventListener('click',e=>{
+ if(e.target.closest('#toggleSound')){state.settings||={};state.settings.sound=state.settings.sound===false;persist();const btn=$('#toggleSound');if(btn){const on=state.settings.sound!==false;btn.innerHTML=ico(on?'soundOn':'soundOff','tool-svg');btn.setAttribute('aria-label',on?'Couper le son':'Activer le son');}return;}
+ if(e.target.closest('#toggleCam')){
+  state.settings||={};state.settings.courtView=state.settings.courtView==='2d'?'3d':'2d';
+  if(match)match.courtView=state.settings.courtView;
+  const snap=pointAnimating?pointAnimationController.getSnapshot():null;
+  const keepPaused=matchPaused;
+  const keepFlash=pointResultFlash;
+  const token=pointAnimationToken;
+  persist();renderView();
+  if(snap&&match?.lastPoint){
+   const svg=$('#pointCourt svg');
+   const perspective=state.settings.courtView!=='2d';
+   const complete=()=>finishPointAnimation(token);
+   pointAnimating=true;
+   pointAnimationController.reattach(svg,{
+    onFinish:complete,
+    onHit:()=>playHitSound('hit'),
+    onBounce:()=>playHitSound('bounce'),
+    onResult:()=>{if(token!==pointAnimationToken||matchPaused)return;pointResultFlash=flashLabelForPoint(match.lastPoint)||crowdReactionForPoint(match,match.lastPoint)||'';const wrap=$('.match-court-wrap');if(!wrap||!pointResultFlash)return;wrap.querySelectorAll('.point-flash:not(.flash-pause)').forEach(el=>el.remove());const div=document.createElement('div');div.className='point-flash flash-net '+(match.lastPoint?.winner===0?'flash-win':'flash-loss');div.innerHTML='<span class="flash-badge">'+esc(pointResultFlash)+'</span>';wrap.appendChild(div);},
+    perspective,progress:snap.t,paused:keepPaused||snap.paused,speed:snap.speed,fatigue:snap.fatigue,surface:snap.surface
+   });
+   if(keepFlash){pointResultFlash=keepFlash;const wrap=$('.match-court-wrap');if(wrap&&!wrap.querySelector('.point-flash:not(.flash-pause)')){const div=document.createElement('div');div.className='point-flash flash-net '+(match.lastPoint?.winner===0?'flash-win':'flash-loss');div.innerHTML='<span class="flash-badge">'+esc(pointResultFlash)+'</span>';wrap.appendChild(div);}}
+  }
+  return;
+ }
+ if(e.target.closest('#toggleHighlights')){state.settings||={};state.settings.highlightsOnly=!state.settings.highlightsOnly;persist();const b=$('#toggleHighlights');if(b){const on=!!state.settings.highlightsOnly;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',on?'Moments forts':'Complet');b.textContent=on?'Moments forts':'Complet';}else renderView();return;}
+ if(e.target.closest('[data-coach-plan]')&&match){
+  e.stopPropagation();
+  const plan=e.target.closest('[data-coach-plan]').dataset.coachPlan;
+  const tactics=playPlanToTactics(plan);
+  match.playPlan=plan; match.detailed=Object.assign(match.detailed||{},tactics); match.strategy=tactics.strategy||match.strategy;
+  // V10.4: one tap chooses the plan and continues immediately.
+  applyCoachTalk('skip');
+  return;
+ }
+ if(e.target.closest('[data-coach]')){const choice=e.target.closest('[data-coach]').dataset.coach;applyCoachTalk(choice);return;}
+ if(e.target.closest('#togglePause')){
+  if(match?.coachTalk){matchPaused=true;clearAutoPoint();persist();return;}
+  matchPaused=!matchPaused;const wrap=$('.match-court-wrap');if(matchPaused){clearAutoPoint();pointAnimationController.pause();if(wrap&&!wrap.querySelector('.flash-pause')){const div=document.createElement('div');div.className='point-flash flash-pause';div.innerHTML='<span class="flash-badge">PAUSE</span>';wrap.appendChild(div);}}else{wrap?.querySelectorAll('.flash-pause').forEach(el=>el.remove());if(pointAnimating)pointAnimationController.resume();else scheduleAutoPoint(80);}const btn=$('#togglePause');if(btn){btn.innerHTML=ico(matchPaused?'play':'pause','tool-svg');btn.setAttribute('aria-label',matchPaused?'Reprendre':'Pause');}persist();return;
+ }
+ if(e.target.closest('#cycleSpeed')){state.settings||={};const cur=[1,2,3].includes(Number(state.settings.matchSpeed))?Number(state.settings.matchSpeed):1;state.settings.matchSpeed=cur===1?2:cur===2?3:1;persist();const b=$('#cycleSpeed');if(b){b.innerHTML=btnIcon('speed')+'<span>×'+state.settings.matchSpeed+'</span>';b.setAttribute('aria-label','Vitesse ×'+state.settings.matchSpeed);}return;}
+ const filt=e.target.closest('[data-filter]');
+ if(filt){tournamentFilter=filt.dataset.filter;renderView();return;}
+ const hire=e.target.closest('[data-hire-toggle]');
+ if(hire){const box=document.querySelector(`[data-hire="${hire.dataset.hireToggle}"]`);if(box)box.hidden=!box.hidden;return;}
+});
+// Messages du jeu à la place des fenêtres système, affichés l'un après l'autre.
+const notices=[];
+function showToast(message,ms=2600){document.querySelectorAll('.game-toast').forEach(el=>el.remove());const t=document.createElement('div');t.className='game-toast';t.setAttribute('role','status');t.textContent=String(message);document.body.append(t);setTimeout(()=>t.classList.add('on'),20);setTimeout(()=>{t.classList.remove('on');setTimeout(()=>t.remove(),320);},ms);}
+function showNotice(){if(document.querySelector('.notice')||!notices.length)return;const item=notices.shift();if(item.toast){showToast(item.message,item.toastMs||2600);item.onContinue?.();showNotice();return;}const d=document.createElement('div');d.className='notice'+(item.mood==='win'?' notice-win':item.mood==='loss'?' notice-loss':'');d.setAttribute('role','alertdialog');if(item.id==='pending-match-continue')d.setAttribute('data-pending-continue','1');const box=document.createElement('div');if(item.mood==='win'||item.mood==='loss'){box.className='result-card '+(item.mood==='win'?'result-win':'result-loss');const badge=document.createElement('div');badge.className='result-badge';badge.textContent=item.title?'TOURNOI GAGNÉ':item.mood==='win'?'MATCH GAGNÉ':'MATCH PERDU';if(item.title)d.className+=' notice-title';box.append(badge);const p=document.createElement('p');p.className='result-body';p.textContent=item.message.replace(/^VICTOIRE !\n|^DÉFAITE\n/,'');box.append(p);}else{const p=document.createElement('p');p.textContent=item.message;box.append(p);}if(item.confirm){const actions=document.createElement('div');actions.className='notice-actions';const cancel=document.createElement('button'),ok=document.createElement('button');cancel.className='secondary';cancel.textContent='Annuler';ok.className='primary';ok.textContent='Confirmer';cancel.onclick=()=>{d.remove();item.resolve?.(false);showNotice();};ok.onclick=()=>{d.remove();item.resolve?.(true);item.onContinue?.();showNotice();};actions.append(cancel,ok);box.append(actions);d.append(box);document.body.append(d);ok.focus();}else{const ok=document.createElement('button');ok.className='primary full result-continue cyan-3d';ok.textContent=item.actionLabel||'Continuer';ok.onclick=()=>{d.remove();item.onContinue?.();showNotice();};box.append(ok);d.append(box);document.body.append(d);ok.focus();}}
+function askConfirm(message){return new Promise(resolve=>{notices.push({message:String(message),confirm:true,resolve});showNotice();});}
+function noticeWithContinue(message,onContinue){notices.push({message:String(message),onContinue});showNotice();}
+window.alert=m=>{const text=String(m);/* Routine week/status lines become fading toasts — one fewer Continuer tap. */if(/^Nouvelle semaine !/i.test(text)||/^Semaine suivante/i.test(text)||text.length<90){showToast(text);return;}notices.push({message:text});showNotice();};
+/** Tournoi en cours, entre deux matchs : où j'en suis, contre qui, et ce qui est en jeu. */
+function tournamentPanel(){
+ const at=state.activeTournament,t=currentTournament,p=player(),quali=at.qualMatchesLeft>0;
+ // Lecture du tableau uniquement : aucun tirage au sort ici.
+ const duel=quali?null:at.draw?.bracket?.find(m=>m.players.includes(p.id));
+ const opp=duel&&state.opponents.find(o=>o.id===duel.players.find(id=>id!==p.id));
+ const h2h=opp&&headToHead(state.rivalries?.[opp.id]);
+ const lost=racePointsForFinish(t,{won:false,roundReached:quali?0:at.round}),title=displayEventPoints(t);
+ const fact=(name,value)=>`<div><small>${name}</small><b>${value}</b></div>`;
+ return `<header class="page-head lean"><h1>Tournoi en cours</h1></header>
+<section class="panel tour-now"><div class="section-title"><h3>${esc(t.name)}</h3><span class="tag green">${quali?'Qualifications':roundName(at.round)}</span></div>
+<p class="muted">${esc(t.level||'')} · ${label(t.surface)}</p>
+<div class="tour-opp"><small>PROCHAIN ADVERSAIRE</small>${opp?`<b>${esc(opp.name)} <span>#${esc(opp.ranking)}</span></b><small>${esc(STYLE_LABELS[opp.style]||opp.style||'')} · ${h2h?.played?`Face-à-face ${h2h.wins} – ${h2h.losses}`:'Première rencontre'}</small>`:'<b>Tiré au sort au début du match</b>'}</div>
+<div class="tour-facts">${fact('Énergie',Math.round(p.energy)+'%')}${fact('Points assurés',lost)}${fact('Points du titre',title)}</div>
+<p class="muted">Les points de classement sont ajoutés à la fin de votre tournoi.</p>
+<div class="tour-actions"><button class="primary" id="startNextMatch">Match suivant</button><button class="secondary" data-view="home">Retour à l’accueil</button></div></section>${bracketPanel()}`;
+}
+const roundName=n=>n<=2?'Finale':n<=4?'Demi-finales':n<=8?'Quarts':n<=16?'8es':n<=32?'16es':n<=64?'32es':'64es';
+function bracketPanel(){
+ const at=state.activeTournament, list=at?.draw?.bracket;
+ if(!list?.length)return '';
+ const size=at.drawSize||at.draw.size, left=at.round||size, quali=at.qualMatchesLeft>0;
+ const steps=[];for(let n=size;n>=2;n=Math.floor(n/2))steps.push(n);
+ const name=state.tournaments.find(t=>t.id===at.id)?.name||'Tableau';
+ const rank=id=>{const o=id===player().id?player():state.opponents.find(x=>x.id===id);return o?.ranking?`#${o.ranking}`:'';};
+ const side=(m,k)=>`<p class="${m.winner?(m.winner===m.players[k]?'won':'out'):''}"><span>${esc(state.opponents.find(x=>x.id===m.players[k])?.name||m.names[k])}</span><small>${rank(m.players[k])}</small></p>`;
+ let mine=list.find(m=>m.players.includes(player().id));
+ if(!mine&&currentOpponent)mine={players:[player().id,currentOpponent.id],names:[`${player().firstName} ${player().lastName}`,currentOpponent.name],playerMatch:true};
+ const path=steps.map(n=>{
+  const label=n===2?'Finale':n===4?'Demi':n===8?'Quarts':roundName(n);
+  const stateCls=quali?'':(n===left?'now':n>left?'done':'todo');
+  const highlight=(!quali&&n===left)?' next-opp':'';
+  return `<li class="path-step ${stateCls}${highlight}"><b>${label}</b>${(!quali&&n===left&&mine)?`<span>${esc(mine.names?.find((_,i)=>mine.players[i]!==player().id)||currentOpponent?.name||'Adversaire')}</span>`:''}</li>`;
+ }).join('<li class="path-sep" aria-hidden="true">→</li>');
+ return `<section class="panel bracket bracket-path"><header><b>${esc(name)}</b><span class="tag green">${quali?'Qualifications':roundName(left)}</span></header>
+ <ol class="bracket-path-list" aria-label="Parcours jusqu'à la finale">${path}</ol>
+ ${mine?`<div class="my-duel next-highlight"><span class="duel-tag">Prochain match</span>${side(mine,0)}<em>VS</em>${side(mine,1)}</div>`:''}
+</section>`;
+}
+// Mémorise le classement de la semaine précédente pour afficher les mouvements.
+function trackRanks(){const key=`${state.season}-${state.week}`,ranks=Object.fromEntries(rankings.map((r,i)=>[r.id,i+1]));if(state.rankNow&&state.rankNow.key!==key)state.rankPrev=state.rankNow.ranks;state.rankNow={key,ranks};}
+let rankFilter='me',rankSearch='';
+/** Ramène à la ligne du joueur : classement (filtre et recherche remis à zéro) ou Race. */
+function findMe(){
+ if(view==='ranking'){rankFilter='me';rankSearch='';$('#rankSearch').value='';document.querySelectorAll('[data-rank]').forEach(x=>x.classList.toggle('on',x.dataset.rank==='me'));$('#rankList').innerHTML=rankRows();}
+ const row=$('#rankList .rk.you')||$('.race-full .rank-line.you');if(!row)return;
+ row.scrollIntoView?.({block:'center',behavior:window.matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+ row.classList.remove('found');void row.offsetWidth;row.classList.add('found');
+}
+const moveOf=(id,rank)=>{const d=(state.rankPrev?.[id]??rank)-rank;return `<i class="${d>0?'up':d<0?'down':''}">${d>0?'▲'+d:d<0?'▼'+-d:'–'}</i>`;};
+const RANK_FILTERS=[['me','Autour de moi'],['top','Top 10'],['hundred','Top 100'],['movers','En hausse'],['rivals','Mes adversaires'],['young','Espoirs ≤ 21 ans']];
+function rankRows(){
+ const all=rankings.map((r,i)=>({...r,rank:i+1})),mine=all.findIndex(r=>r.player),q=rankSearch.trim().toLowerCase();
+ let list=q?all.filter(r=>r.name.toLowerCase().includes(q)).slice(0,30)
+  :rankFilter==='top'?all.slice(0,10):rankFilter==='hundred'?all.slice(0,100)
+  :rankFilter==='movers'?all.filter(r=>r.player||(state.rankPrev?.[r.id]??r.rank)>r.rank).sort((a,b)=>((state.rankPrev?.[b.id]??b.rank)-b.rank)-((state.rankPrev?.[a.id]??a.rank)-a.rank)).slice(0,20)
+  :rankFilter==='rivals'?all.filter(r=>r.player||state.rivalries?.[r.id]?.meetings?.length)
+  :rankFilter==='young'?(()=>{const ages=new Map(state.opponents.map(o=>[o.id,Number(o.age)]));return all.filter(r=>(r.player?player().age:ages.get(r.id))<=21).slice(0,100);})()
+  :all.slice(Math.max(0,mine-6),mine+7);
+ const max=Math.max(1,...list.map(r=>r.points));
+ return list.map((r,i)=>`<div class="rk ${r.player?'you':''} ${r.rank<=3?'podium p'+r.rank:''}" style="animation-delay:${Math.min(i,12)*25}ms"><b>${r.rank}</b>${moveOf(r.id,r.rank)}<span>${esc(r.name)}<u style="width:${r.points/max*100}%"></u></span><strong>${esc(r.points)}<small>pts</small></strong></div>`).join('')||'<p class="muted">Aucun joueur trouvé.</p>';
+}
+function rankingBody(){
+ const p=player(),i=rankings.findIndex(r=>r.player),above=rankings[i-1];
+ const hist=(p.rankingHistory||[]).slice(0,26).map(h=>h.ranking).filter(Boolean).reverse();
+ const lo=Math.min(...hist),span=Math.max(1,Math.max(...hist)-lo);
+ const line=new Set(hist).size>1?`<svg viewBox="0 0 100 34" preserveAspectRatio="none" role="img" aria-label="Évolution de votre classement"><polyline points="${hist.map((r,k)=>`${k/(hist.length-1)*100},${2+(r-lo)/span*30}`).join(' ')}"/></svg>`:'';
+ return `<section class="rk-hero"><div><b>#${i+1}</b>${moveOf(p.id,i+1)}</div><p>${p.points||0} pts · record #${p.bestRanking||i+1}</p>${above?`<p class="rk-goal">🎯 ${Math.max(1,above.points-(p.points||0)+1)} pts pour dépasser ${esc(above.name)}</p>`:'<p class="rk-goal">👑 Numéro 1 mondial</p>'}${line}</section>
+ <div class="rk-tabs">${RANK_FILTERS.map(([v,n])=>`<button data-rank="${v}" class="${rankFilter===v?'on':''}">${n}</button>`).join('')}</div>
+ <input id="rankSearch" type="search" placeholder="Chercher un joueur" aria-label="Chercher un joueur" value="${esc(rankSearch)}"><button type="button" class="secondary full find-me" data-find-me>Me retrouver · #${i+1}</button><div id="rankList">${rankRows()}</div>`;
+}
+document.addEventListener('click',e=>{if(e.target.closest('[data-find-me]'))findMe();});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rank]');if(!b)return;rankFilter=b.dataset.rank;rankSearch='';$('#rankSearch').value='';document.querySelectorAll('[data-rank]').forEach(x=>x.classList.toggle('on',x===b));$('#rankList').innerHTML=rankRows();});
+document.addEventListener('input',e=>{if(e.target.id==='rankSearch'){rankSearch=e.target.value;$('#rankList').innerHTML=rankRows();}});
+function matchPanel(){const rivalryLine=preMatchRivalryLine(state.rivalries?.[currentOpponent?.id],match.pointNo);const intro=rivalryLine?`<div class="pre-match-rivalry">${esc(rivalryLine)}</div>`:'';const preparation=match.preparation||(match.strategy&&match.strategy!=='balanced'?{label:STRATEGY_LABELS[match.strategy]||match.strategy}:null);if(match&&!match.playPlan){match.playPlan=selectedPlayPlan(match);Object.assign(match.detailed||={},playPlanToTactics(match.playPlan));}return intro+renderMatchScreen({match,playerName:match.playerName,playerRanking:player().ranking,opponentName:match.opponentName,opponentRanking:currentOpponent.ranking,tournament:currentTournament?.name||'Match de préparation',surface:label(match.surface),round:roundLabel(state.activeTournament?.qualMatchesLeft>0?state.activeTournament.drawSize:state.activeTournament?.round||state.activeTournament?.drawSize||1),pointAnimating,scoreMatch:pointScoreSnapshot||match,preparation,settings:state.settings||{},paused:matchPaused,resultFlash:pointResultFlash});} 
+function applyPreMatchPrep(kind){
+ const key=`${state.season}-${state.week}`;if(state.preMatchPrep?.key===key){alert('Vous avez déjà utilisé votre préparation cette semaine.');return;}
+ const p=player();let labelText='';
+ if(kind==='rest'){state.nextMatchStrategy=null;p.energy=clamp(p.energy+16,0,100);p.fatigueLoad=clamp((p.fatigueLoad||0)-12,0,100);p.stress=clamp((p.stress||20)-3,0,100);labelText='Repos : +16 énergie et −12 fatigue';}
+ else if(kind==='training'){state.nextMatchStrategy=null;const attr=p.style==='server'?'serve':p.style==='counter'?'speed':p.style==='tactical'?'tactics':'forehand';p.attrs[attr]=clamp(p.attrs[attr]+.35,1,100);p.energy=clamp(p.energy-6,0,100);labelText=`Entraînement ciblé : ${label(attr)} +0,35`;}
+ else if(kind==='strategy'){state.nextMatchStrategy=$('#prepStrategy')?.value||'auto';const stratLabels={balanced:'Équilibré',aggressive:'Attaquer tôt',defensive:'Faire jouer',variation:'Varier le jeu',backhand:'Cibler le revers',net:'Monter au filet'};if(state.nextMatchStrategy==='auto'){const previewOpp=currentOpponent||state.opponents?.[Math.min(20,(player().ranking||500)-1)]||null;const resolved=recommendedStrategy(previewOpp,currentTournament?.surface||'hard');labelText=`Adapter → ${stratLabels[resolved]||resolved}`;}else labelText=`Plan : ${stratLabels[state.nextMatchStrategy]||'Équilibré'}`;}
+ else return;
+ state.preMatchPrep={key,kind,label:labelText,strategy:kind==='strategy'?state.nextMatchStrategy:null};if(match&&!match.finished&&(match.pointNo||0)===0&&currentOpponent)prepareNewMatch(match,currentOpponent);state.events.unshift({date:todayLabel(),text:`Préparation : ${labelText}.`});persist();renderView();
+}
+function readPointTactics(){const plan=selectedPlayPlan(match);const fromPlan=playPlanToTactics(plan);const d=Object.assign({},fromPlan,match?.detailed||{},{playPlan:plan});// Prefer prepared match strategy over play-plan default 'balanced'.
+const strategy=match?.strategy||match?.preparation?.strategy||d.strategy||'balanced';const rallyPlan=d.rallyPlan||(d.target==='net'?'net':d.target==='backhand'?'line':d.target==='forehand'?'drop':'cross');return {intent:d.intent||'balanced',target:d.target||'center',strategy,serveTarget:d.serveTarget||'body',returnPlan:d.returnPlan||'deep',rallyPlan,risk:d.risk||(d.intent==='defensive'?'safe':d.intent==='aggressive'?'aggressive':'normal'),playPlan:plan};}
+let sharedAudioCtx=null;
+function ensureAudio(){
+ if(sharedAudioCtx) return sharedAudioCtx;
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return null;
+  sharedAudioCtx=new AC();
+ }catch{return null;}
+ return sharedAudioCtx;
+}
+function playTone(freq=340, dur=.14, type='sine', gainPeak=.04){
+ const settings=state?.settings||{}; if(settings.sound===false) return;
+ try{
+  const ctx=ensureAudio(); if(!ctx) return;
+  if(ctx.state==='suspended') ctx.resume?.();
+  const o=ctx.createOscillator(), g=ctx.createGain();
+  o.type=type; o.frequency.setValueAtTime(freq,ctx.currentTime);
+  o.frequency.exponentialRampToValueAtTime(Math.max(60,freq*.7),ctx.currentTime+dur);
+  g.gain.setValueAtTime(.0001,ctx.currentTime);
+  g.gain.exponentialRampToValueAtTime(gainPeak,ctx.currentTime+.01);
+  g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+dur);
+  o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime+dur+.02);
+ }catch(error){console.debug('Audio indisponible',error);}
+}
+function playFeedback(kind='point'){
+ const settings=state?.settings||{sound:true,haptics:true};
+ if(settings.sound){const freq=kind==='win'?740:kind==='loss'?190:kind==='ace'?880:kind==='unforced-error'?230:520;playTone(freq,.18,'sine',.045);}
+ if(settings.haptics&&navigator.vibrate){try{navigator.vibrate(kind==='win'?[35,45,75]:kind==='loss'?45:kind==='ace'?30:18);}catch{}}
+}
+function prepareNewMatch(newMatch,opponent){
+ const key=`${state.season}-${state.week}`,prep=state.preMatchPrep;
+ if(prep?.key!==key)return newMatch;
+ if(prep.kind==='strategy'){
+  const selected=prep.strategy==='auto'?recommendedStrategy(opponent,currentTournament?.surface||match?.surface||'hard'):(prep.strategy||'balanced');
+  newMatch.strategy=selected;
+  newMatch.preparation={strategy:selected,label:prep.strategy==='auto'?`Adapter → ${STRATEGY_LABELS[selected]||selected}`:`${STRATEGY_LABELS[selected]||selected} · ce tournoi`};
+ } else newMatch.preparation={label:prep.label};
+ return newMatch;
+}
+function enterTournament(id, options={}){
+ state.lastMatchCelebration=null;
+ if(state.pendingMatchContinue){ resumePendingMatchContinue(); return; }
+ if(match?.finished&&!match.resultSettled){ settleFinishedMatchIfNeeded(); return; }
+ if(match&&!match.finished){alert('Terminez le match en cours avant de vous inscrire.');return;}
+ if(state.activeTournament?.id===id){alert('Ce tournoi est déjà en cours — poursuivez via Continuer après le résultat.');return;}
+ if(tournamentWeekLocked()){alert('Vous avez déjà joué un tournoi cette semaine. Passez à la semaine suivante pour vous réinscrire.');return;}
+ const t=state.tournaments.find(x=>x.id===id);if(!t)return;
+ const raceBoard=raceLeaderboard(player(),state.opponents,state.season);
+ const raceRank=raceBoard.findIndex(x=>x.player)+1;
+ if(state.week!==t.week){alert('Ce tournoi n’est pas accessible cette semaine.');return;}
+ if(!options.invitation && (t.category==='finals'?raceRank>(t.maxRank??8):player().ranking>(t.maxRank??9999))){alert(t.category==='finals'?'Les WTT Finals sont réservés aux huit premiers de la Race WTT.':'Ce tournoi n’est pas accessible avec votre classement ou cette semaine.');return;}
+ if(t.status && t.status!=='À venir'){alert('Ce tournoi est déjà terminé pour vous cette saison.');return;}
+ if(player().energy<20){alert('Votre énergie est trop basse. Récupérez avant de jouer.');return;}
+ if(player().injury){alert(`Vous êtes blessé (${player().injury.type}). Reposez-vous encore ${daysLabel(player().injury.days)}.`);return;}
+ const tripCost=travelCostTo(t); if(player().money<tripCost){alert(`Fonds insuffisants pour le déplacement (${money(tripCost)} requis).`);return;}
+ const drawOpts=t.category==='finals'?{raceField:raceBoard.slice(0,8)}:{};
+ const draw=createTournamentDraw(t,player(),state.opponents,t.category==='finals'?raceRank:(options.invitation?1:player().ranking),drawOpts);
+ const fromCountry=state.travel?.lastCountry||player().country;
+ const quals=t.category==='finals'?0:(options.invitation?0:(draw.entry==='Qualifications'?(/Futures/.test(t.level||'')?1:2):0));
+ state.activeTournament={id:t.id,entry:options.invitation?'Wild card':draw.entry,drawSize:draw.size,round:draw.size,qualMatchesLeft:quals,roundsWon:0,roundReached:draw.size,draw,country:t.country||player().country,travelDistance:travelDistanceBetween(fromCountry,t.country||player().country)};
+ state.lastTournamentWeek=state.week; state.lastTournamentSeason=state.season;
+ applyTournamentTravel(t);
+ if(options.invitation){state.invitationAvailable=false;state.invitationTournamentId=null;}
+ currentTournament=t;
+ const pool=draw.entry==='Qualifications'?draw.qualifyingPool:state.opponents;
+ currentOpponent=draw.entry==='Qualifications'?chooseOpponent(pool):tournamentOpponent(state.activeTournament);
+ match=prepareNewMatch(createMatch(player(),currentOpponent,t.surface,t.bestOf||3,{indoor:/indoor|salle/i.test(t.name||'')}),currentOpponent);if(match){match.opponentStyle=currentOpponent?.style;match.courtView=state.settings?.courtView||'3d';}state.nextMatchStrategy=null;
+ persist();navigate('match');
+}
+function chooseOpponent(pool){const candidates=(pool||[]).filter(o=>o.id!==player().id);const source=candidates.length?candidates:state.opponents;const ordered=balancedOpponentPool(player(),source,12);return ordered[Math.floor(Math.random()*ordered.length)]||state.opponents[state.opponents.length-1];}
+
+function dismissFirstMatchGuide(){if(state&&!state.firstMatchGuidanceDismissed){state.firstMatchGuidanceDismissed=true;persist();}}
+function playHitSound(kind='hit'){
+ const freq=kind==='bounce'?220:kind==='cheer'?520:kind==='fault'?160:340;
+ playTone(freq, kind==='cheer'?.4:.12, kind==='cheer'?'triangle':'sine', kind==='cheer'?.03:.04);
+}
+function clearAutoPoint(){if(matchAutoTimer){clearTimeout(matchAutoTimer);matchAutoTimer=0;}}
+function scheduleAutoPoint(delay){
+ clearAutoPoint();
+ if(!match||match.finished||matchPaused||match.coachTalk||view!=='match'||pointAnimating) return;
+ const speed=[1,2,3].includes(Number(state.settings?.matchSpeed))?Number(state.settings.matchSpeed):1;
+ const wait=delay ?? Math.max(60,180/speed);
+ matchAutoTimer=setTimeout(()=>{matchAutoTimer=0;nextPoint();},wait);
+}
+function afterPointSettled(){
+ if(!match) return;
+ if(match.finished){match.resultSettled=false;persist();completeMatch();return;}
+ if(match.pendingSetAdjust){
+  match.pendingSetAdjust=false;
+  if(!match.finished && match.sets.length>1){
+   if(state.settings?.coachTalk===false){
+    persist(); renderView(); scheduleAutoPoint(100); return;
+   }
+   match.coachTalk={set:match.sets.length-1};
+   matchPaused=true; clearAutoPoint(); persist(); renderView(); return;
+  }
+ }
+ // Opponent stance shifts between points
+ if(currentOpponent){ const tip=maybeOpponentStanceShift(match,currentOpponent); if(tip){ persist(); } }
+ match.opponentStyle=currentOpponent?.style||match.opponentStyle;
+ persist();
+ renderView();
+ scheduleAutoPoint();
+}
+function applyCoachTalk(choice){
+ if(!match) return;
+ clearCoachTalkAuto();
+ match.coachTalk=null;
+ if(choice==='calm'){match.setAttitude='solid';const m=Math.min(50,(match.momentum?.[0]||0)+8);match.momentum=[m,-m];}
+ else if(choice==='press'){match.setAttitude='offensive';match.playPlan='servevolley';Object.assign(match.detailed||={},playPlanToTactics('servevolley'));match.momentum=[Math.min(50,(match.momentum?.[0]||0)+14),0];}
+ else if(choice==='rally'){match.setAttitude='defense';match.playPlan='baseline';Object.assign(match.detailed||={},playPlanToTactics('baseline'));}
+ matchPaused=false; persist(); renderView(); scheduleAutoPoint(120);
+}
+/** Fast-forward ordinary points in Moments forts mode until a highlight or set/match end. */
+function skipOrdinaryPoints(){
+ if(state.settings?.highlightsOnly===false||!match||match.finished) return false;
+ const tactics=readPointTactics();
+ let skipped=0;
+ // V10.4: jump further between key points for livelier Moments forts.
+ while(!match.finished && !match.pendingSetAdjust && !isHighlightSituation(match) && skipped<220){
+  playPointResolved(player(),currentOpponent,match,tactics);
+  skipped++;
+ }
+ return skipped>0;
+}
+function nextPoint(){
+ if(!match||match.finished||pointAnimating||matchPaused||view!=='match')return;
+ if(match.pendingSetAdjust) match.pendingSetAdjust=false;
+ pointAnimationController.cancel();dismissFirstMatchGuide();
+ // Moments forts: simulate ordinary points instantly, then animate only decisive ones.
+ const skipped=skipOrdinaryPoints();
+ if(match.finished){
+  pointScoreSnapshot=null; pointResultFlash=''; pointAnimating=false;
+  persist(); renderView(); afterPointSettled(); return;
+ }
+ if(match.pendingSetAdjust){
+  pointScoreSnapshot=null; pointResultFlash=''; pointAnimating=false;
+  persist(); afterPointSettled(); return;
+ }
+ if(state.settings?.highlightsOnly!==false && !isHighlightSituation(match)){
+  // Safety: nothing to animate — settle and continue.
+  if(skipped){ persist(); renderView(); }
+  scheduleAutoPoint(20); return;
+ }
+ const token=++pointAnimationToken;
+ // Freeze the PRE-point score for the whole animation (including game/set/match).
+ pointScoreSnapshot=JSON.parse(JSON.stringify(match));
+ pointAnimating=true;pointResultFlash='';match.opponentAlert='';
+ playPointResolved(player(),currentOpponent,match,readPointTactics());
+ const kind=match.lastPoint?.kind||'point';
+ playFeedback(match.finished?(match.winner===0?'win':'loss'):kind);
+ playHitSound(kind==='double-fault'||kind==='unforced-error'||kind==='forced-error'?'fault':kind==='ace'||kind==='ace-against'?'cheer':'hit');
+ persist();renderView();
+ const court=$('#pointCourt'),svg=court?.querySelector('svg');
+ const sequence=buildPointSequence(match,match.lastPoint);
+ const complete=()=>finishPointAnimation(token);
+ const speed=[1,2,3].includes(Number(state.settings?.matchSpeed))?Number(state.settings.matchSpeed):1;
+ const sit=pointSituation(match); const tense=sit.highPressure?Math.min(3,speed+0.35):speed; const perspective=state.settings?.courtView!=='2d';
+ const ok=pointAnimationController.start(svg,sequence,{onFinish:complete,onHit:()=>playHitSound('hit'),onBounce:()=>playHitSound('bounce'), onResult:()=>{if(token!==pointAnimationToken||matchPaused)return;const label=flashLabelForPoint(match.lastPoint)||crowdReactionForPoint(match,match.lastPoint)||'';pointResultFlash=label;const wrap=$('.match-court-wrap');if(!wrap||!pointResultFlash)return;wrap.querySelectorAll('.point-flash:not(.flash-pause)').forEach(el=>el.remove());const div=document.createElement('div');div.className='point-flash flash-net '+(match.lastPoint?.winner===0?'flash-win':'flash-loss');div.innerHTML='<span class="flash-badge">'+esc(pointResultFlash)+'</span>';wrap.appendChild(div);},hands:[player().hand,currentOpponent?.hand],surface:match.surface,speed:tense,perspective,fatigue:match.fatigue||[100,100]});
+ if(!ok)complete();
+}
+function finishPointAnimation(token=pointAnimationToken){if(!pointAnimating||token!==pointAnimationToken)return;pointAnimationController.cancel();pointAnimating=false;if(match?.lastPoint&&(match.lastPoint.kind==='ace'||match.lastPoint.label==='BREAK !'||match.lastPoint.label==='SET !'||match.lastPoint.label==='MATCH !'||match.lastPoint.label==='JEU, SET ET MATCH !'||(match.pointStreak?.[0]||0)>=3))playHitSound('cheer');const speed=[1,2,3].includes(Number(state.settings?.matchSpeed))?Number(state.settings.matchSpeed):1;const hold=speed>=2?240:480;clearTimeout(pointFlashHoldTimer);pointFlashHoldTimer=setTimeout(()=>{if(token!==pointAnimationToken)return;pointResultFlash='';pointScoreSnapshot=null;document.querySelectorAll('.point-flash:not(.flash-pause)').forEach(el=>el.remove());afterPointSettled();},hold);}
+function stopPointAnimation(){clearAutoPoint();clearTimeout(pointFlashHoldTimer);pointFlashHoldTimer=0;pointAnimationToken++;pointAnimationController.cancel();pointAnimating=false;pointResultFlash='';pointScoreSnapshot=null;}
+async function finishMatch(){
+ if(!match||match.finished)return;
+ const wasPaused=matchPaused;
+ matchPaused=true; clearAutoPoint(); pointAnimationController.pause?.();
+ const ok=await askConfirm('Terminer immédiatement ce match ?');
+ if(!ok){ matchPaused=wasPaused; if(!matchPaused){ if(pointAnimating) pointAnimationController.resume?.(); else scheduleAutoPoint(80);} persist(); renderView(); return; }
+ if(!match||match.finished)return;
+ stopPointAnimation(); matchPaused=false; dismissFirstMatchGuide();
+ finishMatchSafely(player(),currentOpponent,match,readPointTactics());
+ playFeedback(match.winner===0?'win':'loss');
+ if(!match.finished){alert('Le match n’a pas pu être finalisé. Votre sauvegarde est conservée.');persist();return;}
+ // Persist finished-but-unsettled so a crash/reload can still settle after update.
+ match.resultSettled=false; persist();
+ completeMatch();
+}
+/** Pourquoi le rang bouge ou non : points reçus en fin de tournoi, et écart jusqu'à la place suivante. */
+function rankingProgressLines(earned,sameRank){
+ const lines=[],i=rankings.findIndex(r=>r.player),above=rankings[i-1],mine=player().points||0;
+ if(earned>0)lines.push(`Points : +${earned} (total ${mine})`);
+ if(sameRank&&above)lines.push(`Encore ${Math.max(1,above.points-mine+1)} pts pour gagner une place`);
+ return lines;
+}
+function completeMatch(){
+ if(!match||!currentOpponent||!currentTournament) return;
+ if(match.resultSettled){ if(state.pendingMatchContinue) resumePendingMatchContinue(); return; }
+ // Mark settling immediately to block double Finir / reload re-entry before persist.
+ match.resultSettled=true;
+ state.rivalries ||= {};
+ state.financeLedger = Array.isArray(state.financeLedger) ? state.financeLedger : [];
+ const active=state.activeTournament;
+ const isQualMatch=!!(state.activeTournament?.qualMatchesLeft>0);
+ const playedRound=state.activeTournament?.round || state.activeTournament?.drawSize || 32;
+ const previousRank=player().ranking||9999; const opponentRankBefore=currentOpponent.ranking||9999; const levelBonus=({ 'WTT Futures 15':0,'WTT Futures 25':3,'WTT Contender 50':6,'WTT Contender 75':8,'WTT Contender 100':10,'WTT 250':14,'WTT 500':18,'WTT 1000':22,'Majeur':25,'WTT Finals':24 })[currentTournament?.level] || 0; const r=applyMatchResult(player(),currentOpponent,match,{...currentTournament,points:0,dayIndex:state.dayIndex,roundReached:playedRound,qualifyingMatch:isQualMatch||state.activeTournament?.entry==='Qualifications',xpLevelBonus:levelBonus,xpRoundBonus:Math.max(0,Math.round((32/Math.max(1,playedRound))*2)),opponentRanking:currentOpponent.ranking});
+ const matchScore=match.sets.map(s=>`${s.games[0]}-${s.games[1]}`).join(' '); const matchDate=player().history[0]?.date||new Date().toISOString(); player().history[0].season=state.season;player().history[0].week=state.week;player().history[0].opponentRanking=opponentRankBefore;player().history[0].round=isQualMatch?0:playedRound;player().history[0].roundLabel=isQualMatch?'Qualifications':roundLabel(playedRound,state.activeTournament?.drawSize||playedRound);player().history[0].firstSetLost=!!(match.sets[0]&&match.sets[0].games[0]<match.sets[0].games[1]); const rival=state.rivalries[currentOpponent.id] ||= {name:currentOpponent.name,played:0,wins:0,losses:0,meetings:[]}; rival.meetings.unshift({date:matchDate,season:state.season,week:state.week,tournament:currentTournament.name,win:r.win,score:matchScore,surface:match.surface}); rival.wins=rival.meetings.filter(m=>m.win).length;rival.losses=rival.meetings.length-rival.wins;rival.played=rival.meetings.length; state.financeLedger ||= []; state.financeLedger.unshift({season:state.season,week:state.week,type:'Prime de match',amount:r.prize,reason:currentTournament.name}); currentOpponent.matchesThisWeek=(currentOpponent.matchesThisWeek||0)+1;
+ const profile=opponentProfile(currentOpponent);
+ player().history[0].opponentStyle=profile.description;
+ if(r.win){state.lastMatchCelebration={opponent:currentOpponent.name,tournament:currentTournament?.name||'Match amical',score:match.sets.map(s=>`${s.games[0]}-${s.games[1]}`).join(' '),season:state.season,week:state.week};}
+ let message=''; let titleCreated=null; let tournamentPts=0; let objectiveBonusLine='';
+ if(active && !active.qualMatchesLeft && active.round===2){player().stats.finals=(player().stats.finals||0)+1;}
+ if(active && active.qualMatchesLeft>0){
+   if(!r.win){active.qualMatchesLeft=0;active.roundReached=0;const run=finishTournamentRun(false,0);tournamentPts=run?.points||0;message='Élimination en qualifications.';}
+   else {active.qualMatchesLeft--;if(active.qualMatchesLeft===0){active.entry='Qualifications réussies';active.round=active.drawSize;active.roundReached=active.drawSize;const first=active.draw.bracket[0];first.players[0]=player().id;first.names[0]=`${player().firstName} ${player().lastName}`;first.playerMatch=true;message='Qualifications réussies : entrée dans le tableau principal.';}else message='Une victoire supplémentaire est nécessaire pour se qualifier.';}
+ } else if(active){
+   if(r.win){active.roundsWon++;advanceBracket(active,true);active.round=active.round/2;active.roundReached=active.round; if(active.round<=1){titleCreated=finishTournamentRun(true,1,{opponent:currentOpponent.name,score:matchScore,surface:match.surface});tournamentPts=titleCreated?.points||currentTournament?.points||0;message='Vous remportez le tournoi !';}else{message=`Qualification pour ${roundLabel(active.round)}.`;}}
+   else {const run=finishTournamentRun(false,active.round);tournamentPts=run?.points||0;message=`Élimination en ${roundLabel(active.round)}.`;}
+ }
+ if(tournamentPts>0){r.points=tournamentPts;if(player().history[0])player().history[0].points=tournamentPts;}
+ rankings=rankPlayers(player(),state.opponents,state.dayIndex);trackRanks();
+ const wonTitle=!!titleCreated;if(wonTitle&&state.lastMatchCelebration)state.lastMatchCelebration.title=true;
+ const newMoments=recordCompletedMatch(state,{win:r.win,opponent:currentOpponent.name,opponentRanking:opponentRankBefore,tournament:currentTournament.name,score:matchScore,surface:match.surface,round:isQualMatch?0:playedRound,firstSetLost:!!(match.sets[0]&&match.sets[0].games[0]<match.sets[0].games[1]),previousRank,nextRank:player().ranking});
+ const claimedBefore=new Set((state.seasonObjectives?.goals||[]).filter(g=>g.claimed).map(g=>g.id));
+ settleSeasonObjectives(state);
+ const newlyClaimed=(state.seasonObjectives?.goals||[]).filter(g=>g.claimed&&!claimedBefore.has(g.id));
+ if(newlyClaimed.length)objectiveBonusLine=newlyClaimed.map(g=>`+${money(g.reward)} (${g.label})`).join(' · ');
+ player().stress=clamp((player().stress||20)+(r.win?-3:5)+(match.pointNo>180?4:0),0,100);player().popularity=clamp((player().popularity||5)+(r.win?1.2:.2),0,100);state.lastPlayerMatchDay=state.dayIndex;
+ state.events.unshift({date:todayLabel(),text:`${r.win?'Victoire':'Défaite'} contre ${currentOpponent.name} (${profile.description}) à ${currentTournament.name}. ${message} +${r.xp} XP.`});
+ persist();
+ const momentLine=titleCreated?.created?'Nouveau trophée : '+currentTournament.name+'.':newMoments[0]?.title?`Moment marquant : ${newMoments[0].title}.`:'';
+ const nextRank=player().ranking||previousRank;
+ const rankDelta=previousRank-nextRank;
+ const rankLine=previousRank!==nextRank?`Classement : #${previousRank} → #${nextRank}${rankDelta>0?` (▲${rankDelta})`:rankDelta<0?` (▼${-rankDelta})`:''}`:`Classement : #${nextRank}`;
+ const nextOpponentPreview=state.activeTournament&&r.win&&state.activeTournament.qualMatchesLeft===0?tournamentOpponent(state.activeTournament):null;
+ const upcoming=nextOpponentPreview?`Prochain adversaire : ${nextOpponentPreview.name}`:'';
+ const summaryParts=[r.win?'VICTOIRE !':'DÉFAITE',...(wonTitle?[`Vous remportez ${currentTournament.name}.`]:[]),`Score : ${matchScore}`,rankLine,...rankingProgressLines(tournamentPts,previousRank===nextRank),`Gains : ${money(r.prize)}`];
+ if(objectiveBonusLine) summaryParts.push(objectiveBonusLine);
+ if(momentLine) summaryParts.push(momentLine);
+ if(upcoming) summaryParts.push(upcoming);
+ state.pendingMatchContinue={
+  summary:summaryParts.join('\n'),
+  win:!!r.win,
+  title:wonTitle,
+  mood:r.win?'win':'loss',
+  tournamentId:currentTournament?.id||null,
+  score:matchScore,
+  rankBefore:previousRank,
+  rankAfter:nextRank,
+  prize:r.prize,
+  points:r.points,
+  xp:r.xp
+ };
+ persist();
+ refresh(); // may attempt resume; single-flight guard keeps one modal
+ resumePendingMatchContinue();
+}
+function tournamentOpponent(active){
+ const m=active.draw.bracket.find(x=>x.players.includes(player().id));
+ if(m){const id=m.players.find(x=>x!==player().id);return state.opponents.find(o=>o.id===id)||chooseOpponent(state.opponents);}
+ return chooseOpponent(state.opponents);
+}
+function advanceBracket(active,playerWon){
+ const draw=active.draw;const playerId=player().id;const current=draw.bracket;const winners=[];
+ for(const m of current){
+   if(m.players.includes(playerId)){const otherId=m.players.find(id=>id!==playerId);m.winner=playerWon?playerId:otherId;winners.push(m.winner);}
+   else {const a=state.opponents.find(o=>o.id===m.players[0]),b=state.opponents.find(o=>o.id===m.players[1]);const sa=(a?.level||50)*.7+(a?.form||50)*.3,sb=(b?.level||50)*.7+(b?.form||50)*.3;m.winner=Math.random()<(sa/(sa+sb))?m.players[0]:m.players[1];winners.push(m.winner);}
+ }
+ draw.rounds.push(current.map(m=>({...m})));if(!playerWon)return;
+ if(winners.length<=1)return;
+ const next=[];for(let i=0;i<winners.length;i+=2){const ids=[winners[i],winners[i+1]];const name=id=>id===playerId?`${player().firstName} ${player().lastName}`:(state.opponents.find(o=>o.id===id)?.name||'Joueur qualifié');next.push({id:`r${draw.roundIndex+1}-${i/2}`,players:ids,names:ids.map(name),winner:null,playerMatch:ids.includes(playerId)});}
+ draw.bracket=next;draw.roundIndex++;
+}
+
+function roundLabel(n,drawSize){if(state?.activeTournament?.qualMatchesLeft>0)return 'Qualifications';const ds=drawSize||state?.activeTournament?.drawSize||currentTournament?.drawSize||32;return engineRoundLabel(n,ds);}
+function finishTournamentRun(won,roundReached,finalContext={}){const active=state.activeTournament;if(!active)return null;const pts=racePointsForFinish(currentTournament,{won,roundReached});state.racePoints=(state.racePoints||0)+pts;grantRacePoints(player(),pts,state.dayIndex);const t=state.tournaments.find(x=>x.id===currentTournament.id);if(t){t.status=won?'Champion':`Éliminé · ${roundLabel(roundReached)}`;t.statusSeason=state.season;}player().stats.titles+=won?1:0;player().seasonStats ||= {played:0,wins:0,losses:0,titles:0};player().seasonStats.titles+=won?1:0;let titleResult=null;if(won){titleResult=addTournamentTrophy(state,{tournament:currentTournament.name,level:currentTournament.level,season:state.season,week:state.week,surface:currentTournament.surface,opponent:finalContext.opponent,score:finalContext.score,date:todayLabel()});}state.events.unshift({date:todayLabel(),text:`${currentTournament.name} : ${won?'titre remporté':`parcours terminé en ${roundLabel(roundReached)}`} · ${pts} points WTT simulés.`});state.activeTournament=null;settleSeasonObjectives(state);return {...(titleResult||{}),points:pts,won};}
+
+function upgradeSkill(attribute){const result=spendSkillXP(player(),attribute);if(!result.ok){alert(result.reason+(result.cost?` · Coût : ${result.cost} XP`:''));return;}persist();renderView();alert(`${label(attribute)} amélioré : niveau ${result.level}.\n-${result.cost} XP · Solde : ${result.remaining} XP`);}
+function trainingGain(attr,value){const v=Number(value)||0;if(attr==='recovery')return 28;if(attr==='speed')return 2;return 2;}
+function trainingEnergyCost(attr){if(attr==='recovery')return 0;if(attr==='speed')return 14;return 12;}
+function train(attr,cost){const p=player();const weekKey=`${state.season}-${state.week}`;if(p.injury){alert(`Vous êtes blessé (${p.injury.type}). Reposez-vous encore ${daysLabel(p.injury.days)} avant de vous entraîner.`);return;}if(state.weeklyTrainingKey===weekKey&&attr!=='recovery'){alert('Vous vous êtes déjà entraîné cette semaine.');return;}if(p.money<cost){alert('Pas assez d’argent pour cette séance.');return;}if(p.energy<25&&attr!=='recovery'){alert('Trop fatigué (énergie < 25 %) : privilégiez la récupération.');return;}p.money-=cost;if(attr==='recovery'){const gain=trainingGain('recovery');p.energy=clamp(p.energy+gain,0,100);p.attrs.recovery=clamp(p.attrs.recovery+1,1,100);refresh();alert(`Séance terminée : +${gain} énergie.`);return;}const gain=trainingGain(attr,p.attrs[attr]);const energyCost=trainingEnergyCost(attr);const before=Number(p.attrs[attr])||0;p.attrs[attr]=clamp(before+gain,1,100);p.energy=clamp(p.energy-energyCost,0,100);p.form=clamp(p.form+1,0,100);state.weeklyTrainingKey=weekKey;refresh();alert(`Séance terminée : +${gain} ${label(attr)} (${Math.round(before)}→${Math.round(p.attrs[attr])}) · −${energyCost} énergie.`);}
+function currentSponsorOffer(){const p=player();const tier=p.ranking<=10?'World Elite':p.ranking<=50?'Pro Tour':p.ranking<=250?'Rising Pro':'Development';const agentActive=!!(p.staff?.agent&&typeof p.staff.agent==='object'&&!p.staff.agent.suspended);const weekly=Math.round((tier==='World Elite'?1800:tier==='Pro Tour'?900:tier==='Rising Pro'?350:90)*(1+(p.popularity||5)/250)*(agentActive?1.18:1));const name=tier==='World Elite'?'Apex Tennis':tier==='Pro Tour'?'Courtline Performance':tier==='Rising Pro'?'Baseline Sports':'Courtline Academy';const agentBonus=agentActive?Math.round(weekly*(p.staff.agent.rating||2)*.1):0;return {tier,weekly,name,agentActive,agentBonus};}
+function sponsorOffer(){const p=player();const offer=currentSponsorOffer();if(p.sponsorContract?.remainingWeeks>0){alert(`Contrat en cours : ${p.sponsorContract.name}, encore ${p.sponsorContract.remainingWeeks} semaines.`);return;}p.sponsor=offer.name;p.sponsorContract={name:offer.name,weekly:offer.weekly,remainingWeeks:26,tier:offer.tier,nextPaymentDayIndex:state.dayIndex+7};state.financeLedger ||= [];state.financeLedger.unshift({season:state.season,week:state.week,type:'Signature sponsor',amount:0,reason:`${offer.name} · ${offer.tier} · aucun versement à la signature`});refresh();alert(`Nouveau contrat : ${offer.name} · ${money(offer.weekly)}/semaine pendant 26 semaines. Premier versement après une semaine simulée. Votre classement, votre popularité et votre agent influencent les offres.`);}
+function todayLabel(){return `S${state.season} · S${state.week}`;}
+function advanceWeek(){if(match&&!match.finished){alert('Terminez votre match avant de simuler la semaine suivante.');return;}state.lastMatchCelebration=null;state.sponsorOfferWithdrawn=false;state.weeklyTrainingKey=null;const previousWeek=state.week;const previousRank=player().ranking||9999;const result=advanceWorldWeek(state);processStaffContracts();rankings=rankPlayers(player(),state.opponents,state.dayIndex);recordRankingMilestones(state,previousRank,player().ranking);state.events.unshift({date:`S${state.season} · S${previousWeek}`,text:`Simulation de la semaine terminée : ${result.results.length} matchs du circuit simulés. Récupération, forme, fatigue et classement actualisés.`});state.events=state.events.slice(0,100);refresh();const raceRank=raceLeaderboard(player(),state.opponents,state.season).findIndex(x=>x.player)+1;const offers=weeklyTournamentOffers(state.tournaments,state.week,player().ranking,raceRank);alert(`Nouvelle semaine !\nSemaine ${state.week} · Classement #${player().ranking}\n${result.surprise?`IMPRÉVU : ${result.surprise.type} — ${result.surprise.text}\n`:''}${offers.length?offers.map(t=>`${t.level} — ${t.name}`).join('\n'):'Aucun tournoi accessible cette semaine.'}\n\nConsultez le calendrier pour choisir votre tournoi.`);navigate('tournaments');}
+function pressAction(kind){const p=player();const before=Number(p.popularity||0);p.popularity=clamp(p.popularity+(kind==='humble'?2:kind==='ambitious'?3:4),0,100);p.pressReputation=clamp((p.pressReputation??50)+(kind==='humble'?5:kind==='ambitious'?1:-2),0,100);p.stress=clamp((p.stress??20)+(kind==='rival'?7:2),0,100);const text=kind==='humble'?'Vous remerciez votre équipe et respectez votre adversaire.':kind==='ambitious'?'Vous annoncez viser les grands titres.':'Vous annoncez vouloir prendre votre revanche sur un rival.';const answer=kind==='humble'?'Humble et positif':kind==='ambitious'?'Ambitieux':'Revanche sur un rival';const delta=Math.round((p.popularity-before)*10)/10;const entry={season:state.season,week:state.week,text,answer,delta,kind};state.pressHistory ||= [];state.pressHistory.unshift(entry);p.pressHistory=state.pressHistory;state.events.unshift({date:todayLabel(),text:`Conférence de presse : ${text}`});persist();renderView();}
+function signStaffContract(role){const cfg=STAFF_CATALOG[role];if(!cfg)return;player().staff ||= {};if(player().staff[role]){alert('Ce poste est déjà occupé.');return;}const offerIndex=Number(document.querySelector(`[data-staff-offer="${role}"]:checked`)?.value||0),duration=Number(document.querySelector(`[data-staff-duration="${role}"]:checked`)?.value||8),offer=cfg.offers[offerIndex];if(!offer||!CONTRACT_LENGTHS.includes(duration))return;const [level,name,rating,weeklyCost]=offer;const upfront=weeklyCost;if(player().money<upfront){alert(`Fonds insuffisants. Il faut au minimum ${money(upfront)} pour couvrir une semaine de contrat.`);return;}player().staff[role]={role,name,level,rating,weeklyCost,totalWeeks:duration,remainingWeeks:duration,prepaid:1,signedSeason:state.season,signedWeek:state.week};player().money-=upfront;state.financeLedger ||= [];state.financeLedger.unshift({season:state.season,week:state.week,type:'Signature de contrat',amount:-upfront,reason:`${cfg.title} · ${name} · ${duration} semaines`});state.events ||= [];state.events.unshift({date:todayLabel(),text:`Signature : ${name} rejoint votre équipe comme ${cfg.title} pour ${duration} semaines.`});refresh();alert(`${name} rejoint votre équipe !
+Contrat : ${duration} semaines
+Salaire : ${money(weeklyCost)} par semaine.\n1re semaine payée maintenant.`);}
+async function endStaffContract(role){const cfg=STAFF_CATALOG[role],contract=player().staff?.[role];if(!contract)return;if(!await askConfirm(`Terminer le contrat de ${contract.name} ? Le contrat prendra fin immédiatement, sans remboursement.`))return;player().staff[role]=null;state.events.unshift({date:todayLabel(),text:`Fin de contrat : ${contract.name} quitte votre équipe.`});state.financeLedger.unshift({season:state.season,week:state.week,type:'Fin de contrat',amount:0,reason:`${cfg?.title||role} · ${contract.name}`});refresh();}
+function processStaffContracts(){const staff=player().staff||{};for(const [role,cfg] of Object.entries(STAFF_CATALOG)){const c=staff[role];if(!c||typeof c!=='object')continue;const due=c.prepaid>0?0:c.weeklyCost;if(player().money<due){c.suspended=true;state.events.unshift({date:todayLabel(),text:`Contrat de ${c.name} suspendu : solde insuffisant pour le salaire. Aucun effet cette semaine, la durée restante est conservée.`});continue;}c.suspended=false;player().money-=due;if(c.prepaid>0)c.prepaid--;c.remainingWeeks=Math.max(0,(c.remainingWeeks||1)-1);state.financeLedger.unshift({season:state.season,week:state.week,type:'Salaire équipe',amount:-due,reason:`${cfg.title} · ${c.name}`});if(role==='physio'){player().energy=clamp(player().energy+3,0,100);if(player().injury)player().injury.days=Math.max(0,player().injury.days-1);}else if(role==='fitness'){player().fatigueLoad=clamp((player().fatigueLoad||0)-4,0,100);player().energy=clamp(player().energy+2,0,100);}else if(role==='mental'){player().stress=clamp((player().stress||0)-4,0,100);player().confidence=clamp((player().confidence||50)+1,0,100);}else if(role==='nutrition'){player().energy=clamp(player().energy+2,0,100);}else if(role==='coach'){player().attrs.tactics=clamp((player().attrs.tactics||50)+.08*(c.rating||1),1,100);}if(c.remainingWeeks<=0){staff[role]=null;state.events.unshift({date:todayLabel(),text:`Le contrat de ${c.name} (${cfg.title}) est arrivé à son terme. Vous pouvez recruter un nouveau spécialiste.`});}}state.financeLedger=state.financeLedger.slice(0,100);}
+function restDays(days){const p=player();const d=Math.max(1,Number(days)||1);if(p.energy>=100&&(p.fatigueLoad||0)<=0){alert('Énergie déjà maximale et fatigue nulle.');return;}const energyGain=d===1?16:d*12;const fatigueDrop=d===1?12:d*13;p.energy=clamp(p.energy+energyGain,0,100);p.fatigueLoad=clamp((p.fatigueLoad||0)-fatigueDrop,0,100);p.stress=clamp((p.stress||20)-d*9,0,100);for(let i=0;i<d;i++){const weekBefore=state.week,seasonBefore=state.season;advanceWorldDay(state);if(state.week!==weekBefore||state.season!==seasonBefore){processSponsorPayment(state,weekBefore);processStaffContracts();}}refresh();alert(`${daysLabel(d)} de récupération appliqué${d>1?'s':''} (+${energyGain}% énergie).`);}
+function money(n){const v=Math.round(Number(n));return (Number.isFinite(v)?v:0).toLocaleString('fr-FR')+' €';}
+function label(k){return ({hard:'Dur',indoor:'Indoor',clay:'Terre battue',grass:'Gazon',serve:'Service',firstServe:'Première balle',secondServe:'Deuxième balle',forehand:'Coup droit',backhand:'Revers',volley:'Volée',smash:'Smash',return:'Retour',precision:'Précision',power:'Puissance',touch:'Toucher',net:'Jeu au filet',speed:'Vitesse',acceleration:'Accélération',endurance:'Endurance',explosiveness:'Explosivité',agility:'Agilité',recovery:'Récupération',durability:'Résistance',concentration:'Concentration',confidence:'Confiance',pressure:'Pression',mental:'Mental',consistency:'Régularité',tactics:'Tactique',stress:'Résistance au stress'})[k]||esc(k);}
+function exportSave(){if(!state)return;const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`world-tennis-career-V${SAVE_VERSION}-saison-${state.season}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);}
+/** Snapshot career localStorage keys (for tests / rollback checks). */
+function snapshotCareerKeys(){return snapshotKeys([storeKey,backupKey,previousKey,preImportKey,preImportStagingKey,preImportLegacyKey]);}
+function formatStorageKb(bytes){return `${Math.round((Number(bytes)||0)/1024)} Ko`;}
+function importProtectMessage(reason, extras={}){
+  const size=extras.bytes!=null?formatStorageKb(extras.bytes):null;
+  const used=formatStorageKb(estimateCareerStorageBytes());
+  const map={
+    'empty-career':'Import annulé : aucune carrière actuelle à protéger.',
+    'serialize':'Import annulé : impossible de sérialiser la carrière actuelle (données corrompues ou trop complexes). Votre carrière n’a pas été modifiée.',
+    'too-large':`Import annulé : la carrière actuelle est anormalement volumineuse (${size||'?'}). Exportez-la, puis libérez de l’espace avant de réessayer. Votre carrière n’a pas été modifiée.`,
+    'write':'Import annulé : écriture de la copie de restauration refusée (quota localStorage ou stockage indisponible). Espace estimé des clés carrière : '+used+'. Votre carrière n’a pas été modifiée.',
+    'staging':'Import annulé : impossible d’écrire la copie temporaire de restauration (quota ou stockage). Espace estimé : '+used+'. Votre carrière n’a pas été modifiée.',
+    'verify-mismatch':'Import annulé : la copie de restauration écrite est incomplète ou tronquée (vérification échouée). Votre carrière n’a pas été modifiée.',
+    'verify-json':'Import annulé : la copie de restauration est illisible après écriture. Votre carrière n’a pas été modifiée.',
+    'verify-invalid':'Import annulé : la copie de restauration n’a pas passé le contrôle d’intégrité. Votre carrière n’a pas été modifiée.',
+    'verify-identity':'Import annulé : la copie de restauration ne correspond pas à votre carrière actuelle. Votre carrière n’a pas été modifiée.',
+    'legacy-park':'Import annulé : impossible de préserver l’ancienne copie :preimport (quota). Aucune sauvegarde valide n’a été effacée. Votre carrière n’a pas été modifiée.',
+    'promote':'Import annulé : impossible de finaliser la copie :preimport après vérification. Votre carrière n’a pas été modifiée.',
+    'unavailable':'Import annulé : localStorage inaccessible. Votre carrière n’a pas été modifiée.'
+  };
+  return map[reason]||(`Import annulé : impossible de sécuriser une copie de restauration (${reason||'inconnu'}). Votre carrière n’a pas été modifiée.`);
+}
+function savePreImportSnapshot(career){
+  return protectCareer(career).ok;
+}
+/**
+ * Remplace la carrière en cours, ou ne change rien.
+ * Toute la validation précède la première écriture. Ensuite chaque écriture est relue ; au moindre
+ * échec les clés reprennent leur valeur exacte d'avant, et une coupure est rattrapée au prochain
+ * lancement grâce au journal.
+ */
+function replaceCareer(data,{protect}){
+  const memory=[state,match,currentOpponent,currentTournament];
+  let keysBefore=null;
+  try{
+    const next=prepareCareer(structuredClone(data));
+    if(hasConflict()) throw Error('Import annulé : cette carrière a été modifiée dans un autre onglet. Rechargez la page avant de réessayer.');
+    // Un horodatage venu d'un fichier ne doit jamais masquer les sauvegardes suivantes.
+    next.saveUpdatedAt=0;
+    const before=snapshotKeys();
+    keysBefore=before;
+    let protectedRaw=null;
+    if(protect&&state){
+      const guard=protectCareer(state);
+      if(!guard.ok) throw Error(importProtectMessage(guard.reason,guard));
+      protectedRaw=guard.raw;
+    }
+    if(!openJournal().ok) throw Error('Quota localStorage — import annulé, carrière actuelle conservée.');
+    [state,match]=[next,next.liveMatch||null];
+    currentOpponent=next.liveOpponentId?next.opponents.find(o=>o.id===next.liveOpponentId)||null:null;
+    currentTournament=next.liveTournamentId?next.tournaments.find(t=>t.id===next.liveTournamentId)||null:null;
+    next.liveMatch=match;next.liveOpponentId=currentOpponent?.id||null;next.liveTournamentId=currentTournament?.id||null;next.version=SAVE_VERSION;
+    const saved=commitSave(next);
+    if(saved.status!=='primary') throw Error('Quota localStorage — import annulé, carrière actuelle conservée.');
+    if(!saved.backup) throw Error('Quota localStorage — import annulé : pas assez de place pour la copie de secours. Carrière actuelle conservée.');
+    if(protectedRaw!==null&&localStorage.getItem(preImportKey)!==protectedRaw) throw Error('Import annulé : copie de restauration corrompue.');
+    // Restauration : la carrière remplacée doit rester récupérable dans :previous.
+    if(!protect&&memory[0]&&saved.droppedPrevious) throw Error('Quota localStorage — restauration annulée, carrière actuelle conservée.');
+    if(localStorage.getItem(storeKey)!==saved.raw) throw Error('Import annulé : la sauvegarde écrite ne correspond pas.');
+    if(!closeJournal()) throw Error('Import annulé : écriture impossible à finaliser.');
+    saveStatus='primary';
+    return {ok:true};
+  }catch(error){
+    [state,match,currentOpponent,currentTournament]=memory;
+    let reason=String(error?.message||error);
+    if(keysBefore){
+      const incomplete=rollbackKeys(keysBefore);
+      openSave(); // Réaligne le suivi des versions sur ce qui est réellement stocké.
+      if(incomplete.length) reason+=' Attention : une copie n’a pas pu être remise en place ; exportez votre carrière maintenant.';
+    }
+    return {ok:false, reason, keysBefore};
+  }
+}
+/** Apply an already-parsed save object (shared by importSave + tests). */
+function applyImportedCareer(parsed,{reload=true}={}){
+  const result=replaceCareer(parsed,{protect:true});
+  if(result.ok&&reload) location.reload();
+  return result;
+}
+function importSave(e){
+  const f=e.target.files?.[0];if(!f)return;
+  if(f.size>8_000_000){alert('Fichier trop volumineux (max 8 Mo).');e.target.value='';return;}
+  const r=new FileReader();
+  r.onload=()=>{
+    let parsed;
+    try{parsed=decodeSave(r.result);}catch{alert('Fichier de sauvegarde invalide ou incomplet. Votre carrière actuelle n’a pas été modifiée.');e.target.value='';return;}
+    const result=applyImportedCareer(parsed,{reload:true});
+    if(!result.ok){
+      console.error(result.reason);
+      const protect=/Import annulé|copie de restauration|Quota localStorage/i.test(String(result.reason||''));
+      alert(protect
+        ? String(result.reason)
+        : 'Fichier de sauvegarde invalide ou incomplet. Votre carrière actuelle n’a pas été modifiée.');
+    }
+    e.target.value='';
+  };
+  r.onerror=()=>{alert('Lecture du fichier impossible. Votre carrière actuelle n’a pas été modifiée.');e.target.value='';};
+  r.readAsText(f);
+}
+/** Nouvelle carrière — deletes all career keys only after confirmation. */
+async function requestNewCareer({reload=true, confirmed}={}){
+  if(confirmed===false) return {ok:false, cancelled:true};
+  if(confirmed!==true){
+    if(!await askConfirm('Créer une nouvelle carrière ? Exportez votre carrière actuelle avant de continuer.')){
+      return {ok:false, cancelled:true};
+    }
+  }
+  state=null;
+  const cleared=clearAllCareerKeys();
+  if(!cleared.ok){
+    alert('Impossible d’effacer complètement l’ancienne carrière (stockage). Des données locales peuvent rester. Réessayez ou videz les données du site.');
+    return {ok:false, reason:'delete-failed', failed:cleared.failed};
+  }
+  if(reload) location.reload();
+  return {ok:true};
+}
+/** Restore the career saved before the last import (:preimport, else legacy). */
+function restorePreImportCareer({reload=true}={}){
+  const found=readPreImport();
+  if(!found){alert('Aucune carrière précédente à restaurer.');return {ok:false,reason:'empty'};}
+  const result=replaceCareer(found.parsed,{protect:false});
+  if(!result.ok){alert('Impossible de restaurer la carrière précédente. '+result.reason);return {ok:false,reason:result.reason};}
+  if(reload) location.reload();
+  return {ok:true, key:found.key};
+}
+try{
+  init();
+  booting=false;
+  if(!bootFailure){
+    persist();
+    // Import interrompu : la carrière d'origine est réécrite en place, le journal peut partir.
+    if(openedSave?.interruptedImport&&saveStatus==='primary'){closeJournal();showToast('Un import interrompu a été annulé : votre carrière est intacte.',5000);}
+    else if(openedSave?.skipped) alert('Votre sauvegarde principale était illisible. Le jeu a repris la copie valide la plus récente.');
+    document.documentElement.dataset.wtcReady='1';
+  }
+}catch(error){
+  // Plus aucune écriture à partir d'ici : les copies restent telles quelles pour l'écran de secours.
+  console.error('Démarrage impossible',error);
+  bootFailure={reason:'startup',error};
+  showRescue(bootFailure);
+}
+
+// Persist unfinished match / career when the tab is backgrounded or closed (iOS Safari / PWA).
+function persistOnBackground(){ try{ if(state&&saveStatus!=='conflict') persist(); }catch{} }
+document.addEventListener('visibilitychange',()=>{ if(document.hidden) persistOnBackground(); });
+window.addEventListener('pagehide', persistOnBackground);
+window.addEventListener('freeze', persistOnBackground);
+// Un autre onglet a sauvegardé : on prévient tout de suite, sans attendre la prochaine action.
+window.addEventListener('storage',e=>{if(!state||bootFailure||(e.key!==null&&!String(e.key).startsWith(storeKey)))return;if(noteExternalChange(e))reportSave({status:'conflict'});});
+
+/** Test-only surface for Node e2e (DOM shim). Not used by the live UI. */
+export const __testApi = {
+  get state(){ return state; },
+  set state(v){ state = v; },
+  get match(){ return match; },
+  set match(v){ match = v; },
+  get currentOpponent(){ return currentOpponent; },
+  set currentOpponent(v){ currentOpponent = v; },
+  get currentTournament(){ return currentTournament; },
+  set currentTournament(v){ currentTournament = v; },
+  player, persist, completeMatch, finishMatch, settleFinishedMatchIfNeeded,
+  applyImportedCareer, restorePreImportCareer, savePreImportSnapshot,
+  requestNewCareer, clearAllCareerKeys, snapshotCareerKeys, readPreImportRaw: readPreImport,
+  navigate, advanceWeek, refresh, enterTournament, renderView, get saveStatus(){ return saveStatus; }, get bootFailure(){ return bootFailure; },
+  startNextTournamentMatch, tournamentAwaitingNextMatch, importProtectMessage, estimateCareerStorageBytes,
+  clearAutoPoint, stopPointAnimation,
+  get notices(){ return notices; },
+  showNotice, SAVE_VERSION, storeKey, backupKey, previousKey, preImportKey, preImportStagingKey, preImportLegacyKey, importJournalKey
+};
