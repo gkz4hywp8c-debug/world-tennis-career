@@ -24,7 +24,7 @@ export const SELECTIVE_POINTS = {
 export const ENTRY_LIMITS = {'WTT Futures 15': 120, 'WTT Futures 25': 80, 'WTT Contender 50': 50, 'WTT Contender 75': 35, 'WTT Contender 100': 20};
 
 export const NEW_RULES = {
-  draw: 1,                                    // 6A : tableaux selon le classement et la catégorie
+  draw: 2,                                    // 6A : tableaux selon le classement et la catégorie, version un peu relevée
   entry: ENTRY_LIMITS,                        // 6B : accès aux petits tournois
   cost: [[60, 20], [70, 28], [80, 45], [85, 70], [90, 110], [95, 200], [Infinity, 400]], // 6C : XP par point, sous chaque niveau
   training: true, decline: true,              // 6C : entraînement dégressif, déclin dès 30 ans
