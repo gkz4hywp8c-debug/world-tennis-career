@@ -43,3 +43,5 @@ Deux éléments ajoutés pendant l'exploration (264 carrières de 10 saisons) :
 Constats : S + 3B et S + 3D échouent. Les combinaisons avec R passent les critères 1, 2, 3 et 5, sauf deux. **Aucune ne passe le critère 4.** Les critères ne changent pas.
 
 Confirmation (graines 101 à 105, 30 saisons, 8 profils, 240 carrières) : A, S+3B, S+3B+R+L, S+3E+R, S+3E+R+L, S+3E+R2+L.
+
+**Correction apportée après la confirmation :** « sauf deux » est inexact. En exploration, quatre combinaisons avec R échouent à l'un des critères 1, 2, 3 ou 5 : A+3D+R+L (critère 1), S+FM+R2+L (critère 2), S+FM+R2 et S+3E+R2 (critère 3). Aucune n'était finaliste.
