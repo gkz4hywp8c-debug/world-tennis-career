@@ -555,12 +555,14 @@ export function finishMatchSafely(player, opponent, match, tactics={}, maxPoints
 
 
 /** Prize from event pool by finishing round; qualifying pays a tiny share. */
+/** Part de la dotation versée à chaque match du WTT 1000 : [défaite, victoire], par joueurs en lice. */
+const WTT_1000_SHARES = {96:[0.0025,0.004], 64:[0.0025,0.004], 32:[0.0025,0.005], 16:[0.005,0.0085], 8:[0.0105,0.016], 4:[0.021,0.03], 2:[0.031,0.1165]};
 export function matchPrizeMoney(tournament, {win=false, roundReached=32, qualifying=false}={}) {
   const pool = Math.max(0, Number(tournament?.prize) || 500);
   if (qualifying) return Math.round(pool * (win ? 0.0012 : 0.00035));
   const round = Math.max(1, Number(roundReached) || 32);
-  // WTT 1000 (96 joueurs) : montants fixes conservés. Les Contender suivent les pourcentages par tour ci-dessous.
-  if (tournament?.drawSize === 96 && !(win && round <= 2)) return Math.round(pool * (win ? 0.004 : 0.0025));
+  // WTT 1000 (96 joueurs) : barème propre, entre celui du WTT 500 et celui des Majeurs à chaque tour.
+  if (tournament?.drawSize === 96 && WTT_1000_SHARES[round]) return Math.round(pool * WTT_1000_SHARES[round][win ? 1 : 0]);
   // Loss payout by round reached (players left in the draw).
   const elimShare = ({2:0.08,4:0.045,8:0.025,16:0.014,32:0.008,64:0.0045,128:0.0025})[round] ?? 0.0025;
   if (!win) return Math.round(pool * elimShare);

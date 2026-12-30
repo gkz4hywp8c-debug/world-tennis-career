@@ -17,11 +17,13 @@ const PRIMES = {
   'WTT Contender 100': [[48, 275, 440], [32, 880, 1100], [16, 1540, 1870], [8, 2750, 3300], [4, 4950, 6050], [2, 8800, 17600]],
   'WTT 250': [[32, 5200, 6500], [16, 9100, 11050], [8, 16250, 19500], [4, 29250, 35750], [2, 52000, 104000]],
   'WTT 500': [[64, 7200, 8800], [32, 12800, 16000], [16, 22400, 27200], [8, 40000, 48000], [4, 72000, 88000], [2, 128000, 256000]],
-  'WTT 1000': [[96, 13750, 22000], [64, 13750, 22000], [32, 13750, 22000], [16, 13750, 22000], [8, 13750, 22000], [4, 13750, 22000], [2, 13750, 880000]],
+  'WTT 1000': [[96, 13750, 22000], [64, 13750, 22000], [32, 13750, 27500], [16, 27500, 46750], [8, 57750, 88000], [4, 115500, 165000], [2, 170500, 640750]],
   Majeur: [[128, 25000, 35000], [64, 45000, 55000], [32, 80000, 100000], [16, 140000, 170000], [8, 250000, 300000], [4, 450000, 550000], [2, 800000, 1600000]],
   'WTT Finals': [[8, 112500, 135000], [4, 202500, 247500], [2, 360000, 720000]]
 };
 const CONTENDER = Object.keys(PRIMES).filter(l => /Contender/.test(l));
+/** Gains cumulés du WTT 1000 validés le 30 décembre 2026 : défaite à chaque tour, puis titre. */
+const WTT_1000 = {normal: [13750, 35750, 57750, 99000, 176000, 321750, 541750, 1012000], exempt: [13750, 35750, 77000, 154000, 299750, 519750, 990000]};
 const pay = (engine, level, round, win) => engine.matchPrizeMoney(byLevel(level), {win, roundReached: round});
 /** Total touché par un joueur entré au 1er tour et battu au tour n° `lost` (ou titré si `lost` dépasse la finale). */
 const total = (level, lost) => PRIMES[level].reduce((sum, [, loss, win], i) => sum + (i < lost ? win : i === lost ? loss : 0), 0);
@@ -49,16 +51,27 @@ for (const level in PRIMES) test(`Primes — ${level} : montant de chaque tour, 
   for (const [round, loss, win] of PRIMES[level]) assert.deepEqual([pay(E, level, round, false), pay(E, level, round, true)], [loss, win], `tour ${round}`);
 });
 
-test('Primes — tout le calendrier : pourcentages d’origine inchangés, WTT 1000 au montant fixe d’avant', async () => {
+test('Primes — tout le calendrier : pourcentages d’origine inchangés, seul le barème du WTT 1000 diffère', async () => {
   const old = await beforeLot2();
   const changed = new Set();
   for (const t of E.TOURNAMENTS) for (let r = t.drawSize; r >= 2; r = E.nextRound(r)) for (const win of [true, false]) for (const qualifying of [true, false]) {
     const [a, b] = [old, E].map(e => e.matchPrizeMoney(t, {win, qualifying, roundReached: r}));
-    // Tours 64, 32, 16... du WTT 1000 : l'ancien tableau (96, 48, 24...) y versait le montant fixe de 0,25 ou 0,4 %.
-    const before = t.drawSize === 96 && !qualifying && !(win && r === 2) ? Math.round(t.prize * (win ? .004 : .0025)) : a;
-    if (before !== b) changed.add(t.level);
+    // Ancienne référence du WTT 1000 : 0,25 % en défaite, 0,4 % en victoire, 16 % pour le titre. Remplacée à partir du 3e tour gagné.
+    const fixed = t.drawSize === 96 && !qualifying && !(win && r === 2) ? Math.round(t.prize * (win ? .004 : .0025)) : a;
+    if (fixed !== b) changed.add(`${t.level} ${r} ${win ? 'victoire' : 'défaite'}`);
   }
-  assert.deepEqual([...changed], []);
+  assert.deepEqual([...changed].sort(), ['16 défaite', '16 victoire', '2 défaite', '2 victoire', '32 victoire', '4 défaite', '4 victoire', '8 défaite', '8 victoire'].map(x => `WTT 1000 ${x}`).sort());
+});
+
+test('Primes — WTT 1000 : montants validés, sans et avec exemption, au-dessus du WTT 500 et sous les Majeurs', () => {
+  assert.deepEqual(WTT_1000.normal.map((_, i) => total('WTT 1000', i)), WTT_1000.normal);
+  assert.deepEqual(WTT_1000.exempt.map((_, i) => total('WTT 1000', i + 1) - PRIMES['WTT 1000'][0][2]), WTT_1000.exempt);
+  const five = PRIMES['WTT 500'].map((_, i) => total('WTT 500', i)).concat(total('WTT 500', 6)), major = Array.from({length: 8}, (_, i) => total('Majeur', i));
+  for (let k = 1; k <= 7; k++) { // k = 1 : titre, 2 : finale, 3 : demi-finale...
+    assert.ok(WTT_1000.normal.at(-k) > five.at(-k)); assert.ok(WTT_1000.normal.at(-k) < major.at(-k));
+    if (k <= 5) assert.ok(WTT_1000.exempt.at(-k) > five.at(-k), `exempté, stade ${k}`);
+  }
+  for (let wins = 0; wins <= 6; wins++) { assert.ok(WTT_1000.normal[wins] > five[wins], `${wins} victoires`); assert.ok(WTT_1000.exempt[wins] > five[wins], `exempté, ${wins} victoires`); }
 });
 
 test('Primes — cohérence : toujours plus à chaque tour, et davantage dans la catégorie supérieure', () => {
@@ -86,13 +99,29 @@ for (const level of Object.keys(PRIMES).filter(l => l !== 'WTT Finals')) test(`P
   for (const k of ['money', 'prize', 'history', 'ledger']) assert.equal(end[k] - start[k], total(level, PRIMES[level].length), `titre, ${k}`);
 });
 
-test('Primes — tête de série exemptée : aucune prime pour le tour non joué', async () => {
-  for (const win of [false, true]) {
-    const tab = await open(ready('WTT Contender 50', {rank: 60})); enter(tab, 'WTT Contender 50');
-    assert.equal(tab.api.state.activeTournament.bye, true);
-    const before = purse(tab); settle(tab, win);
-    assert.equal(purse(tab).money - before.money, win ? 540 : 432);
+for (const [level, rank, lvl] of [['WTT Contender 50', 60, 55], ['WTT Contender 75', 60, 55], ['WTT Contender 100', 60, 55], ['WTT 1000', 5, 84]]) test(`Primes — ${level} avec exemption : ni prime ni victoire pour le tour non joué, puis bon montant à chaque tour`, async () => {
+  const tab = await open(ready(level, {rank, lvl})), before = purse(tab), wins = tab.api.state.player.stats.wins, points = tab.api.state.player.pointHistory.length;
+  enter(tab, level);
+  const a = tab.api.state.activeTournament, p = tab.api.state.player;
+  assert.equal(a.bye, true); assert.equal(a.round, PRIMES[level][1][0]);
+  // L'exemption n'est pas une victoire : aucun match, aucun gain, aucun point.
+  assert.equal(a.roundsWon || 0, 0); assert.equal(p.stats.wins, wins); assert.equal(p.pointHistory.length, points);
+  for (const k of ['prize', 'history', 'ledger', 'played']) assert.equal(purse(tab)[k], before[k], k);
+  const start = purse(tab), skipped = PRIMES[level][0][2];
+  for (let i = 1; i < PRIMES[level].length; i++) {
+    assert.equal(tab.api.state.activeTournament.round, PRIMES[level][i][0]);
+    tab.api.persist();
+    const loser = await reopen(tab); settle(loser, false);
+    const back = await reopen(loser), after = purse(back), expected = total(level, i) - skipped;
+    if (level === 'WTT 1000') assert.equal(expected, WTT_1000.exempt[i - 1]);
+    for (const k of ['money', 'prize', 'history', 'ledger']) assert.equal(after[k] - start[k], expected, `défaite au tour ${i + 1}, ${k}`);
+    assert.equal(back.api.state.player.stats.wins - wins, i - 1, 'victoires réellement jouées');
+    if (i === 1) assert.equal(back.api.state.player.pointHistory.at(-1).points, E.racePointsForFinish(byLevel(level), {won: false, roundReached: PRIMES[level][0][0]}), 'points du 1er tour');
+    tab.focus(); finish(tab, true);
+    if (tab.api.state.activeTournament) assert.equal(next(tab).ok, true);
   }
+  assert.equal(purse(tab).money - start.money, total(level, PRIMES[level].length) - skipped, 'titre');
+  assert.equal(tab.api.state.player.stats.wins - wins, PRIMES[level].length - 1); assert.equal(tab.api.state.player.stats.titles, 1);
 });
 
 test('Primes — abandon et repos confirmé : gains déjà versés gardés, rien de plus, même après rechargement', async () => {
@@ -134,6 +163,34 @@ test('Versement unique — application fermée entre la fin du match et le verse
   next(back); settle(back, true); assert.equal(purse(back).money - start.money, 288 + 720, 'le match suivant est payé normalement');
 });
 
+test('Versement unique — WTT 1000 : quart et finale payés une seule fois, malgré rappels, drapeau perdu et rechargements', async () => {
+  let tab = await inDraw('WTT 1000'); const start = purse(tab);
+  for (let i = 0; i < 7; i++) {
+    tab.focus(); settle(tab, true);
+    const paid = total('WTT 1000', 7) - PRIMES['WTT 1000'].slice(i + 1).reduce((n, x) => n + x[2], 0);
+    if (i === 4 || i === 6) for (let again = 0; again < 2; again++) {
+      tab.api.completeMatch(); tab.api.match.resultSettled = false; tab.api.persist(); tab = await reopen(tab); tab.api.settleFinishedMatchIfNeeded(); tab.api.navigate('match'); tab.stop();
+      assert.equal(purse(tab).money - start.money, paid, `match ${i + 1}`); assert.equal(purse(tab).played - start.played, i + 1);
+    }
+    tab.document.querySelector('.result-continue').click(); tab.stop();
+    if (tab.api.state.activeTournament) next(tab);
+  }
+  assert.equal(purse(tab).money - start.money, 1012000); assert.equal(tab.api.state.player.stats.titles, 1);
+});
+
+test('Anciennes carrières — WTT 1000 en cours : primes déjà touchées gardées, seul le match suivant suit le nouveau barème', async () => {
+  let tab = await inDraw('WTT 1000');
+  for (let i = 0; i < 4; i++) { tab.focus(); finish(tab, true); next(tab); }
+  // Sauvegarde telle que l'aurait laissée l'ancien barème : quatre victoires à 22 000 €.
+  const s = tab.api.state, too = s.player.history.slice(0, 4).reduce((n, h) => n + h.prize - 22000, 0);
+  s.player.history.slice(0, 4).forEach(h => { h.prize = 22000; }); s.financeLedger.filter(l => l.type === 'Prime de match').slice(0, 4).forEach(l => { l.amount = 22000; });
+  s.player.money -= too; s.player.stats.prizeMoney -= too; tab.api.persist();
+  const saved = purse(tab), opponent = tab.api.currentOpponent.id; tab = await reopen(tab);
+  assert.deepEqual(purse(tab), saved); assert.equal(tab.api.currentOpponent.id, opponent); assert.equal(tab.api.state.activeTournament.round, 8);
+  settle(tab, false); assert.equal(purse(tab).money - saved.money, 57750);
+  assert.deepEqual(tab.api.state.player.history.slice(0, 5).map(h => h.prize), [57750, 22000, 22000, 22000, 22000]);
+});
+
 test('Anciennes carrières — revenus déjà enregistrés inchangés ; seuls les matchs suivants suivent les nouveaux montants', async () => {
   const s = career('Ancienne', 'primes');
   at(s, 1, byLevel('WTT Contender 50').week + 3); s.player.money = 43210; s.player.stats.prizeMoney = 9720;
@@ -148,16 +205,16 @@ test('Anciennes carrières — revenus déjà enregistrés inchangés ; seuls le
   tab = await reopen(tab); assert.equal(incomes(tab.api.state), wanted);
 });
 
-test('Neutralité — à tirage égal, un match Contender ne change que l’argent : points, statistiques, forme et chances identiques', async () => {
+test('Neutralité — à tirage égal, un match Contender ou WTT 1000 ne change que l’argent : points, statistiques, forme et chances identiques', async () => {
   const old = await beforeLot2();
   const strip = x => JSON.parse(JSON.stringify(x, (k, v) => ['money', 'prizeMoney', 'prize', 'date', 'id', 'startedAt', 'createdAt'].includes(k) ? undefined : v));
-  for (const level of CONTENDER) for (const [round] of PRIMES[level]) for (const winner of [0, 1]) {
+  for (const level of [...CONTENDER, 'WTT 1000']) for (const [round] of PRIMES[level]) for (const winner of [0, 1]) {
     const run = engine => constant(.4, () => {
       const p = engine.makePlayer({}), o = engine.makeOpponent(400), t = {...byLevel(level), points: 0, dayIndex: 70, roundReached: round, opponentRanking: o.ranking};
       const m = engine.createMatch(p, o, t.surface, 3), chance = engine.winChance(p, o, m);
       m.finished = true; m.winner = winner; m.pointTotals = [60, 50];
       const r = engine.applyMatchResult(p, o, m, t);
-      const pts = engine.racePointsForFinish(byLevel('WTT Futures 25'), {won: !winner, roundReached: 16});
+      const pts = engine.racePointsForFinish(byLevel('WTT 1000'), {won: !winner, roundReached: 16});
       return strip({p, o, r, chance, pts});
     });
     assert.deepEqual(run(E), run(old));

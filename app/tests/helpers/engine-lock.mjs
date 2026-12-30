@@ -128,6 +128,12 @@ export const LOT2 = [
   ["Primes",
     "  // WTT 1000 (96 joueurs) : montants fixes conservés. Les Contender suivent les pourcentages par tour ci-dessous.\n  if (tournament?.drawSize === 96 && !(win",
     "  // Tableaux de 48 et 96 : primes d'avant la correction des tours, en attendant la validation économique.\n  if ([48,96].includes(tournament?.drawSize) && !(win"],
+  ["Primes WTT 1000",
+    "  // WTT 1000 (96 joueurs) : barème propre, entre celui du WTT 500 et celui des Majeurs à chaque tour.\n  if (tournament?.drawSize === 96 && WTT_1000_SHARES[round]) return Math.round(pool * WTT_1000_SHARES[round][win ? 1 : 0]);\n",
+    "  // WTT 1000 (96 joueurs) : montants fixes conservés. Les Contender suivent les pourcentages par tour ci-dessous.\n  if (tournament?.drawSize === 96 && !(win && round <= 2)) return Math.round(pool * (win ? 0.004 : 0.0025));\n"],
+  ["Primes WTT 1000",
+    "/** Part de la dotation versée à chaque match du WTT 1000 : [défaite, victoire], par joueurs en lice. */\nconst WTT_1000_SHARES = {96:[0.0025,0.004], 64:[0.0025,0.004], 32:[0.0025,0.005], 16:[0.005,0.0085], 8:[0.0105,0.016], 4:[0.021,0.03], 2:[0.031,0.1165]};\nexport function matchPrizeMoney(",
+    "export function matchPrizeMoney("],
   // fin lot 2
 ];
 
