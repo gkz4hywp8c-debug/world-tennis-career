@@ -8,6 +8,7 @@ for c,P in sorted(R.items()):
     print('\n'+c)
     for l in('65','85'):
         for autre in([l+'p','65m'] if l=='65' else [l+'p']):
+            if autre not in P: continue
             gs=sorted(P[l]); N=len(P[l][gs[0]])
             # écart moyen par carrière S3..fin : rang(autre) - rang(grands) ; négatif = l'autre est mieux classé
             e=[st.mean(P[autre][g][s]['rang']-P[l][g][s]['rang'] for s in range(2,N)) for g in gs]

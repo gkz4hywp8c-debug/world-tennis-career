@@ -17,6 +17,7 @@ const S = {
   N1: c => { c.night = .8; }, T: c => { for (const l of ['WTT Futures 15', 'WTT Futures 25']) c.points[l] = Object.fromEntries(Object.entries(c.points[l]).map(([k, v]) => [k, Math.max(1, Math.round(v * .85))])); },
   C4: reduit(.4), D2: c => { c.points['WTT 250'] = {1: 300, 2: 210, 4: 145, 8: 85, 16: 28, 32: 6}; c.points['WTT 500'] = {1: 560, 2: 380, 4: 245, 8: 140, 16: 52, 32: 14, 64: 4}; },
   X: c => { Object.assign(c.entry, {'WTT Futures 15': 160, 'WTT Futures 25': 110}); },
+  Y: c => { c.entry['WTT 250'] = 25; },
   P: c => { c.staff = .7; }, P5: c => { c.staff = .5; }
 };
 export const ajuster = (conf, nom) => { conf.points = structuredClone(conf.points); conf.entry = {...conf.entry}; for (const x of nom.split('+').slice(1)) { if (!S[x]) throw Error(x); S[x](conf); } };

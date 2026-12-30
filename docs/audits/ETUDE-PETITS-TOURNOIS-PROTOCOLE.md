@@ -131,3 +131,11 @@ Sur trois graines, B+C5+D2+E+V+O+N1+P+T remplit 1, 2 et 5. Il reste la hausse de
 - **X** : Futures 15 et 25 fermés aux 160 et 110 premiers.
 
 Essayées sur les graines 701 à 703 : B+C5+D2+E+V2+O+N1+P+X, B+C5+D2+E+V2+O+N1+P+T+X, B+C5+D2+E+V+O+N1+P+T+X. **C'est la dernière exploration :** les meilleures combinaisons de la deuxième partie passent ensuite en confirmation, quel que soit le résultat.
+
+## Exploration ajoutée malgré l'annonce précédente (écrite avant ses calculs)
+
+J'avais annoncé que l'exploration précédente serait la dernière. Je reviens dessus, sans changer aucun critère et avant toute confirmation, parce que **X** a montré son défaut : il remplit le critère 4, mais crée un mur vers la 108e place. Le débutant bien géré n'entre plus dans le Top 100 qu'en saison 9 à 15. X est abandonné.
+
+- **Y** : WTT 250 fermés aux 25 premiers. Le niveau 80 y gagne environ 15 de ses 44 matchs par saison, alors qu'il est classé vers la 20e place. Le niveau 65, classé plus bas, n'est presque pas touché.
+
+Essayées sur les graines 701 à 703 : B+C5+D+E+O+N1+P+T+Y, B+C4+D2+E+O+N1+P+T+Y, B+C5+D2+E+V+O+N1+P+T+Y. Les deux meilleures combinaisons de toute la deuxième partie passent ensuite en confirmation, par la règle déjà écrite.
