@@ -33,3 +33,13 @@ Profils : débutant (48) avisé, débutant intensif, débutant intensif parti de
 5. **Circuit** : au moins 6 joueurs sur 10 conservés en moyenne dans le top 10 d'une saison à l'autre ; lien niveau/rang des adversaires d'au moins 0,90.
 
 Une combinaison est satisfaisante seulement si elle remplit les cinq critères. Sinon, aucune recommandation d'application n'est faite.
+
+## Ajout après l'exploration, avant la confirmation
+
+Deux éléments ajoutés pendant l'exploration (264 carrières de 10 saisons) :
+- **3E** : F + M + fatigue de l'adversaire adoucie (départ à 92, 6 de moins par tour ; Q part de 85 et retire 8).
+- **R2** : tableaux réalistes un peu plus relevés.
+
+Constats : S + 3B et S + 3D échouent. Les combinaisons avec R passent les critères 1, 2, 3 et 5, sauf deux. **Aucune ne passe le critère 4.** Les critères ne changent pas.
+
+Confirmation (graines 101 à 105, 30 saisons, 8 profils, 240 carrières) : A, S+3B, S+3B+R+L, S+3E+R, S+3E+R+L, S+3E+R2+L.
