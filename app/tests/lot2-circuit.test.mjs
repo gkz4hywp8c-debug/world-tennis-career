@@ -95,6 +95,8 @@ test('B03 — les 500 adversaires d’origine évoluent exactement comme avant ;
   const {beforeLot2} = await import('./helpers/engine-lock.mjs'), old = await beforeLot2();
   const run = refresh => seeded(3, () => { const s = career('A', 'a'); s.season = 2; s.dayIndex = 364; refresh(s); return s.opponents; });
   const now = run(E.refreshOpponentPoolForNewSeason), was = run(old.refreshOpponentPoolForNewSeason), kept = l => l.filter(o => /^opp-\d+$/.test(o.id));
+  // Lot 10 : seules notes ajoutées, celles des saisons finies dans le Top 10. Tout le reste est comparé sans exception.
+  for (const o of kept(now)) { const was10 = o.career.topTen !== undefined; assert.deepEqual([was10, o.career.topTen, o.career.best], was10 ? [true, 1, o.ranking] : [false, undefined, undefined]); assert.equal(was10, o.ranking <= 10); delete o.career.topTen; delete o.career.best; }
   assert.deepEqual(kept(now), kept(was)); assert.ok(kept(now).length < 500);
   assert.ok(now.every(o => /^opp-\d+$/.test(o.id) ? o.career.potential === undefined : o.career.potential >= 44 && o.career.potential <= 94));
   assert.deepEqual(now.map(o => [o.id, o.age]), was.map(o => [o.id, o.age]), 'mêmes départs, mêmes âges');
