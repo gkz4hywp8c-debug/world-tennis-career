@@ -123,3 +123,11 @@ Aucune combinaison ne remplit les cinq critères sur deux graines. X+O+N1+P+T re
 - **V** entier au lieu de V2.
 
 Essayées avec trois graines (701 à 703) : B+C4+D2+E+V+O+N1+P+T, B+C5+D2+E+V+O+N1+P+T, B+C4+D2+E+V2+O+N1+P+T.
+
+## Dernière exploration (écrite après lecture de la précédente, avant ses calculs)
+
+Sur trois graines, B+C5+D2+E+V+O+N1+P+T remplit 1, 2 et 5. Il reste la hausse des victoires du niveau 80 (35 %) et l'avantage des petits tournois du niveau 65 en saison 5. Hypothèse : les Futures 25, ouverts jusqu'à la 80e place, gonflent ces deux résultats.
+
+- **X** : Futures 15 et 25 fermés aux 160 et 110 premiers.
+
+Essayées sur les graines 701 à 703 : B+C5+D2+E+V2+O+N1+P+X, B+C5+D2+E+V2+O+N1+P+T+X, B+C5+D2+E+V+O+N1+P+T+X. **C'est la dernière exploration :** les meilleures combinaisons de la deuxième partie passent ensuite en confirmation, quel que soit le résultat.
