@@ -6,12 +6,13 @@ const on = (names = Object.keys(NEW_RULES)) => { off(); for (const n of [].conca
 function off() { for (const k in E.rules) delete E.rules[k]; }
 const world = (seed = 1) => { const s = seeded(seed, () => career('A', 'a')); Object.assign(s, {week: 1, dayIndex: 0, dayOfYear: 1}); return s; };
 const open = async state => { const {api, stop} = await openTab(makeStorage({quotaBytes: 5e7, seed: {'wtc-v60-career': encodeSave(state)}})); tabs.push(stop); return api; }, tabs = [];
+sportRules.active = false; sportRules.existing = true; // chaque test choisit ses règles
 afterEach(() => { sportRules.active = false; globalThis.NEW_RULES_ON = false; off(); while (tabs.length) tabs.pop()(); });
 
-test('Livré éteint : aucune règle, rien d’écrit dans la carrière', async () => {
-  assert.match(readFileSync(new URL('../src/rules.js', import.meta.url), 'utf8'), /sportRules = \{active: false\}/);
-  const api = await open(world()); for (let w = 0; w < 3; w++) api.advanceWeek();
-  assert.deepEqual(api.rules, {}); for (const k of ['rulesSeason', 'rulesAnnounced', 'weeklyCareKey', 'weeklyPressKey']) assert.ok(!(k in api.state), k);
+test('Livré : une carrière existante garde ses règles, même après une saison, et rien n’y est écrit', async () => {
+  delete globalThis.NEW_RULES_ON; assert.match(readFileSync(new URL('../src/rules.js', import.meta.url), 'utf8'), /sportRules = \{active: true, existing: false\}/);
+  const api = await open(world()); for (let w = 0; w < 56; w++) api.advanceWeek();
+  assert.ok(api.state.season >= 2); assert.deepEqual(api.rules, {}); for (const k of ['rulesSeason', 'rulesAnnounced', 'weeklyCareKey', 'weeklyPressKey']) assert.ok(!(k in api.state), k);
 });
 
 test('Éteint : tableaux, matchs, saison et classement identiques au moteur d’avant, hasard compris', async () => {
@@ -41,10 +42,11 @@ test('6A — une invitation ne transforme pas le joueur en tête de série', () 
   assert.ok(first.some(r => r <= 60), 'une tête de série ne rencontre jamais une autre tête de série au 1er tour : ' + first);
 });
 
-test('6B — chaque rang garde au moins 34 semaines de tournoi par saison ; petits tournois fermés aux mieux classés', async () => {
+// Lot 13 : les WTT 250 sont fermés aux 24 premiers, il leur reste 26 semaines pour 19 résultats comptés.
+test('6B — chaque rang garde au moins 34 semaines de tournoi par saison (26 pour les 24 premiers) ; petits tournois fermés aux mieux classés', async () => {
   const s = world(), weeks = [...new Set(s.tournaments.filter(t => t.category === 'tour').map(t => t.week))]; on('entry');
-  for (const r of [1, 5, 10, 19, 20, 34, 35, 49, 50, 79, 80, 119, 120, 200, 350, 501]) { const without = weeks.filter(w => !s.tournaments.some(t => t.week === w && t.category === 'tour' && r <= t.maxRank && !E.tooStrong(t, r))); assert.ok(weeks.length - without.length >= 34, `rang ${r} : ${without.length} semaines vides`); }
-  assert.equal(E.tooStrong({level: 'WTT Futures 15'}, ENTRY_LIMITS['WTT Futures 15'] - 1), true); assert.equal(E.tooStrong({level: 'WTT Futures 15'}, ENTRY_LIMITS['WTT Futures 15']), false); assert.equal(E.tooStrong({level: 'WTT 250'}, 1), false);
+  for (const r of [1, 5, 10, 19, 20, 24, 25, 34, 35, 49, 50, 79, 80, 119, 120, 200, 350, 501]) { const without = weeks.filter(w => !s.tournaments.some(t => t.week === w && t.category === 'tour' && r <= t.maxRank && !E.tooStrong(t, r))); assert.ok(weeks.length - without.length >= (r < 25 ? 26 : 34), `rang ${r} : ${without.length} semaines vides`); }
+  assert.equal(E.tooStrong({level: 'WTT Futures 15'}, ENTRY_LIMITS['WTT Futures 15'] - 1), true); assert.equal(E.tooStrong({level: 'WTT Futures 15'}, ENTRY_LIMITS['WTT Futures 15']), false); assert.equal(E.tooStrong({level: 'WTT 250'}, 24), true); assert.equal(E.tooStrong({level: 'WTT 250'}, 25), false); assert.equal(E.tooStrong({level: 'WTT 500'}, 1), false);
 });
 
 test('6C — coût en XP croissant, entraînement dégressif, déclin limité', () => {
@@ -108,4 +110,14 @@ test('Allumé : à chaque point, les causes affichées au bilan font exactement 
   seeded(6, () => { for (let i = 0; i < 60; i++) { const o = s.opponents[i * 8], m = X.createMatch(s.player, o, ['hard', 'clay', 'grass', 'indoor'][i % 4], 3, {roundsPlayed: i % 7});
     while (!m.finished) { const sum = Object.values(X.pointFactors(s.player, o, m, {})).reduce((a, b) => a + b, 0); worst = Math.max(worst, Math.abs(X.SERVE_BASE + (m.server === 0 ? sum : -sum) - X.pointProbability(s.player, o, m, {}))); points++; X.playPointResolved(s.player, o, m, {}); } } });
   assert.ok(points > 3000 && worst < 1e-12, `${points} points, écart ${worst}`);
+});
+
+test('Livré — nouvelle carrière : solution allégée tout de suite, conservée après rechargement', async () => {
+  delete globalThis.NEW_RULES_ON; const s = world(); Object.assign(s, {rulesSeason: 1, rulesAnnounced: true}); let api = await open(s); assert.deepEqual(api.rules, NEW_RULES);
+  const saved = JSON.parse(JSON.stringify(api.state)); tabs.pop()(); api = await open(saved); assert.deepEqual(api.rules, NEW_RULES);
+});
+
+test('Lot 13 — les adversaires reçoivent les points du même barème que le joueur', () => {
+  on(); const s = world(8); seeded(8, () => { for (let d = 0; d < 14; d++) E.advanceWorldDay(s); });
+  const allowed = new Set(Object.values(SELECTIVE_POINTS).flatMap(Object.values)), got = s.opponents.flatMap(o => (o.racePointHistory || []).map(e => e.points)); assert.ok(got.length > 50); assert.ok(got.every(p => allowed.has(p)));
 });

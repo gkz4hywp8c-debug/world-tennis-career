@@ -1715,7 +1715,9 @@ function awardWorldEvent(state, ev, field, dayIndex) {
     // Renew mid/bottom pack so 52-week expiry does not collapse AI below #100.
     // Tuned so ~#100 stays ~250–300 pts and ~#250 ~120–150 with weekly play.
     const tierMul = basePts <= 25 ? 1.55 : basePts <= 100 ? 1.85 : basePts <= 250 ? 1.2 : 1.0;
-    const award = Math.max(1, Math.round(basePts * share * tierMul));
+    // Nouvelles règles : les adversaires sont payés avec le même barème que le joueur.
+    const table = rules.circuitPoints && rules.points?.[ev.level], out = table && Object.keys(table).map(Number).sort((x, y) => x - y);
+    const award = table ? table[out.find(k => k > place) ?? out.at(-1)] : Math.max(1, Math.round(basePts * share * tierMul));
     // Comme pour le joueur : le résultat de la même semaine un an plus tôt est remplacé, jamais cumulé.
     who.pointHistory = (who.pointHistory || []).filter(x => Math.floor(x.dayIndex / 7) !== Math.floor(dayIndex / 7) - 52);
     who.pointHistory.push({ dayIndex: dayIndex, points: award });
