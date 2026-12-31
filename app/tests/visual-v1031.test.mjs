@@ -75,14 +75,14 @@ test('SW cache policy: Vary Origin miss without ignoreVary, hit with ignoreVary'
   assert.equal(navFallback, null);
 });
 
-test('icons are full-bleed clay-orange (no dark frame corners)', () => {
+test('icônes plein cadre, violet du jeu (ni noir ni blanc dans les coins)', () => {
   for (const name of ['icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-512-maskable.png']) {
     const path = join(root, 'icons', name);
     assert.ok(existsSync(path), name);
     const corners = PNG.cornerRGB(path);
     for (const [label, rgb] of Object.entries(corners)) {
-      assert.ok(rgb[0] > 180 && rgb[1] > 60 && rgb[1] < 160 && rgb[2] < 100,
-        `${name} ${label} should be clay-orange, got ${rgb}`);
+      assert.ok(rgb[2] > 50 && rgb[2] > rgb[0] * 2 && rgb[2] > rgb[1] * 4,
+        `${name} ${label} devrait être violet, reçu ${rgb}`);
     }
   }
 });

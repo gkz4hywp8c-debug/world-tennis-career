@@ -21,6 +21,9 @@ Non publiée : en attente de l'accord du propriétaire.
 ## Aide (`src/aide.js`)
 - Carte « Besoin d'aide ? » en haut des Options : guide, règles, classement, énergie, sauvegarde. Remplace l'encadré « Guide du jeu », sans rien retirer. Les règles citées sont vérifiées contre le moteur (`tests/aide.test.mjs`).
 
+## Nouveau logo « Boule de feu »
+- Choisi par le propriétaire (n° 8). Icône du téléphone, favicon, écran de création et image de partage (1200 × 630). Les deux tests de couleur des icônes vérifient désormais le violet du nouveau logo au lieu de l'ancien orange.
+
 ## Non fait
 - Aucun paiement réel : il faut un hébergement autorisant la vente, un compte éditeur et une vérification des achats.
 - Tests : `tests/boutique.test.mjs`. Aucun test existant affaibli ; seuls les numéros de version ont changé.

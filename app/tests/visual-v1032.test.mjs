@@ -65,15 +65,14 @@ test('primary CTA gap between play triangle and label', () => {
   assert.match(css, /\.cta-play[^}]*gap:12px|\.primary\.cta-play\{[^}]*gap:12px/);
 });
 
-test('icons full-bleed seamless clay (corners = brand orange)', () => {
+test('icônes « Boule de feu » : fond violet jusqu’aux quatre coins, sans cadre', () => {
   for (const name of ['icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-512-maskable.png']) {
     const path = join(root, 'icons', name);
     assert.ok(existsSync(path), name);
     const corners = PNG.cornerRGB(path);
     for (const [label, rgb] of Object.entries(corners)) {
-      assert.equal(rgb[0], 232, `${name} ${label} R`);
-      assert.equal(rgb[1], 106, `${name} ${label} G`);
-      assert.equal(rgb[2], 58, `${name} ${label} B`);
+      const [r, g, b] = rgb;
+      assert.ok(b >= 55 && b <= 130 && r < 50 && g < 30 && b > r * 2 && r > g, `${name} ${label} : ${rgb}`);
     }
   }
 });
