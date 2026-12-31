@@ -13,6 +13,8 @@ Non publiée : en attente de l'accord du propriétaire. Contient aussi l'animati
 - Cartes claires à contour épais, boutons francs, titres et icônes d'onglets redessinés, fond violet.
 - Le visage du joueur apparaît sur l'accueil et la fiche : content, neutre ou inquiet selon l'énergie et le stress (`src/visage.js`).
 
+- Après l'essai du propriétaire : mêmes bords et même espace entre les blocs sur tous les écrans (trou de 100 px sous le tableau du tournoi, ligne et carte décalées, cadenas mal dessiné).
+
 ## Ce qui ne change pas
 - Moteur, probabilités, score, règles, carrières et sauvegardes. Dans `src/engine.js`, seul le numéro de version change.
 - Tous les boutons et tous les écrans sont conservés.
