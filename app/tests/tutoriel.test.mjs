@@ -23,8 +23,8 @@ test('guide : chaque onglet principal du jeu est montré, et chaque élément é
   const tabs = [...html.matchAll(/class="mobile-nav[\s\S]*?<\/nav>/g)][0][0].match(/data-view="(\w+)"/g).map(x => x.slice(11, -1));
   const shown = new Set(STEPS.flatMap(st => (st.at || []).map(q => /data-view="(\w+)"/.exec(q)?.[1]).filter(Boolean)));
   for (const t of tabs) if (t !== 'home') assert.ok(shown.has(t), t);
-  assert.ok(shown.has('match')); assert.ok(STEPS.some(st => st.tap === 'more'));
-  const sources = app + html + read('src/match-screen.js') + read('src/career-status.js');
+  assert.ok(shown.has('match')); assert.ok(STEPS.filter(st => (st.at || []).includes('.sous-onglets')).length === 3);
+  const sources = app + html + read('src/match-screen.js') + read('src/career-status.js') + read('src/sous-onglets.js');
   for (const st of STEPS) for (const q of st.at || []) for (const c of q.replace(/\[[^\]]*\]/g, '').match(/[.#][\w-]+/g) || []) assert.ok(sources.includes(c.slice(1)), c);
 });
 

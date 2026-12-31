@@ -19,12 +19,14 @@ export const STEPS = [
   {s: 1, view: 'home', at: ['.status-gauges'], text: () => 'Ces 4 jauges changent ton niveau en match. Avec beaucoup d’<b>énergie</b> et peu de <b>stress</b>, tu joues mieux.'},
   {s: 2, view: 'home', at: nav('tournaments'), tap: 'tournaments', text: () => 'Où sont les tournois ? Touche <mark>Calendrier</mark>.'},
   {s: 2, view: 'tournaments', joy: true, at: ['.tournament'], text: () => 'Bien joué ! Chaque carte est un tournoi : <b>surface</b>, <b>argent</b> et <b>points</b> à gagner. « S’inscrire » te fait entrer dedans.'},
-  {s: 2, view: 'tournaments', at: nav('training'), tap: 'training', text: () => 'Pour progresser, touche <mark>Entraînement</mark>.'},
+  {s: 2, view: 'tournaments', at: ['.sous-onglets [data-view="ranking"]'], tap: 'ranking', text: () => 'En haut de l’écran, il y a d’autres pages. Touche <mark>Classement</mark>.'},
+  {s: 2, view: 'ranking', at: ['.sous-onglets'], joy: true, text: () => 'Voilà ! <b>Classement</b>, <b>Race</b> et <b>Rivalités</b> sont toujours rangés ici.'},
+  {s: 2, view: 'ranking', at: nav('training'), tap: 'training', text: () => 'Pour progresser, touche <mark>Entraînement</mark>.'},
   {s: 2, view: 'training', at: ['.train-actions .train-row'], text: () => 'Une séance améliore une qualité. Elle coûte de l’<b>argent</b> et de l’<b>énergie</b>.'},
   {s: 2, view: 'training', at: nav('team'), tap: 'team', text: () => 'Et l’argent ? Touche <mark>Carrière</mark>.'},
   {s: 2, view: 'team', at: ['.finance-strip'], text: () => 'Ton argent est ici. Plus bas : ton <b>sponsor</b>, ton <b>équipe</b> et ta <b>sauvegarde</b>.'},
-  {s: 2, view: 'team', at: ['#moreBtn'], tap: 'more', text: () => 'Il reste un menu caché. Touche <mark>•••</mark>.'},
-  {s: 2, view: 'team', more: true, at: ['#more .sheet'], text: () => 'Tout le reste est là : fiche joueur, classement, palmarès, actualités et options.'},
+  {s: 2, view: 'team', at: ['.sous-onglets'], text: () => 'Ici aussi, regarde en haut : ta <b>fiche joueur</b>, tes <b>stats</b>, ton <b>palmarès</b> et ton <b>historique</b>.'},
+  {s: 2, view: 'home', at: ['.sous-onglets'], text: () => 'Et sur l’Accueil : tes <b>objectifs</b>, les <b>actualités</b> et les <b>options</b>.'},
   {s: 3, view: 'home', at: nav('match'), tap: 'practice', id: 'practice', skip: 'Sans match', text: () => 'On essaie un <b>match amical</b> ? Il ne compte pas : ni points, ni argent, ni fatigue. Touche <mark>Match</mark>.'},
   {s: 3, m: 'ready', at: ['.sb-grid'], joy: true, text: () => 'Le score : <b>sets</b>, <b>jeux</b>, <b>points</b>. La petite balle jaune montre qui sert.'},
   {s: 3, m: 'ready', id: 'watch', next: 'Voir un échange', text: () => 'Les joueurs jouent <b>tout seuls</b>. Toi, tu diriges. Regarde ce point !'},
@@ -66,7 +68,6 @@ export function createTutorial({navigate, info, sounds = {}, esc = String}) {
   const visible = e => { if (!e) return false; const r = e.getBoundingClientRect(); return r.width > 4 && r.height > 4; };
   const find = qs => (qs || []).map(q => document.querySelector(q)).find(visible) || null;
   const data = () => { const i = info(); return {first: esc(i.player.firstName || 'champion'), rank: Number(i.rank) || 501, busy: !!i.busy, result, point}; };
-  const more = on => { const m = document.getElementById('more'); if (m) m.hidden = !on; };
 
   function open() {
     if (root) return; root = document.createElement('div'); root.className = 'tuto'; document.body.append(root); document.body.classList.add('tuto-on');
@@ -75,7 +76,7 @@ export function createTutorial({navigate, info, sounds = {}, esc = String}) {
   function key(e) { if (e.key === 'Escape' && root && !free) askSkip(); }
   function shut() {
     clearInterval(watch); removeEventListener('resize', place); document.removeEventListener('keydown', key); document.removeEventListener('click', freeClick, true);
-    clearTimeout(waiting); waiting = 0; practice?.close(); practice = null; free = false; root?.remove(); root = null; more(false); document.body.classList.remove('tuto-on'); app().inert = false;
+    clearTimeout(waiting); waiting = 0; practice?.close(); practice = null; free = false; root?.remove(); root = null; document.body.classList.remove('tuto-on'); app().inert = false;
   }
   function leave(etat) { if (!replay || etat === 'fini') { if (etat) writeNote(etat, etat === 'plus-tard' ? resumeStep() : 0); } shut(); navigate('home'); }
   /** Un match amical interrompu reprend à son début, jamais au milieu. */
@@ -93,8 +94,8 @@ export function createTutorial({navigate, info, sounds = {}, esc = String}) {
   function show() {
     const st = STEPS[list[at]]; if (!st) return leave('fini');
     open(); if (!replay) writeNote('cours', resumeStep());
-    if (st.m) { if (!practice) startPractice(); sync(st.m); } else { if (practice) { practice.close(); practice = null; } navigate(st.view); more(!!st.more); }
-    const el = find(st.at); if (el && !st.m && !st.more) reveal(el);
+    if (st.m) { if (!practice) startPractice(); sync(st.m); } else { if (practice) { practice.close(); practice = null; } navigate(st.view); }
+    const el = find(st.at); if (el && !st.m) reveal(el);
     if (el) { const r = el.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight) el.scrollIntoView({block: st.tap ? 'center' : 'start'}); }
     const back = at > 0 && !st.m && !STEPS[list[at - 1]].m && STEPS[list[at]].id !== 'end' ? btn('back', 'Retour', 'lien') : '';
     let actions;
@@ -126,7 +127,7 @@ export function createTutorial({navigate, info, sounds = {}, esc = String}) {
   }
 
   function startPractice() {
-    navigate('home'); more(false); result = null; const i = info();
+    navigate('home'); result = null; const i = info();
     practice = new PracticeMatch({host: document.getElementById('content'), player: i.player, settings: i.settings, sounds, onPoint: p => { if (waiting) { point = p?.winner ?? null; watched(); } }, onSetEnd: r => { result = r; if (!practice) return; endFree(); at = Math.max(at, list.findIndex(n => STEPS[n].id === 'result')); show(); }});
     practice.render(); document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === 'match'));
   }

@@ -3,7 +3,7 @@
 Simulation de carrière de tennis professionnel (PWA, français).
 
 ## Nouveautés V10.7.0
-Style cartoon sur toute l'application (`cartoon.css`) et match en plein écran, avec l'animation « Cartoon dynamique » de la V10.6.1. Apparence seulement. Détail : CHANGELOG-V10.7.0.md et CHANGELOG-V10.6.1.md.
+Style cartoon sur toute l'application (`cartoon.css`) et match en plein écran, avec l'animation « Cartoon dynamique » de la V10.6.1. Tutoriel « Le guide », sous-onglets à la place du menu « ••• », et plus de premier match imposé. Moteur et règles inchangés. Détail : CHANGELOG-V10.7.0.md et CHANGELOG-V10.6.1.md.
 
 ## Nouveautés V10.6.0
 Bilans de match et de saison, objectifs selon le rang, retraite volontaire, tournois et circuit corrigés.

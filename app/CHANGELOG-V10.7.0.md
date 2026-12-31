@@ -1,6 +1,6 @@
 # World Tennis Career V10.7.0
 
-Non publiée : en attente de l'accord du propriétaire. Contient aussi l'animation de la V10.6.1, jamais publiée séparément.
+Mise en ligne autorisée par le propriétaire le 31 décembre 2026. Contient aussi l'animation de la V10.6.1, jamais publiée séparément.
 
 ## Match en plein écran (téléphone et tablette)
 - Le court occupe tout l'écran ; score, boutons et onglets flottent dessus.
@@ -37,3 +37,11 @@ Non publiée : en attente de l'accord du propriétaire. Contient aussi l'animati
 - **Test modifié, avec accord du propriétaire** : `mobile-experience.test.mjs`, les deux seules lignes qui exigeaient l'inscription automatique vérifient maintenant l'absence d'inscription, de débit et de match. Nouveau fichier `tests/tutoriel.test.mjs`.
 - **Ancien défaut corrigé** : en paysage, le menu mobile géant ne recouvre plus le match.
 - Moteur, points, classement, primes et format de sauvegarde inchangés.
+
+## Sous-onglets à la place du menu « ••• »
+
+- Choix du propriétaire (proposition n° 1). Les pages sont en haut de leur onglet : **Accueil** (Accueil, Objectifs, Actus, Options), **Calendrier** (Tournois, Classement, Race, Rivalités), **Carrière** (Argent, Joueur, Stats, Palmarès, Historique). Mentions légales : en bas d'Options.
+- Exporter, Importer, Nouvelle carrière et Restaurer avant-import : dans Carrière et dans Options. Aucune page ni fonction supprimée.
+- L'onglet du bas reste allumé sur ses pages. Le guide montre les sous-onglets.
+- L'ancien menu reste dans `index.html` mais n'est plus affiché : ses boutons de sauvegarde sont branchés avant tout affichage.
+- Nouveau fichier `src/sous-onglets.js`, nouveaux tests `tests/sous-onglets.test.mjs`. Aucun test existant modifié pour ce changement.
