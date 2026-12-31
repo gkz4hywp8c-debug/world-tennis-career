@@ -1966,6 +1966,18 @@ main:focus{outline:none}
   .primary-nav button{padding:10px 9px}
 }
 
+/* ===== V10.6.1 — court « Cartoon dynamique » (vue 3D) ===== */
+.cartoon-court{position:absolute;inset:0;width:100%;height:100%;display:block}
+body.view-match .point-court.cartoon-on{position:relative;background:#6d50ea}
+body.view-match .point-court.cartoon-on svg{visibility:hidden}
+body.view-match .cartoon-on ~ .point-flash.flash-net{inset:auto 4% 7%!important;top:auto!important}
+body.view-match .cartoon-on ~ .point-flash.flash-net .flash-badge{
+  background:none!important;box-shadow:none!important;border:0!important;padding:0 6px;min-height:0;
+  color:#ffd93b!important;font-size:clamp(1.7rem,8.6vw,3.4rem);line-height:1.02;text-align:center;letter-spacing:0!important;font-weight:900!important;
+  -webkit-text-stroke:.24em #1b1640;paint-order:stroke fill;transform:rotate(-3deg);
+}
+body.view-match .cartoon-on ~ .point-flash.flash-loss .flash-badge{color:#fff!important}
+
 /* Lot 4 — reprises du contre-audit : écran de match et baisse de rang lisibles, textes à 11 px au moins */
 body.view-match .moments-btn,body.view-match .moments-btn.on,body.view-match .finish-btn,body.view-match .finish-btn span,body.view-match .finish-btn .btn-svg,
 body.view-match .coach-actions .primary,body.view-match .coach-actions button[data-coach="skip"],

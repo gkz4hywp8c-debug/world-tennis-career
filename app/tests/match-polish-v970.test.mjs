@@ -16,16 +16,16 @@ const html=read('index.html');
 const screen=read('src/match-screen.js');
 const anim=read('src/point-animation.js');
 
-test('V10.6.0 version, cache network-first et clé wtc-v60',()=>{
-  assert.match(app,/SAVE_VERSION='10\.6\.0'/);
-  assert.match(html,/V10\.6\.0/);
-  assert.match(sw,/wtc-v1060-career-cache/);
+test('V10.6.1 version, cache network-first et clé wtc-v60',()=>{
+  assert.match(app,/SAVE_VERSION='10\.6\.1'/);
+  assert.match(html,/V10\.6\.1/);
+  assert.match(sw,/wtc-v1061-career-cache/);
   assert.match(sw,/skipWaiting/);
   assert.match(sw,/clients\.claim/);
   assert.match(sw,/networkFirst|NETWORK_FIRST/);
   assert.match(readFileSync(new URL('../src/save-store.js',import.meta.url),'utf8'),/storeKey = 'wtc-v60-career'/);
   const migrated=migrateSaveData({version:'9.6.0',season:1,week:1,dayIndex:0,player:makePlayer(),opponents:[makeOpponent(0)],tournaments:[{id:'t',name:'T'}],events:[]});
-  assert.equal(migrated.version,'10.6.0');
+  assert.equal(migrated.version,'10.6.1');
 });
 
 test('badges flash/pause au filet, adversaire non couvert',()=>{

@@ -1,6 +1,7 @@
 import {renderMatchScreen,aimZoneToTactics,flashLabelForPoint,crowdReactionForPoint,playPlanToTactics,selectedPlayPlan,momentumLean} from './match-screen.js';
 import {ico,btnIcon,STAFF_ICON} from './icons.js';
 import {buildPointSequence,courtSideX,PointAnimationController} from './point-animation.js';
+import {wantsCloseUp} from './cartoon-court.js';
 import {ensureCareerMemory,recordCompletedMatch,recordRankingMilestones,addTournamentTrophy,headToHead,preMatchRivalryLine} from './career-memory.js';
 import {seasonReview,seasonReviewHtml,personalRecords} from './season-review.js';
 import {isRetired,canRetire,retiredPage,retirePanel,legendsHtml} from './legacy.js';
@@ -14,12 +15,12 @@ import {playerStatus,statusAdvice,restBlocked,stressAfterRest,stressChange,PRESS
 import {needsQualifying,rules,tooStrong,otherMatchChance,makePlayer,makeOpponent,createMatch,playPoint,playPointResolved,simulateGame,applyMatchResult,rankPlayers,TOURNAMENTS,scoreText,clamp,advanceWorldDay,createTournamentDraw,tournamentPoints,racePointsForFinish,grantRacePoints,displayEventPoints,opponentProfile,weeklyTournamentOffers,skillUpgradeCost,spendSkillXP,advanceWorldWeek,seasonRacePoints,raceLeaderboard,createSeasonObjectives,validateSaveData,migrateSaveData,seasonObjectiveValue,settleSeasonObjectives,finishMatchSafely,balancedOpponentPool,winChance,staffBonus,pointSituation,isHighlightSituation,recommendedStrategy,travelDistanceBetween,resetTournamentStatuses,isServeFaultPending,roundLabel as engineRoundLabel,nextRound,settleWorldEvent,recordPlayerRun,wildCardOffer,absoluteWeek,WILD_CARD_WEEKS,maybeOpponentStanceShift,planMatchupBonus,surfaceParams,processSponsorPayment} from './engine.js';
 const $=s=>document.querySelector(s);
 // Clés, écriture vérifiée, quota, onglets et journal d'import : voir save-store.js.
-const SAVE_VERSION='10.6.0';
+const SAVE_VERSION='10.6.1';
 function tournamentWeekLocked(){return !!state && state.lastTournamentSeason===state.season && state.lastTournamentWeek===state.week;}
 let tournamentFilter='all';
 const STYLE_LABELS={allround:'Polyvalent',baseline:'Attaquant de fond de court',counter:'Défenseur / contreur',server:'Gros serveur',servevolley:'Serveur-volleyeur',aggressive:'Offensif agressif',tactical:'Tactique et régulier'};
 const STRATEGY_LABELS={balanced:'Équilibré',aggressive:'Attaquer tôt',defensive:'Faire jouer',variation:'Varier le jeu',backhand:'Cibler le revers',net:'Monter au filet'};
-const pointAnimationController=new PointAnimationController(); let pointAnimating=false; let pointAnimationToken=0; let pointScoreSnapshot=null; let pointResultFlash=''; let pointFlashHoldTimer=0; let matchAutoTimer=0; let booting=true, bootFailure=null, openedSave=null, saveStatus='none'; let state=load();if(state)applyRules(state); let match=state?.liveMatch||null; let currentOpponent=state?.liveOpponentId?state.opponents?.find(o=>o.id===state.liveOpponentId)||null:null; let currentTournament=state?.liveTournamentId?state.tournaments?.find(t=>t.id===state.liveTournamentId)||null:null; // Causerie / pause must survive reload when coachTalk is on the saved match.
+const pointAnimationController=new PointAnimationController(); let pointAnimating=false; let pointResultSound=null; let pointAnimationToken=0; let pointScoreSnapshot=null; let pointResultFlash=''; let pointFlashHoldTimer=0; let matchAutoTimer=0; let booting=true, bootFailure=null, openedSave=null, saveStatus='none'; let state=load();if(state)applyRules(state); let match=state?.liveMatch||null; let currentOpponent=state?.liveOpponentId?state.opponents?.find(o=>o.id===state.liveOpponentId)||null:null; let currentTournament=state?.liveTournamentId?state.tournaments?.find(t=>t.id===state.liveTournamentId)||null:null; // Causerie / pause must survive reload when coachTalk is on the saved match.
 let matchPaused=!!(match?.coachTalk); let rankings=[]; let view='home';
 let pendingContinueArmed=false; // prevents double VICTOIRE modal / double Continuer
 let coachTalkAutoTimer=0;
@@ -349,7 +350,7 @@ ${statusPanel()}${exportReminderPanel()}
  if(match?.coachTalk && state.settings?.coachTalk!==false){
   coachTalkAutoTimer=setTimeout(()=>{if(match?.coachTalk) applyCoachTalk('skip');},3200);
  }
- document.body.classList.toggle('view-match',view==='match'&&!!match);$('#content').innerHTML=html;hydrateIcons($('#content'));const courtSvg=$('#pointCourt svg');if(courtSvg)courtSvg.setAttribute('preserveAspectRatio',courtPreserveRatio());
+ document.body.classList.toggle('view-match',view==='match'&&!!match);$('#content').innerHTML=html;hydrateIcons($('#content'));const courtSvg=$('#pointCourt svg');if(courtSvg)courtSvg.setAttribute('preserveAspectRatio',courtPreserveRatio());if(courtSvg&&match&&state.settings?.courtView!=='2d')pointAnimationController.rest(courtSvg,buildPointSequence(match,match.lastPoint),{key:[currentOpponent?.id,match.surface,match.bestOf].join('|'),surface:match.surface,hands:[player().hand,currentOpponent?.hand]});
  document.body.classList.toggle('court-desktop',window.matchMedia('(min-width:821px)').matches);
  $('#dismissVictory')?.addEventListener('click',()=>{state.lastMatchCelebration=null;persist();renderView();});
  $('#content').querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>navigate(b.dataset.view));
@@ -388,9 +389,9 @@ document.addEventListener('click',e=>{
    pointAnimating=true;
    pointAnimationController.reattach(svg,{
     onFinish:complete,
-    onHit:()=>playHitSound('hit'),
+    onHit:()=>playHitSound('racket'),
     onBounce:()=>playHitSound('bounce'),
-    onResult:()=>{if(token!==pointAnimationToken||matchPaused)return;pointResultFlash=flashLabelForPoint(match.lastPoint)||crowdReactionForPoint(match,match.lastPoint)||'';const wrap=$('.match-court-wrap');if(!wrap||!pointResultFlash)return;wrap.querySelectorAll('.point-flash:not(.flash-pause)').forEach(el=>el.remove());const div=document.createElement('div');div.className='point-flash flash-net '+(match.lastPoint?.winner===0?'flash-win':'flash-loss');div.innerHTML='<span class="flash-badge">'+esc(pointResultFlash)+'</span>';wrap.appendChild(div);},
+    onResult:()=>{if(token!==pointAnimationToken||matchPaused)return;pointResultSound?.();pointResultFlash=flashLabelForPoint(match.lastPoint)||crowdReactionForPoint(match,match.lastPoint)||'';const wrap=$('.match-court-wrap');if(!wrap||!pointResultFlash)return;wrap.querySelectorAll('.point-flash:not(.flash-pause)').forEach(el=>el.remove());const div=document.createElement('div');div.className='point-flash flash-net '+(match.lastPoint?.winner===0?'flash-win':'flash-loss');div.innerHTML='<span class="flash-badge">'+esc(pointResultFlash)+'</span>';wrap.appendChild(div);},
     perspective,progress:snap.t,paused:keepPaused||snap.paused,speed:snap.speed,fatigue:snap.fatigue,surface:snap.surface
    });
    if(keepFlash){pointResultFlash=keepFlash;const wrap=$('.match-court-wrap');if(wrap&&!wrap.querySelector('.point-flash:not(.flash-pause)')){const div=document.createElement('div');div.className='point-flash flash-net '+(match.lastPoint?.winner===0?'flash-win':'flash-loss');div.innerHTML='<span class="flash-badge">'+esc(pointResultFlash)+'</span>';wrap.appendChild(div);}}
@@ -688,6 +689,7 @@ function chooseOpponent(pool){if(rules.draw&&pool?.length)return pool[Math.floor
 
 function dismissFirstMatchGuide(){if(state&&!state.firstMatchGuidanceDismissed){state.firstMatchGuidanceDismissed=true;persist();}}
 function playHitSound(kind='hit'){
+ if(kind==='racket'){playTone(620,.07,'triangle',.07);playTone(190,.1,'sine',.06);return;}
  const freq=kind==='bounce'?220:kind==='cheer'?520:kind==='fault'?160:340;
  playTone(freq, kind==='cheer'?.4:.12, kind==='cheer'?'triangle':'sine', kind==='cheer'?.03:.04);
 }
@@ -765,16 +767,17 @@ function nextPoint(){
  pointAnimating=true;pointResultFlash='';match.opponentAlert='';
  playPointResolved(player(),currentOpponent,match,readPointTactics());
  const kind=match.lastPoint?.kind||'point';
- playFeedback(match.finished?(match.winner===0?'win':'loss'):kind);
- playHitSound(kind==='double-fault'||kind==='unforced-error'||kind==='forced-error'?'fault':kind==='ace'||kind==='ace-against'?'cheer':'hit');
+ // Le son du résultat attend la fin du point : joué au départ, il en dévoilait l'issue.
+ pointResultSound=()=>{pointResultSound=null;playFeedback(match.finished?(match.winner===0?'win':'loss'):kind);
+ playHitSound(kind==='double-fault'||kind==='unforced-error'||kind==='forced-error'?'fault':kind==='ace'||kind==='ace-against'?'cheer':'hit');};
  persist();renderView();
  const court=$('#pointCourt'),svg=court?.querySelector('svg');
  const sequence=buildPointSequence(match,match.lastPoint);
  const complete=()=>finishPointAnimation(token);
  const speed=[1,2,3].includes(Number(state.settings?.matchSpeed))?Number(state.settings.matchSpeed):1;
  const sit=pointSituation(match); const tense=sit.highPressure?Math.min(3,speed+0.35):speed; const perspective=state.settings?.courtView!=='2d';
- const ok=pointAnimationController.start(svg,sequence,{onFinish:complete,onHit:()=>playHitSound('hit'),onBounce:()=>playHitSound('bounce'), onResult:()=>{if(token!==pointAnimationToken||matchPaused)return;const label=flashLabelForPoint(match.lastPoint)||crowdReactionForPoint(match,match.lastPoint)||'';pointResultFlash=label;const wrap=$('.match-court-wrap');if(!wrap||!pointResultFlash)return;wrap.querySelectorAll('.point-flash:not(.flash-pause)').forEach(el=>el.remove());const div=document.createElement('div');div.className='point-flash flash-net '+(match.lastPoint?.winner===0?'flash-win':'flash-loss');div.innerHTML='<span class="flash-badge">'+esc(pointResultFlash)+'</span>';wrap.appendChild(div);},hands:[player().hand,currentOpponent?.hand],surface:match.surface,speed:tense,perspective,fatigue:match.fatigue||[100,100]});
- if(!ok)complete();
+ const ok=pointAnimationController.start(svg,sequence,{onFinish:complete,onHit:()=>playHitSound('racket'),onBounce:()=>playHitSound('bounce'), onResult:()=>{if(token!==pointAnimationToken||matchPaused)return;pointResultSound?.();const label=flashLabelForPoint(match.lastPoint)||crowdReactionForPoint(match,match.lastPoint)||'';pointResultFlash=label;const wrap=$('.match-court-wrap');if(!wrap||!pointResultFlash)return;wrap.querySelectorAll('.point-flash:not(.flash-pause)').forEach(el=>el.remove());const div=document.createElement('div');div.className='point-flash flash-net '+(match.lastPoint?.winner===0?'flash-win':'flash-loss');div.innerHTML='<span class="flash-badge">'+esc(pointResultFlash)+'</span>';wrap.appendChild(div);},hands:[player().hand,currentOpponent?.hand],surface:match.surface,speed:tense,perspective,fatigue:match.fatigue||[100,100],winner:match.lastPoint?.winner??null,closeUp:wantsCloseUp(match.lastPoint,{highlightsOnly:state.settings?.highlightsOnly!==false})});
+ if(!ok){pointResultSound?.();complete();}
 }
 function finishPointAnimation(token=pointAnimationToken){if(!pointAnimating||token!==pointAnimationToken)return;pointAnimationController.cancel();pointAnimating=false;if(match?.lastPoint&&(match.lastPoint.kind==='ace'||match.lastPoint.label==='BREAK !'||match.lastPoint.label==='SET !'||match.lastPoint.label==='MATCH !'||match.lastPoint.label==='JEU, SET ET MATCH !'||(match.pointStreak?.[0]||0)>=3))playHitSound('cheer');const speed=[1,2,3].includes(Number(state.settings?.matchSpeed))?Number(state.settings.matchSpeed):1;const hold=speed>=2?240:480;clearTimeout(pointFlashHoldTimer);pointFlashHoldTimer=setTimeout(()=>{if(token!==pointAnimationToken)return;pointResultFlash='';pointScoreSnapshot=null;document.querySelectorAll('.point-flash:not(.flash-pause)').forEach(el=>el.remove());afterPointSettled();},hold);}
 function stopPointAnimation(){clearAutoPoint();clearTimeout(pointFlashHoldTimer);pointFlashHoldTimer=0;pointAnimationToken++;pointAnimationController.cancel();pointAnimating=false;pointResultFlash='';pointScoreSnapshot=null;}

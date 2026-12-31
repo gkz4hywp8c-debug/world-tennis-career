@@ -23,20 +23,20 @@ const sw = read('sw.js');
 const manifest = read('manifest.webmanifest');
 const screen = read('src/match-screen.js');
 
-test('V10.6.0 version bump (title, meta, header, SW cache)', () => {
-  assert.match(app, /SAVE_VERSION='10\.6\.0'/);
-  assert.match(html, /V10\.6\.0/);
-  assert.match(html, /application-version" content="10\.6\.0"/);
-  assert.match(html, /<small>V10\.6\.0<\/small>/);
-  assert.match(sw, /wtc-v1060-career-cache/);
-  assert.match(manifest, /"version"\s*:\s*"10\.6\.0"/);
-  assert.match(eng, /migrated\.version='10\.6\.0'/);
+test('V10.6.1 version bump (title, meta, header, SW cache)', () => {
+  assert.match(app, /SAVE_VERSION='10\.6\.1'/);
+  assert.match(html, /V10\.6\.1/);
+  assert.match(html, /application-version" content="10\.6\.1"/);
+  assert.match(html, /<small>V10\.6\.1<\/small>/);
+  assert.match(sw, /wtc-v1061-career-cache/);
+  assert.match(manifest, /"version"\s*:\s*"10\.6\.1"/);
+  assert.match(eng, /migrated\.version='10\.6\.1'/);
   const migrated = migrateSaveData({
-    version: '10.6.0', season: 1, week: 1, dayIndex: 0,
+    version: '10.6.1', season: 1, week: 1, dayIndex: 0,
     player: makePlayer(), opponents: [makeOpponent(0)],
     tournaments: [{id: 't', name: 'T'}], events: []
   });
-  assert.equal(migrated.version, '10.6.0');
+  assert.equal(migrated.version, '10.6.1');
   assert.ok(new Set(migrated.tournaments.map(t => t.id)).size === migrated.tournaments.length);
 });
 
@@ -156,7 +156,7 @@ function buildCareerState(attrLevel, seed) {
   p.points = rankingPoints(p, 0);
   const opponents = Array.from({length: 500}, (_, i) => makeOpponent(i));
   const state = migrateSaveData({
-    version: '10.6.0', season: 1, week: 1, dayIndex: 0, dayOfYear: 1, lastSimulatedDay: 0,
+    version: '10.6.1', season: 1, week: 1, dayIndex: 0, dayOfYear: 1, lastSimulatedDay: 0,
     player: p, opponents,
     tournaments: TOURNAMENTS.map(t => ({...t, status: 'À venir', worldMatches: 0, statusSeason: 1})),
     events: [], racePoints: 0

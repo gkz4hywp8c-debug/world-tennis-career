@@ -14,7 +14,7 @@ test('ancienne sauvegarde V8.9.3 migrée sans erreur et sans doublon',()=>{
  const s=stateFixture();s.player.history=[{date:'2026-12-01T10:00:00.000Z',opponent:s.opponents[0].name,win:true,tournament:'ITF M15',score:'6-4 6-2',surface:'hard'}];
  s.rivalries[s.opponents[0].id]={name:s.opponents[0].name,played:1,wins:1,losses:0,meetings:[{season:1,week:1,tournament:'ITF M15',win:true,score:'6-4 6-2',surface:'hard'}]};
  const migrated=migrateSaveData(s);ensureCareerMemory(migrated);ensureCareerMemory(migrated);
- assert.equal(migrated.version,'10.6.0');assert.equal(migrated.careerMoments.filter(m=>m.type==='first-win').length,1);
+ assert.equal(migrated.version,'10.6.1');assert.equal(migrated.careerMoments.filter(m=>m.type==='first-win').length,1);
  assert.equal(Object.values(migrated.rivalries)[0].played,1);assert.equal(validateSaveData(migrated),true);
 });
 

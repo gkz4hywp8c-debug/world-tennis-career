@@ -17,15 +17,15 @@ const css=read('styles.css');
 const sw=read('sw.js');
 const html=read('index.html');
 
-test('V10.6.0 version, cache network-first et clé wtc-v60',()=>{
-  assert.match(app,/SAVE_VERSION='10\.6\.0'/);
-  assert.match(html,/V10\.6\.0/);
-  assert.match(sw,/wtc-v1060-career-cache/);
+test('V10.6.1 version, cache network-first et clé wtc-v60',()=>{
+  assert.match(app,/SAVE_VERSION='10\.6\.1'/);
+  assert.match(html,/V10\.6\.1/);
+  assert.match(sw,/wtc-v1061-career-cache/);
   assert.match(sw,/skipWaiting/);
   assert.match(sw,/clients\.claim/);
   assert.match(readFileSync(new URL('../src/save-store.js',import.meta.url),'utf8'),/storeKey = 'wtc-v60-career'/);
   const migrated=migrateSaveData({version:'10.0.0',season:1,week:1,dayIndex:0,player:makePlayer(),opponents:[makeOpponent(0)],tournaments:[{id:'t',name:'T'}],events:[]});
-  assert.equal(migrated.version,'10.6.0');
+  assert.equal(migrated.version,'10.6.1');
 });
 
 test('duel tactique : table de matchup orientée correctement (matchs complets couverts en V10.4.0)',()=>{

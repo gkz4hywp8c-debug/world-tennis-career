@@ -2,12 +2,12 @@
 
 Projet de jeu de gestion et de simulation de carrière de tennis, développé sous forme de PWA.
 
-> **Version du code : V10.6.0**, dans le dossier `app/`. Elle n'est en ligne qu'après une publication depuis `main` ; la version en ligne se lit en haut du jeu.
+> **Version du code : V10.6.1**, dans le dossier `app/`. Elle n'est en ligne qu'après une publication depuis `main` ; la version en ligne se lit en haut du jeu.
 
 ## Quelle version utiliser ?
 
 - **Jouer :** [version en ligne](https://gkz4hywp8c-debug.github.io/world-tennis-career/).
-- **Code de la V10.6.0 :** [`app/`](app/README.md) et son [changelog](app/CHANGELOG-V10.6.0.md).
+- **Code de la V10.6.1 :** [`app/`](app/README.md) et son [changelog](app/CHANGELOG-V10.6.1.md).
 - **Suivi du projet :** [lots, bugs et rapports](docs/audits/SUIVI-PROJET.md).
 - **Essais iPhone à faire :** [liste de contrôle](app/TESTS-IPHONE-V10.6.0.md). Les essais finaux sur un véritable iPhone (Safari et application installée) restent à effectuer.
 - **Dernière archive ZIP :** [V10.5.5](archives/world-tennis-career/world-tennis-career-v10.5.5.zip), avec son [rapport d'audit](docs/audits/AUDIT-V10.5.5.md).
