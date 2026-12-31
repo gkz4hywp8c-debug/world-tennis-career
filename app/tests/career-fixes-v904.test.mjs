@@ -53,7 +53,7 @@ test('le changement de saison remet les tournois à À venir, y compris une sauv
   const migrated=migrateSaveData(old);
   assert.equal(migrated.tournaments[0].status,'À venir');
   assert.equal(migrated.tournaments[0].worldMatches,0);
-  assert.equal(migrated.version,'10.7.0');
+  assert.equal(migrated.version,'10.8.0');
 });
 
 test('Exporter, Importer et Nouvelle carrière sont disponibles sur ordinateur',()=>{

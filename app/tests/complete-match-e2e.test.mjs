@@ -16,7 +16,7 @@ const appSrc = readFileSync(join(root, 'src/app.js'), 'utf8');
 test('completeMatch source never references activeRound', () => {
   assert.doesNotMatch(appSrc, /round:activeRound/);
   assert.match(appSrc, /round:isQualMatch\?0:playedRound/);
-  assert.match(appSrc, /SAVE_VERSION='10\.7\.0'/);
+  assert.match(appSrc, /SAVE_VERSION='10\.8\.0'/);
 });
 
 function installDomShim() {
@@ -79,7 +79,7 @@ test('e2e Finir → completeMatch saves history, real round, money and rank', as
   const mod = await import(pathToFileURL(join(root, 'src/app.js')).href + `?e2e=${Date.now()}`);
   const api = mod.__testApi;
   assert.ok(api, 'app must export __testApi');
-  assert.equal(api.SAVE_VERSION, '10.7.0');
+  assert.equal(api.SAVE_VERSION, '10.8.0');
 
   // Import engine helpers through a fresh path for state setup
   const eng = await import(pathToFileURL(join(root, 'src/engine.js')).href);

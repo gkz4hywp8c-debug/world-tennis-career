@@ -19,11 +19,11 @@ const appSrc = readFileSync(join(root, 'src/app.js'), 'utf8');
 const engSrc = readFileSync(join(root, 'src/engine.js'), 'utf8');
 const swSrc = readFileSync(join(root, 'sw.js'), 'utf8');
 
-test('version markers 10.7.0 / wtc-v1070', () => {
-  assert.match(appSrc, /SAVE_VERSION='10\.7\.0'/);
-  assert.match(engSrc, /migrated\.version='10\.7\.0'/);
-  assert.match(swSrc, /wtc-v1070-career-cache/);
-  assert.match(html, /application-version" content="10\.7\.0"/);
+test('version markers 10.8.0 / wtc-v1080', () => {
+  assert.match(appSrc, /SAVE_VERSION='10\.8\.0'/);
+  assert.match(engSrc, /migrated\.version='10\.8\.0'/);
+  assert.match(swSrc, /wtc-v1080-career-cache/);
+  assert.match(html, /application-version" content="10\.8\.0"/);
 });
 
 function installDomShim() {

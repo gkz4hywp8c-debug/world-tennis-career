@@ -4,6 +4,7 @@ const ICONES = {
   objectives: '<circle cx="22" cy="26" r="18" fill="#ff5a7a"/><circle cx="22" cy="26" r="11"/><circle cx="22" cy="26" r="4.5" fill="#ff5a7a"/><path d="M22 26L40 8"/><path d="M36 12l1-7 5 1 1 5-7 1z" fill="#ffd93b"/>',
   news: '<path d="M9 7h26v35H9q-5 0-5-5V18h5"/><path d="M35 15h8v22q0 5-5 5t-5-5" /><rect x="14" y="13" width="15" height="9" fill="#35d0ff"/><path d="M14 28h15M14 34h10"/>',
   settings: '<path d="M24 4l4 1 1 5 4 2 5-2 4 6-4 4v6l4 3-4 7-5-2-4 3-1 5h-8l-1-5-4-3-5 2-4-7 4-3v-6l-4-4 4-6 5 2 4-2 1-5z" fill="#b9b4d6"/><circle cx="24" cy="24" r="6.5"/>',
+  boutique: '<path d="M7 20h34v23H7z" fill="#ff5a7a"/><path d="M4 13h40v9H4z" fill="#ff5a7a"/><path d="M21 13h6v30h-6z" fill="#ffd93b"/><path d="M24 13C12 12 13 2 19 4q4 2 5 9 1-7 5-9c6-2 7 8-5 9z" fill="#ffd93b"/>',
   tournaments: '<rect x="5" y="8" width="38" height="34" rx="6"/><path d="M5 18V14q0-6 6-6h26q6 0 6 6v4z" fill="#ff5a7a"/><path d="M16 30l6 5 10-10"/>',
   ranking: '<path d="M4 28h13v15H4z" fill="#35d0ff"/><path d="M17 18h14v25H17z" fill="#ffd93b"/><path d="M31 32h13v11H31z" fill="#ff9d42"/><path d="M24 3l2.5 5 5 .6-3.7 3.5 1 5L24 14.6l-4.800 2.5 1-5-3.7-3.5 5-.6z" fill="#c8f13a" stroke-width="2.4"/>',
   race: '<path d="M12 45V4" stroke-width="4"/><path d="M12 6h30l-6 10 6 10H12z"/><path d="M12 6h8v7h-8zM28 6h8l-1 7h-7zM20 13h8v7h-8zM12 20h8v6h-8zM28 20h9l3 6H28z" fill="#1b1640" stroke="none"/>',
@@ -15,7 +16,7 @@ const ICONES = {
   history: '<circle cx="24" cy="24" r="18"/><path d="M24 13v11l8 5" stroke-width="4"/><path d="M24 6v3M42 24h-3M24 42v-3M6 24h3" stroke="#ff5a7a"/>'
 };
 export const GROUPES = {
-  home: [['home', 'Accueil'], ['objectives', 'Objectifs'], ['news', 'Actus'], ['settings', 'Options']],
+  home: [['home', 'Accueil'], ['objectives', 'Objectifs'], ['news', 'Actus'], ['boutique', 'Boutique'], ['settings', 'Options']],
   tournaments: [['tournaments', 'Tournois'], ['ranking', 'Classement'], ['race', 'Race'], ['rivalries', 'Rivalités']],
   team: [['team', 'Argent'], ['player', 'Joueur'], ['stats', 'Stats'], ['honors', 'Palmarès'], ['history', 'Historique']]
 };

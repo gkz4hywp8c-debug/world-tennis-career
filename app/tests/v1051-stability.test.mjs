@@ -30,11 +30,11 @@ function baseSave(overrides = {}) {
   };
 }
 
-test('V10.7.0 version markers in app/html/manifest/sw', () => {
-  assert.match(app, /SAVE_VERSION='10\.7\.0'/);
-  assert.match(html, /application-version" content="10\.7\.0"/);
-  assert.match(manifest, /"version":"10\.7\.0"/);
-  assert.match(sw, /wtc-v1070-career-cache/);
+test('V10.8.0 version markers in app/html/manifest/sw', () => {
+  assert.match(app, /SAVE_VERSION='10\.8\.0'/);
+  assert.match(html, /application-version" content="10\.8\.0"/);
+  assert.match(manifest, /"version":"10\.8\.0"/);
+  assert.match(sw, /wtc-v1080-career-cache/);
 });
 
 test('validateSaveData rejects empty/incomplete/corrupt payloads', () => {
@@ -63,12 +63,12 @@ test('validateSaveData rejects empty/incomplete/corrupt payloads', () => {
   assert.equal(validateSaveData(liveBad), false);
 });
 
-test('migrateSaveData fills empty stats and bumps to 10.7.0', () => {
+test('migrateSaveData fills empty stats and bumps to 10.8.0', () => {
   const raw = baseSave();
   raw.player.stats = {};
   raw.version = '10.5.0';
   const m = migrateSaveData(raw);
-  assert.equal(m.version, '10.7.0');
+  assert.equal(m.version, '10.8.0');
   assert.equal(typeof m.player.stats, 'object');
   assert.equal(Number(m.player.stats.played), 0);
   assert.equal(Number(m.player.stats.bestStreak), 0);

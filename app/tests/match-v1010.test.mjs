@@ -18,15 +18,15 @@ const html=read('index.html');
 const sw=read('sw.js');
 const matchScreen=read('src/match-screen.js');
 
-test('V10.7.0 version bump (title, meta, header, SW cache)',()=>{
-  assert.match(app,/SAVE_VERSION='10\.7\.0'/);
-  assert.match(html,/V10\.7\.0/);
-  assert.match(html,/application-version" content="10\.7\.0"/);
-  assert.match(html,/<small>V10\.7\.0<\/small>/);
-  assert.match(sw,/wtc-v1070-career-cache/);
-  assert.match(eng,/migrated\.version='10\.7\.0'/);
+test('V10.8.0 version bump (title, meta, header, SW cache)',()=>{
+  assert.match(app,/SAVE_VERSION='10\.8\.0'/);
+  assert.match(html,/V10\.8\.0/);
+  assert.match(html,/application-version" content="10\.8\.0"/);
+  assert.match(html,/<small>V10\.8\.0<\/small>/);
+  assert.match(sw,/wtc-v1080-career-cache/);
+  assert.match(eng,/migrated\.version='10\.8\.0'/);
   const migrated=migrateSaveData({version:'10.0.4',season:1,week:1,dayIndex:0,player:makePlayer(),opponents:[makeOpponent(0)],tournaments:[{id:'t',name:'T'}],events:[]});
-  assert.equal(migrated.version,'10.7.0');
+  assert.equal(migrated.version,'10.8.0');
 });
 
 test('bug1 : points de départ étalés + sim multi-niveaux — top stable sur 3 saisons',()=>{

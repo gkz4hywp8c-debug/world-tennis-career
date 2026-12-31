@@ -1,4 +1,4 @@
-/* World Tennis Career — thème « Cartoon » (V10.7.0)
+/* World Tennis Career — thème « Cartoon » (V10.8.0)
    Chargé après styles.css : il change l'apparence, jamais les règles du jeu.
    Le préfixe « :is(html,#t) » donne à chaque règle la priorité sur styles.css sans modifier ce fichier.
    Principe : fond violet = texte blanc ; cartes claires = texte encre. Les deux jeux de couleurs passent par les mêmes variables. */
@@ -254,3 +254,24 @@ font-family:var(--display)!important;font-weight:400!important;font-style:normal
 :is(html,#t) .sous-onglets small{font:800 .72rem/1.1 var(--body);color:var(--k);white-space:nowrap}
 :is(html,#t) .sous-onglets button.active{background:var(--yel);transform:translateY(3px);box-shadow:0 1px 0 var(--k)}
 @media(max-width:350px){:is(html,#t) .sous-onglets{gap:4px}:is(html,#t) .sous-onglets button{border-width:2.5px;border-radius:13px}:is(html,#t) .sous-onglets small{font-size:.62rem}:is(html,#t) .finance-strip b{font-size:1rem!important;white-space:nowrap}}
+
+/* ===== Boutique et publicité ===== */
+:is(html,#t) .piece{display:inline-block;width:20px;height:20px;flex:none;vertical-align:-4px}:is(html,#t) .piece.grande{width:64px;height:64px}
+:is(html,#t) .boutique-tete{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+:is(html,#t) .bourse{display:flex;align-items:center;gap:6px;background:#fff;color:var(--k);border:3px solid var(--k);border-radius:14px;box-shadow:0 4px 0 var(--k);padding:5px 12px;font:400 1.15rem var(--display)}
+:is(html,#t) .boutique-regle{color:#fff;font-weight:600;margin:0 0 14px;line-height:1.4}
+:is(html,#t) .rayon{font:400 1.25rem var(--display);color:#fff;text-shadow:var(--trait);margin:6px 2px 10px}
+:is(html,#t) .articles{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:12px;margin-bottom:18px}
+:is(html,#t) .article{background:#fff;border:3px solid var(--k);border-radius:20px;box-shadow:0 5px 0 var(--k);padding:9px;text-align:center}
+:is(html,#t) .article.porte{background:var(--lim)}
+:is(html,#t) .article h3{font:400 1rem/1.15 var(--display);color:var(--k);margin:8px 0;text-shadow:none}
+:is(html,#t) .vitrine{height:92px;display:grid;place-items:center;border-radius:13px;overflow:hidden;background:#dff6ff}:is(html,#t) .vitrine.tete{background:#efe8ff}:is(html,#t) .vitrine.raquette{background:#fff6cf}:is(html,#t) .vitrine.stade{background:#ffe0e6}
+:is(html,#t) .vitrine svg{width:84px;height:84px;display:block}:is(html,#t) .vitrine.tenue svg,:is(html,#t) .vitrine.tete svg{align-self:end}
+:is(html,#t) .article button{width:100%;min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px;background:var(--yel);color:var(--k);border:3px solid var(--k);border-radius:14px;font:400 1.02rem var(--display);cursor:pointer}
+:is(html,#t) .article button.cher{background:#e2dff2}:is(html,#t) .article button.eu{background:var(--sky)}:is(html,#t) .article button.mis{background:#fff}
+:is(html,#t) .pub-voile{position:fixed;inset:0;z-index:38;background:#120c38d9;display:grid;place-items:center;padding:18px}
+:is(html,#t) .pub-carte{width:min(420px,100%);background:#fff;color:var(--k);border:3px solid var(--k);border-radius:22px;box-shadow:0 5px 0 var(--k);padding:18px;text-align:center;outline:none;display:grid;gap:12px}
+:is(html,#t) .pub-carte h2{font:400 1.6rem var(--display);color:var(--k);margin:0;text-shadow:none}:is(html,#t) .pub-carte p{margin:0;color:var(--k);font-weight:600}
+:is(html,#t) .pub-gain{display:flex;align-items:center;justify-content:center;gap:12px;background:#dff6ff;border:3px solid var(--k);border-radius:18px;padding:12px;font:400 2rem var(--display)}
+:is(html,#t) .pub-marque{font-weight:800;letter-spacing:.04em;color:var(--k)}
+:is(html,#t) .pub-ecran{display:grid;place-content:center;gap:8px;height:210px;background:var(--cor);border:3px solid var(--k);border-radius:18px;color:var(--k);padding:12px}:is(html,#t) .pub-ecran b{font:400 2rem var(--display)}:is(html,#t) .pub-ecran span{font-weight:800}

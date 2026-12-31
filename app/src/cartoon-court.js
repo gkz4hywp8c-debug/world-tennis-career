@@ -147,6 +147,9 @@ const LINES=[[-5.485,11.885,5.485,11.885],[-5.485,-11.885,5.485,-11.885],[-5.485
 const PEOPLE=(()=>{let s=7;const r=()=>{s=s*16807%2147483647;return s/2147483647;},a=[];
  for(let e=-1;e<2;e+=2)for(let q=0;q<13;q++)for(let i=0;i<54;i++){if(r()<.9)a.push([(i-26.5)*.78+r()*.2,1.9+q*.72,e*(21+q*.95),r(),r()]);if(r()<.9)a.push([e*(13+q*.95),1.9+q*.72,(i-26.5)*.8,r(),r()]);}return a;})();
 
+/** Tenue du joueur, stade et panneaux choisis : dessin seulement, aucun effet sur le point. */
+const BASE=LOOK[0];let DECOR={joueur:BASE,stade:null,panneaux:[],id:''};
+export function habiller({joueur={},stade=null,panneaux=[],id=''}={}){DECOR={joueur:{...BASE,...joueur},stade,panneaux,id:id+panneaux.map(p=>p.texte).join('|')};}
 export class CartoonCourt{
  constructor(){this.canvas=null;this.g=null;this.key='';this.scene=null;this.bg=new Map();this.W=this.H=0;this.quality=2;this.cost=0;this.fadeFrom=null;this.surface='hard';this.fatigue=[100,100];
   this.reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion:reduce)').matches;}
@@ -162,7 +165,7 @@ export class CartoonCourt{
  }
  unmount(){this.canvas?.parentElement?.classList.remove('cartoon-on');this.canvas?.remove();}
  /** Entre deux points : garde la dernière image ; au début d'un match, montre les joueurs en place. */
- rest(svg,key,surface,makeScene){if(!this.mount(svg))return false;if(this.key!==key){this.key=key;this.surface=surface;this.fadeFrom=null;this.draw(makeScene(),0);}else if(this.resize())this.draw(this.scene,this.u);return true;}
+ rest(svg,key,surface,makeScene){if(!this.mount(svg))return false;key+=DECOR.id;if(this.key!==key){this.key=key;this.surface=surface;this.fadeFrom=null;this.draw(makeScene(),0);}else if(this.resize())this.draw(this.scene,this.u);return true;}
  begin(scene,{surface,fatigue}={}){this.surface=surface||'hard';this.fatigue=fatigue||[100,100];this.fadeFrom=null;
   if(this.scene&&this.W&&!this.reduced){const c=document.createElement('canvas');c.width=this.canvas.width;c.height=this.canvas.height;c.getContext('2d').drawImage(this.canvas,0,0);this.fadeFrom=c;}
   this.scene=scene;}
@@ -192,9 +195,9 @@ export class CartoonCourt{
 
  /* ----- décor, dessiné une fois puis réutilisé ----- */
  backdrop(key,cam,cheer){
-  const id=key+this.surface;let c=this.bg.get(id);if(c)return c;
+  const id=key+this.surface+DECOR.id;let c=this.bg.get(id);if(c)return c;
   const px=Math.round(this.W*.1),py=Math.round(this.H*.1);c=document.createElement('canvas');c.width=Math.round((this.W+2*px)*this.dpr);c.height=Math.round((this.H+2*py)*this.dpr);
-  const g0=this.g,cam0=this.cam,C=SURFACES[this.surface]||SURFACES.hard,g=this.g=c.getContext('2d');this.cam=cam;g.setTransform(this.dpr,0,0,this.dpr,px*this.dpr,py*this.dpr);
+  const g0=this.g,cam0=this.cam,C={...(SURFACES[this.surface]||SURFACES.hard),...DECOR.stade},g=this.g=c.getContext('2d');this.cam=cam;g.setTransform(this.dpr,0,0,this.dpr,px*this.dpr,py*this.dpr);
   const sky=g.createLinearGradient(0,0,0,this.H);sky.addColorStop(0,C.sky[0]);sky.addColorStop(1,C.sky[1]);g.fillStyle=sky;g.fillRect(-px,-py,this.W+2*px,this.H+2*py);
   for(const e of [-1,1])for(let r=13;r>=0;r--){const y=1.2+r*.72,z=e*(20.4+r*.95),x=e*(12.4+r*.95);
    if(e*cam.f[2]>.2)this.poly([[-27-r,y,z],[27+r,y,z],[27+r,y+.75,z],[-27-r,y+.75,z]],r%2?C.a:C.b);
@@ -203,7 +206,7 @@ export class CartoonCourt{
    const s=q.s,col=CROWD[a*CROWD.length|0];this.dot(q.x,q.y,s*.27,s*.33,col);this.dot(q.x,q.y-s*.42,s*.17,s*.17,SKIN[b*4|0]);
    if(cheer&&b>.4){g.strokeStyle=col;g.lineWidth=s*.12;g.beginPath();g.moveTo(q.x-s*.2,q.y-s*.1);g.lineTo(q.x-s*.36,q.y-s*.85);g.moveTo(q.x+s*.2,q.y-s*.1);g.lineTo(q.x+s*.36,q.y-s*.85);g.stroke();}}
   for(const e of [-1,1]){if(e*cam.f[2]>.2){this.poly([[-12.4,0,e*20.3],[12.4,0,e*20.3],[12.4,1.7,e*20.3],[-12.4,1.7,e*20.3]],C.w);
-    for(const X of [-7.2,7.2]){const q=this.pr([X,.6,e*20.3]);g.fillStyle='#fff';g.font=`${q.s*.66}px "Lilita One",Inter,system-ui,sans-serif`;g.textAlign='center';g.fillText('WORLD TENNIS CAREER',q.x,q.y);}}
+    for(const X of [-7.2,7.2]){const q=this.pr([X,.6,e*20.3]),pub=DECOR.panneaux[X*e<0?0:1];if(pub){this.poly([[X-4.7,.12,e*20.29],[X+4.7,.12,e*20.29],[X+4.7,1.58,e*20.29],[X-4.7,1.58,e*20.29]],pub.fond,INK,Math.max(1,q.s*.09));const t=q.s*Math.min(1,14.5/Math.max(1,pub.texte.length));g.fillStyle=INK;g.font=`${t}px "Lilita One",Inter,system-ui,sans-serif`;g.textAlign='center';g.textBaseline='middle';const m=this.pr([X,.85,e*20.29]);g.fillText(pub.texte,m.x,m.y);g.textBaseline='alphabetic';continue;}g.fillStyle='#fff';g.font=`${q.s*.66}px "Lilita One",Inter,system-ui,sans-serif`;g.textAlign='center';g.fillText('WORLD TENNIS CAREER',q.x,q.y);}}
    this.poly([[e*12.3,0,-20.3],[e*12.3,0,27],[e*12.3,1.7,27],[e*12.3,1.7,-20.3]],C.w2);}
   const rect=(x,z,z2,col)=>this.poly([[-x,0,z],[x,0,z],[x,0,z2],[-x,0,z2]],col);rect(12.4,-20.3,34,C.apron);rect(5.485,-11.885,11.885,C.court);for(let i=0;i<8;i+=2)rect(5.485,-11.885+i*2.971,-11.885+(i+1)*2.971,C.band);
   for(const [x1,z1,x2,z2] of LINES){const d=nrm([x2-x1,0,z2-z1]),n=[d[2]*.065,0,-d[0]*.065],a=[x1,0,z1],b=[x2,0,z2];this.poly([add(a,n),add(b,n),add(b,n,-1),add(a,n,-1)],'#fff');}
@@ -217,7 +220,7 @@ export class CartoonCourt{
   const a=[];for(let i=0;i<=16;i++)a.push([X(i),h(X(i))+.05,0]);for(let i=16;i>=0;i--)a.push([X(i),h(X(i))-.07,0]);this.poly(a,'#fff',INK,Math.max(1,this.H*.0034));for(const e of [-6.4,6.4])this.seg([e,0,0],[e,1.12,0],.07,INK);}
 
  player(J,tired,u){
-  const g=this.g,c=LOOK[J.p],m=1.28,ol=.03,A=[],cam=this.cam;
+  const g=this.g,c=J.p?LOOK[1]:DECOR.joueur,m=1.28,ol=.03,A=[],cam=this.cam;
   const limb=(a,b,ra,rb,col,z=0,ref)=>A.push([(ref??this.dep(mix(a,b,.5)))-z,()=>{this.cap(a,b,ra+ol,rb+ol,INK);this.cap(a,b,ra,rb,col);const l=add(mul(cam.r,-ra*.38*K),cam.u,ra*.15*K);this.cap(add(a,l),add(b,l,rb/ra),ra*.42,rb*.42,shade(col,.22));}]);
   for(const s of ['R','L']){const h=J['h'+s],k=J['k'+s],f=J['f'+s],sh=J['s'+s],e=J['e'+s],a=J['a'+s],md=(p,q)=>this.dep(mix(p,q,.5));
    limb(h,k,.082*m,.062*m,c.sk);limb(h,mix(h,k,.55),.104*m,.1*m,c.so,.004,md(h,k));limb(k,f,.06*m,.04*m,c.sk);limb(mix(k,f,.72),f,.045*m,.045*m,'#ffffff',.004,md(k,f));limb(f,J['t'+s],.068*m,.061*m,c.ac,.02,this.dep(f));
@@ -234,8 +237,10 @@ export class CartoonCourt{
   this.dot(h.x,h.y,r+o,r*1.08+o,INK);this.dot(h.x,h.y,r,r*1.1,front?c.sk:c.hr);g.save();g.beginPath();g.ellipse(h.x,h.y,r,r*1.1,0,0,7);g.clip();
   if(front){this.dot(h.x,h.y-r*.95,r*1.15,r*.72,c.hr);this.dot(h.x+r*.75,h.y+r*.3,r*.5,r*.9,'rgba(60,20,0,.13)');}else this.dot(h.x-r*.35,h.y-r*.4,r*.55,r*.4,shade(c.hr,.18));
   g.fillStyle=c.hd;g.fillRect(h.x-r*1.2,h.y-r*.56,r*2.4,r*.26);g.restore();
+  if(c.couronne){g.beginPath();[[-.8,-.72],[-.72,-1.5],[-.34,-1.08],[0,-1.7],[.34,-1.08],[.72,-1.5],[.8,-.72]].forEach(([x,y],i)=>i?g.lineTo(h.x+x*r,h.y+y*r):g.moveTo(h.x+x*r,h.y+y*r));g.closePath();g.fillStyle='#ffd93b';g.fill();g.strokeStyle=INK;g.lineJoin='round';g.lineWidth=Math.max(1,r*.13);g.stroke();}
   if(front){const ex=dot(J.o.f,this.cam.r)*r*.75,mx=h.x+ex,my=h.y+r*.58;
    for(const s of [1,-1]){const x=h.x+ex+s*r*.4,y=h.y+r*.06;this.dot(x,y,r*.24,r*.3,'#fff');this.dot(x+ex*.1,y+r*.05,r*.13,r*.18,INK);this.dot(x-r*.04,y-r*.03,r*.05,r*.06,'#fff');}
+   if(c.lunettes){g.fillStyle=INK;for(const s of [1,-1])g.fillRect(h.x+ex+s*r*.42-r*.32,h.y-r*.14,r*.64,r*.38);g.fillRect(h.x+ex-r*.2,h.y-r*.08,r*.4,r*.1);g.fillStyle='#fff';for(const s of [1,-1])g.fillRect(h.x+ex+s*r*.42-r*.22,h.y-r*.06,r*.18,r*.08);}
    if(J.cel>.4){g.fillStyle='#7a1020';g.beginPath();g.ellipse(mx,my,r*.3,r*.2,0,0,Math.PI);g.closePath();g.fill();g.fillStyle='#fff';g.fillRect(mx-r*.24,my,r*.48,r*.06);}
    else{g.strokeStyle=INK;g.lineWidth=r*.09;g.lineCap='round';g.beginPath();g.moveTo(mx-r*.2,my+J.slump*r*.08);g.quadraticCurveTo(mx,my-J.slump*r*.12,mx+r*.2,my+J.slump*r*.08);g.stroke();}}
   if(tired)for(const s of [-1,1]){const a=(u*.9+(s>0?.5:0))%1;g.globalAlpha=1-a;this.dot(h.x+s*r*(1.15+a*.5),h.y-r*.4+a*r*1.5,r*.13,r*.2,'#8fe3ff');g.globalAlpha=1;} // fatigue : gouttes de sueur
@@ -244,7 +249,7 @@ export class CartoonCourt{
   const g=this.g,d=J.rd,n=nrm(cross(d,Math.abs(d[1])>.9?[0,0,1]:[0,1,0])),v=nrm(add(mul(n,.35),cross(d,n),.94)),R=Array.from({length:22},(_,i)=>{const a=i/22*6.2832;return this.pr(add(add(J.rh,d,Math.cos(a)*.175*K),v,Math.sin(a)*.135*K));});
   if(R[0].z<.3)return;const w=R[0].s*K,path=()=>{g.beginPath();R.forEach((a,i)=>i?g.lineTo(a.x,a.y):g.moveTo(a.x,a.y));g.closePath();};
   path();g.fillStyle='rgba(255,255,255,.25)';g.fill();g.strokeStyle='rgba(255,255,255,.8)';g.lineWidth=.008*w;g.beginPath();for(const i of [2,4,6,8]){g.moveTo(R[i].x,R[i].y);g.lineTo(R[22-i].x,R[22-i].y);const b=R[(33-i)%22],a=R[i];g.moveTo(a.x,a.y);g.lineTo(R[11-i].x,R[11-i].y);if(b){g.moveTo(R[22-i].x,R[22-i].y);g.lineTo(R[11+i].x,R[11+i].y);}}g.stroke();
-  for(const [lw,col] of [[.075,INK],[.034,c.ac]]){path();g.strokeStyle=col;g.lineWidth=lw*w;g.stroke();}this.seg(J.gr,J.thr,.07,INK);this.seg(J.gr,J.thr,.034,'#20242c');}
+  for(const [lw,col] of [[.075,INK],[.034,c.rq||c.ac]]){path();g.strokeStyle=col;g.lineWidth=lw*w;g.stroke();}this.seg(J.gr,J.thr,.07,INK);this.seg(J.gr,J.thr,.034,'#20242c');}
 
  ball(S,u,b){
   const g=this.g,R=.17,q=[];for(let i=0;i<12;i++){const t=u-i*.013;if(t>S.HIT[0].t)q.push(this.pr(ballAt(S,t)));}

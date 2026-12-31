@@ -1,0 +1,18 @@
+# World Tennis Career V10.8.0
+
+Non publiée : en attente de l'accord du propriétaire.
+
+## Boutique de style (`src/boutique.js`)
+- Nouveau sous-onglet Accueil › Boutique : 14 articles (tenues, tête, raquettes, stades), achetés en pièces.
+- Pièces : 100 offertes, victoire +20, défaite +5, tournoi gagné +50. Un match n'est payé qu'une fois.
+- Apparence seulement : visage, joueur et stade en vue 3D. Le terrain garde la couleur de sa surface. La vue 2D ne change pas. Ni moteur, ni probabilités, ni progression modifiés.
+- Clé séparée `wtc-boutique-v1`, propre à l'appareil : conservée avec une nouvelle carrière, absente de la sauvegarde et de l'export. Un contenu abîmé est mis de côté sous `wtc-boutique-v1:abime`.
+
+## Publicité (`src/pub.js`)
+- Panneaux du fond du court : le sponsor du joueur dans sa carrière s'affiche. Emplacement prêt pour deux vraies marques (`PARTENAIRES`, vide).
+- Vidéo facultative contre des pièces (5 par jour au plus) : code prêt, **aucune régie branchée**. Sans régie, aucun bouton n'apparaît et rien n'est chargé depuis internet.
+- La version d'essai du propriétaire (`meta wtc-essai`) montre de fausses pubs et de faux packs, annoncés comme exemples.
+
+## Non fait
+- Aucun paiement réel : il faut un hébergement autorisant la vente, un compte éditeur et une vérification des achats.
+- Tests : `tests/boutique.test.mjs`. Aucun test existant affaibli ; seuls les numéros de version ont changé.

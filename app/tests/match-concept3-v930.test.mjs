@@ -11,13 +11,13 @@ const css=readFileSync(new URL('../styles.css',import.meta.url),'utf8');
 const sw=readFileSync(new URL('../sw.js',import.meta.url),'utf8');
 const screen=readFileSync(new URL('../src/match-screen.js',import.meta.url),'utf8');
 
-test('V10.7.0 version, cache et migration matchSpeed/playPlan',()=>{
-  assert.match(app,/SAVE_VERSION='10\.7\.0'/);
-  assert.match(html,/10\.7\.0/);
-  assert.match(sw,/wtc-v1070-career-cache/);
+test('V10.8.0 version, cache et migration matchSpeed/playPlan',()=>{
+  assert.match(app,/SAVE_VERSION='10\.8\.0'/);
+  assert.match(html,/10\.8\.0/);
+  assert.match(sw,/wtc-v1080-career-cache/);
   const p=makePlayer(); const o=makeOpponent(1); const m=createMatch(p,o,'clay',3);
   const migrated=migrateSaveData({version:'9.2.0',season:1,week:1,dayIndex:0,player:p,opponents:[o],tournaments:[{id:'t',name:'T'}],events:[],settings:{sound:true,haptics:true},liveMatch:m,liveOpponentId:o.id});
-  assert.equal(migrated.version,'10.7.0');
+  assert.equal(migrated.version,'10.8.0');
   assert.equal(migrated.settings.matchSpeed,1);
   assert.equal(migrated.liveMatch.playPlan,'baseline');
 });

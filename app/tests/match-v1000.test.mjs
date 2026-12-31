@@ -17,15 +17,15 @@ const css=read('styles.css');
 const sw=read('sw.js');
 const html=read('index.html');
 
-test('V10.7.0 version, cache network-first et clé wtc-v60',()=>{
-  assert.match(app,/SAVE_VERSION='10\.7\.0'/);
-  assert.match(html,/V10\.7\.0/);
-  assert.match(sw,/wtc-v1070-career-cache/);
+test('V10.8.0 version, cache network-first et clé wtc-v60',()=>{
+  assert.match(app,/SAVE_VERSION='10\.8\.0'/);
+  assert.match(html,/V10\.8\.0/);
+  assert.match(sw,/wtc-v1080-career-cache/);
   assert.match(sw,/skipWaiting/);
   assert.match(sw,/clients\.claim/);
   assert.match(readFileSync(new URL('../src/save-store.js',import.meta.url),'utf8'),/storeKey = 'wtc-v60-career'/);
   const migrated=migrateSaveData({version:'9.9.0',season:1,week:1,dayIndex:0,player:makePlayer(),opponents:[makeOpponent(0)],tournaments:[{id:'t',name:'T'}],events:[]});
-  assert.equal(migrated.version,'10.7.0');
+  assert.equal(migrated.version,'10.8.0');
 });
 
 test('finishMatch anti-double-comptage (pause + recheck)',()=>{

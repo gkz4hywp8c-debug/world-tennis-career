@@ -13,16 +13,16 @@ const sw=readFileSync(new URL('../sw.js',import.meta.url),'utf8');
 const screen=readFileSync(new URL('../src/match-screen.js',import.meta.url),'utf8');
 const anim=readFileSync(new URL('../src/point-animation.js',import.meta.url),'utf8');
 
-test('V10.7.0 version, cache network-first et save key historique',()=>{
-  assert.match(app,/SAVE_VERSION='10\.7\.0'/);
+test('V10.8.0 version, cache network-first et save key historique',()=>{
+  assert.match(app,/SAVE_VERSION='10\.8\.0'/);
   assert.match(readFileSync(new URL('../src/save-store.js',import.meta.url),'utf8'),/storeKey = 'wtc-v60-career'/);
-  assert.match(html,/10\.7\.0/);
-  assert.match(sw,/wtc-v1070-career-cache/);
+  assert.match(html,/10\.8\.0/);
+  assert.match(sw,/wtc-v1080-career-cache/);
   assert.match(sw,/skipWaiting/);
   assert.match(sw,/clients\.claim/);
   assert.match(sw,/icons\.js/);
   const migrated=migrateSaveData({version:'9.4.0',season:1,week:1,dayIndex:0,player:makePlayer(),opponents:[makeOpponent(0)],tournaments:[{id:'t',name:'T'}],events:[]});
-  assert.equal(migrated.version,'10.7.0');
+  assert.equal(migrated.version,'10.8.0');
 });
 
 test('icônes SVG homogènes pour nav, Match et actions',()=>{
