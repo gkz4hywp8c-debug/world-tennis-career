@@ -1,7 +1,7 @@
-const CACHE='wtc-v1061-career-cache';
+const CACHE='wtc-v1070-career-cache';
 const PRECACHE=[
-  './','./index.html','./styles.css',
-  './src/app.js','./src/engine.js','./src/career-memory.js','./src/match-screen.js','./src/point-animation.js','./src/cartoon-court.js','./src/icons.js',
+  './','./index.html','./styles.css','./cartoon.css','./fonts/lilita-one.woff2','./fonts/baloo-600.woff2','./fonts/baloo-800.woff2',
+  './src/app.js','./src/engine.js','./src/career-memory.js','./src/match-screen.js','./src/point-animation.js','./src/cartoon-court.js','./src/visage.js','./src/icons.js',
   './src/save-codec.js','./src/save-guard.js','./src/save-store.js','./src/rescue.js','./src/match-report.js','./src/season-review.js','./src/legacy.js','./src/rules.js','./src/career-status.js',
   './manifest.webmanifest','./og.jpg',
   './icons/icon.svg','./icons/icon-180.png','./icons/icon-192.png','./icons/icon-512.png','./icons/icon-512-maskable.png',
@@ -9,7 +9,7 @@ const PRECACHE=[
   './icons/logo-home.webp','./icons/logo-home.png'
 ];
 
-const NETWORK_FIRST=/\/(index\.html|styles\.css|src\/.+\.js)(\?|$)|\/$|\/manifest\.webmanifest(\?|$)/;
+const NETWORK_FIRST=/\/(index\.html|styles\.css|cartoon\.css|src\/.+\.js)(\?|$)|\/$|\/manifest\.webmanifest(\?|$)/;
 
 /** Stable cache key: URL string so Vary: Origin on the live host cannot poison lookups. */
 function cacheKey(request) {

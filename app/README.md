@@ -1,9 +1,9 @@
-# World Tennis Career V10.6.1
+# World Tennis Career V10.7.0
 
 Simulation de carrière de tennis professionnel (PWA, français).
 
-## Nouveautés V10.6.1
-Animation des matchs « Cartoon dynamique » (`src/cartoon-court.js`, dessin seulement). Détail : CHANGELOG-V10.6.1.md.
+## Nouveautés V10.7.0
+Style cartoon sur toute l'application (`cartoon.css`) et match en plein écran, avec l'animation « Cartoon dynamique » de la V10.6.1. Apparence seulement. Détail : CHANGELOG-V10.7.0.md et CHANGELOG-V10.6.1.md.
 
 ## Nouveautés V10.6.0
 Bilans de match et de saison, objectifs selon le rang, retraite volontaire, tournois et circuit corrigés.

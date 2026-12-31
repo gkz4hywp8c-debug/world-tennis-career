@@ -15,20 +15,20 @@ const css = read('styles.css');
 const sw = read('sw.js');
 const manifest = read('manifest.webmanifest');
 
-test('V10.6.1 version bump (title, meta, header, SW cache)', () => {
-  assert.match(app, /SAVE_VERSION='10\.6\.1'/);
-  assert.match(html, /V10\.6\.1/);
-  assert.match(html, /application-version" content="10\.6\.1"/);
-  assert.match(html, /<small>V10\.6\.1<\/small>/);
-  assert.match(sw, /wtc-v1061-career-cache/);
-  assert.match(manifest, /"version"\s*:\s*"10\.6\.1"/);
-  assert.match(eng, /migrated\.version='10\.6\.1'/);
+test('V10.7.0 version bump (title, meta, header, SW cache)', () => {
+  assert.match(app, /SAVE_VERSION='10\.7\.0'/);
+  assert.match(html, /V10\.7\.0/);
+  assert.match(html, /application-version" content="10\.7\.0"/);
+  assert.match(html, /<small>V10\.7\.0<\/small>/);
+  assert.match(sw, /wtc-v1070-career-cache/);
+  assert.match(manifest, /"version"\s*:\s*"10\.7\.0"/);
+  assert.match(eng, /migrated\.version='10\.7\.0'/);
   const migrated = migrateSaveData({
     version: '10.3.0', season: 1, week: 1, dayIndex: 0,
     player: makePlayer(), opponents: [makeOpponent(0)],
     tournaments: [{id: 't', name: 'T'}], events: []
   });
-  assert.equal(migrated.version, '10.6.1');
+  assert.equal(migrated.version, '10.7.0');
 });
 
 test('SW offline: ignoreVary + URL cache keys + navigate-only HTML fallback', () => {

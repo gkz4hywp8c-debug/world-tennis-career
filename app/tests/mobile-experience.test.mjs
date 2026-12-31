@@ -71,7 +71,7 @@ test('lisibilité mobile : zoom autorisé, tailles minimales et retours tactiles
 
 test('migration V8.7 vers V8.9 conserve les carrières existantes sans réafficher le guide initial',()=>{
   const p=makePlayer({birthYear:2006}); const old={version:'8.7',season:2,week:5,dayIndex:368,player:p,opponents:[makeOpponent(0)],tournaments:[{id:'t',name:'Test'}],events:[]};
-  const migrated=migrateSaveData(old); assert.equal(migrated.version,'10.6.1');
+  const migrated=migrateSaveData(old); assert.equal(migrated.version,'10.7.0');
   assert.equal(migrated.firstMatchGuidanceDismissed,true);
   for(const role of ['coach','physio','fitness','mental','agent','nutrition']) assert.ok(Object.hasOwn(migrated.player.staff,role));
 });

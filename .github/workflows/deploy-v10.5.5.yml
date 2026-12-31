@@ -1,4 +1,4 @@
-name: Publier WORLD TENNIS CAREER V10.6.1
+name: Publier WORLD TENNIS CAREER V10.7.0
 
 on:
   push:
@@ -61,7 +61,7 @@ jobs:
       - name: Configurer GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Contrôler et préparer V10.6.1
+      - name: Contrôler et préparer V10.7.0
         shell: bash
         run: |
           set -euo pipefail
@@ -69,11 +69,11 @@ jobs:
           test -f "$APP_ROOT/index.html"
           test -f "$APP_ROOT/manifest.webmanifest"
           test -f "$APP_ROOT/sw.js"
-          grep -q 'name="application-version" content="10.6.1"' "$APP_ROOT/index.html"
-          grep -q "World Tennis Career V10.6.1" "$APP_ROOT/index.html"
+          grep -q 'name="application-version" content="10.7.0"' "$APP_ROOT/index.html"
+          grep -q "World Tennis Career V10.7.0" "$APP_ROOT/index.html"
           mkdir -p _site
           # Seuls les fichiers dont le jeu a besoin sont publiés : ni tests, ni rapports, ni outils de développement.
-          for item in index.html styles.css manifest.webmanifest sw.js og.jpg src icons; do
+          for item in index.html styles.css cartoon.css fonts manifest.webmanifest sw.js og.jpg src icons; do
             cp -a "$APP_ROOT/$item" _site/
           done
           # Tout fichier que le mode hors ligne met en cache doit être publié.
@@ -82,7 +82,7 @@ jobs:
           test -f _site/src/app.js
           test -f _site/src/save-store.js
           echo "Version publiée :"
-          grep -nE 'application-version|World Tennis Career V10.6.1' _site/index.html
+          grep -nE 'application-version|World Tennis Career V10.7.0' _site/index.html
           echo "Fichiers préparés : $(find _site -type f | wc -l)"
 
       - name: Préparer l'artefact Pages

@@ -23,11 +23,11 @@ const swSrc = readFileSync(join(root, 'sw.js'), 'utf8');
 const fixtureStripped = readFileSync(join(root, 'tests/fixtures/engine-logic-v1053.stripped.js'), 'utf8');
 const fixtureSha = readFileSync(join(root, 'tests/fixtures/engine-logic-v1053.sha256'), 'utf8').trim();
 
-test('version markers 10.6.1 / wtc-v1061', () => {
-  assert.match(appSrc, /SAVE_VERSION='10\.6\.1'/);
-  assert.match(engSrc, /migrated\.version='10\.6\.1'/);
-  assert.match(swSrc, /wtc-v1061-career-cache/);
-  assert.match(html, /application-version" content="10\.6\.1"/);
+test('version markers 10.7.0 / wtc-v1070', () => {
+  assert.match(appSrc, /SAVE_VERSION='10\.7\.0'/);
+  assert.match(engSrc, /migrated\.version='10\.7\.0'/);
+  assert.match(swSrc, /wtc-v1070-career-cache/);
+  assert.match(html, /application-version" content="10\.7\.0"/);
   assert.match(appSrc, /preImportStagingKey/);
   assert.match(appSrc, /preImportLegacyKey/);
 });
@@ -317,7 +317,7 @@ test('long-run: 3 seasons via engine week loop with mid-run save/reload, no data
   const store = new Map();
   const save = () => {
     state.saveUpdatedAt = (Number(state.saveUpdatedAt) || 0) + 1;
-    state.version = '10.6.1';
+    state.version = '10.7.0';
     store.set('career', JSON.stringify(state));
   };
   const load = () => {

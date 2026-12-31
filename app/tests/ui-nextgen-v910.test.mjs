@@ -12,14 +12,14 @@ const screen=readFileSync(new URL('../src/match-screen.js',import.meta.url),'utf
 const sw=readFileSync(new URL('../sw.js',import.meta.url),'utf8');
 const manifest=readFileSync(new URL('../manifest.webmanifest',import.meta.url),'utf8');
 
-test('version V10.6.1 harmonisée HTML, app, cache et manifeste',()=>{
-  assert.match(app,/SAVE_VERSION='10\.6\.1'/);
-  assert.match(html,/World Tennis Career V10\.6\.1/);
-  assert.match(html,/application-version" content="10\.6\.1"/);
-  assert.match(manifest,/"version"\s*:\s*"10\.6\.1"/);
-  assert.match(sw,/wtc-v1061-career-cache/);
+test('version V10.7.0 harmonisée HTML, app, cache et manifeste',()=>{
+  assert.match(app,/SAVE_VERSION='10\.7\.0'/);
+  assert.match(html,/World Tennis Career V10\.7\.0/);
+  assert.match(html,/application-version" content="10\.7\.0"/);
+  assert.match(manifest,/"version"\s*:\s*"10\.7\.0"/);
+  assert.match(sw,/wtc-v1070-career-cache/);
   const migrated=migrateSaveData({version:'9.0.4',season:1,week:1,dayIndex:0,player:makePlayer(),opponents:[makeOpponent(0)],tournaments:[{id:'t',name:'Test'}],events:[]});
-  assert.equal(migrated.version,'10.6.1');
+  assert.equal(migrated.version,'10.7.0');
 });
 
 test('navigation principale en 5 onglets Accueil Calendrier Match Entraînement Carrière',()=>{
