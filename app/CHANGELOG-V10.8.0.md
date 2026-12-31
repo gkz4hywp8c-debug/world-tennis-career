@@ -1,6 +1,6 @@
 # World Tennis Career V10.8.0
 
-Non publiée : en attente de l'accord du propriétaire.
+Mise en ligne le 31 décembre 2026, avec l'accord du propriétaire.
 
 ## Boutique de style (`src/boutique.js`)
 - Nouveau sous-onglet Accueil › Boutique : 14 articles (tenues, tête, raquettes, stades), achetés en pièces.
