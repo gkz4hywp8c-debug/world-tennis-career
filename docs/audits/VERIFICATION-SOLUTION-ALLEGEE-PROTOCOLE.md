@@ -55,3 +55,16 @@ Fixée à l'avance :
 - **Abandonner :** deux de ces critères ou plus échouent, ou les petits tournois redeviennent avantageux en moyenne au niveau 65.
 
 Les effets sur les carrières existantes et les titres n'ont pas de seuil d'origine. Ils sont décrits et peuvent ajouter une **condition** à la recommandation : une protection des carrières est exigée si un profil perd encore plus de 25 places, en médiane, cinq saisons après la bascule par rapport à la même carrière sans les nouvelles règles.
+
+## Complément, ajouté après la lecture des 700 premières carrières
+
+Écrit le 31 décembre 2026, **après** les résultats principaux et **avant** le calcul de ce complément. Il ne change ni les critères, ni le verdict, ni la règle de recommandation : ceux-ci restent calculés sur les graines 1001 à 1020.
+
+Deux points le justifient :
+
+1. **Débutant bien géré :** 111,2 % des victoires attendues, contre 113,9 % dans l'étude précédente. L'écart est trop grand pour les marges d'erreur annoncées. Trois anciennes carrières rejouées sont identiques : le banc n'est pas en cause.
+2. **Critère 1 :** le débutant de référence atteint la 101e place dans deux carrières sur vingt, à un rang du seuil.
+
+Calcul : solution allégée, 30 saisons, graines 1201 à 1240, jamais utilisées. Profils : débutant bien géré, de référence et mal géré, 40 carrières chacun (120 au total).
+
+Lecture, pour information : position de l'intervalle à 95 % par rapport à la bande de 90 à 110 % ; nombre de carrières où le débutant de référence entre dans le Top 100 dès la saison 3. Toute entrée est signalée dans le rapport comme une fragilité du critère 1.
