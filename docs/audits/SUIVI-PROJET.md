@@ -8,6 +8,7 @@ Document central. Il est mis à jour à chaque lot, dans la branche du lot.
 | 1 à 3A | Premières corrections, tournois, clarté | `fix/lot-1…`, `fix/lot-2…`, `fix/lot-3a…` | Validés ; réserves levées au lot 4 |
 | 4 | Technique et reprises du contre-audit | `fix/lot-4-technique` | Terminé |
 | 5 | Étude sportive | `etude/lot-5-sport` | Terminé : aucun réglage ne remplit les cinq critères ([rapport](ETUDE-LOT-5-SPORT.md)) |
+| 5 bis | Étude des petits tournois | `etude/petits-tournois` | Terminée : la meilleure solution remplit quatre critères sur cinq, rien n'est intégré ([rapport](ETUDE-PETITS-TOURNOIS.md)) |
 | 6 | Équilibrage | `feat/lot-6-hors-match` | Écrit et testé, **éteint sans votre accord** |
 | 7 | Neuf qualités et premier serveur | `feat/lot-7-qualites` | Écrit et testé, **éteint sans votre accord** |
 | 8 | Bilan de match | `feat/lot-8-bilan` | Terminé |

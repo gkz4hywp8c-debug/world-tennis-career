@@ -1,205 +1,242 @@
 # Petits tournois : rapport comparatif
 
-Étude du 30 décembre 2026, en simulation seulement. Rien n'a changé dans le jeu.
+Étude des 30 et 31 décembre 2026, en simulation seulement. **Rien n'a changé dans le jeu.**
 
-**Conclusion : aucune solution ne remplit les cinq critères. Je ne recommande pas d'intégrer ces réglages en l'état.** L'étude fait pourtant progresser le problème : avec la meilleure solution, l'avantage moyen des petits tournois disparaît pour le niveau 65. Elle a aussi un défaut : les bons joueurs perdent plus souvent et sont moins bien classés en fin de carrière.
+## Conclusion
+
+**Aucune solution ne remplit les cinq critères. La meilleure, appelée ici « solution allégée », en remplit quatre.**
+
+- Elle supprime l'avantage des petits tournois pour le niveau 65 : aucune saison concernée sur 28, dans dix carrières.
+- Elle ne touche pas à la force des joueurs en match.
+- Elle ne manque que le critère 4 : les deux joueurs mal gérés gagnent 89 % des matchs attendus (90 au moins), le débutant bien géré 114 % (110 au plus).
+- Elle a un coût pour les carrières en cours : un joueur de niveau 65 ou 75 bien classé perd 80 à 90 places la première saison.
+
+Selon la règle fixée avant les calculs, je ne recommande donc pas de l'intégrer sans décision de votre part. C'est en revanche la base que je conseille. Voir [Recommandation](#recommandation).
 
 - [Protocole](ETUDE-PETITS-TOURNOIS-PROTOCOLE.md) : critères et choix, écrits avant les calculs correspondants
 - [Données](donnees-petits-tournois/) : une ligne par saison simulée
 - [Outils](sondes-petits-tournois/) : programmes de simulation et de lecture
 
-## Les réglages comparés
-
-- **Jeu actuel** : ce que vous avez aujourd'hui en ligne, pour les règles sportives.
-- **Règles en attente** : les 18 règles déjà écrites dans le jeu mais éteintes.
-- **Solution 1** : les règles en attente, plus quatre changements :
-  - points des Contender réduits de moitié ;
-  - tours intermédiaires des WTT 250 et 500 mieux payés, sans toucher aux points du vainqueur ;
-  - Contender 50, 75 et 100 fermés aux 80, 60 et 45 premiers ;
-  - adversaires plus forts dans les WTT 250 et 500.
-- **Solution 2** : la même, avec des points de Contender réduits de 30 % seulement.
-
 ## Pourquoi les petits tournois avantagent le niveau 65
 
-Le défaut n'existe pas dans le jeu actuel. Il apparaît avec les règles en attente. Quatre causes :
+Le défaut n'existe pas dans le jeu actuel. Il apparaît avec les 18 règles déjà écrites mais éteintes. Cinq causes :
 
 1. **Les points sont trop proches.** Gagner un Contender 100 rapporte 235 points, contre 300 pour un WTT 250.
-2. **Les adversaires sont bien plus faibles.** Ils sont classés entre la 50e et la 180e place, contre la 10e à la 90e en WTT 250.
+2. **Les adversaires y sont bien plus faibles.** Ils sont classés entre la 50e et la 180e place, contre la 10e à la 90e en WTT 250.
 3. **L'accès reste ouvert longtemps**, jusqu'à la 20e place mondiale.
-4. **Le joueur simulé choisit mal.** Dans le profil « grands tournois », il prend toujours le plus gros tournoi accessible, même s'il y perd vite. Un joueur de niveau 65 qui mélange petits et grands fait mieux que les deux autres.
+4. **Les adversaires simulés sont payés avec l'ancien barème**, le joueur avec le nouveau.
+5. **Le joueur simulé choisit mal.** Le profil « grands tournois » prend toujours le plus gros tournoi accessible, même s'il y perd vite.
 
-Points gagnés en moyenne par tournoi joué, niveau 65 au départ, 30 saisons :
+Effet mesuré avec les règles éteintes, au niveau 65 : un Contender 100 rapporte 75 points en moyenne au joueur des petits tournois, un WTT 250 en rapporte 31 au joueur des grands. Avec la solution allégée, l'écart se réduit à 52 contre 41.
 
-| Tournoi | Règles en attente | Solution 1 | Solution 2 |
-|---|---|---|---|
-| Contender 100 (joueur limité aux petits) | 75 | 48 | 58 |
-| WTT 250 (joueur des grands) | 31 | 28 | 29 |
-| WTT 500 (joueur des grands) | 16 | 16 | 15 |
+## Les solutions comparées
 
-Même avec la solution 1, un Contender 100 rapporte donc encore plus qu'un WTT 250 à ce joueur.
-
-## Les solutions testées une par une
-
-120 carrières de 12 saisons. Rang médian du niveau 65, grands tournois / petits tournois. Le défaut existe quand le second nombre est nettement plus petit.
-
-| Changement ajouté aux règles en attente | Saison 5 | Saison 10 | Avis |
-|---|---|---|---|
-| Aucun | 88 / 62 | 73 / 28 | Défaut net |
-| Points des Contender −30 % | 84 / 51 | 67 / 37 | Peu d'effet |
-| Points des Contender −50 % | 95 / 87 | 74 / 51 | Aide |
-| Tours intermédiaires mieux payés | 75 / 62 | 71 / 28 | Aide au début seulement |
-| Accès fermé plus tôt | 83 / 97 | 69 / 69 | **Le plus efficace seul**, mais défaut en saison 3 |
-| Adversaires des Contender plus forts | 88 / 80 | 80 / 56 | Aide partielle |
-| Au plus 4 Contender comptés | 91 / 76 | 69 / 51 | Crée un défaut au niveau 85 |
-| Adversaires des WTT 250 et 500 plus forts | 86 / 62 | 71 / 28 | Aucun effet ici, mais limite la hausse des victoires |
-
-Aucun ne suffit seul. L'exploration a ensuite comparé huit réglages sur tous les profils. Les deux meilleures solutions sont passées à la confirmation.
-
-## Confirmation : les cinq critères
-
-240 carrières de 30 saisons, sur des tirages jamais utilisés. ✔ rempli, ✘ non rempli.
-
-| Critère | Jeu actuel | Règles en attente | **Solution 1** | Solution 2 |
+| Changement ajouté aux 18 règles éteintes | Allégée | P | Q | Touche la force en match ? |
 |---|---|---|---|---|
-| 1. Pas de faux classement des débutants (1 % au plus, et cas de référence hors du Top 100) | ✘ 50 % | ✘ 1,1 % ; rang 87 | ✘ 1,6 % ; rang 88 | ✘ 0,9 % ; rang 93 |
-| 2. Rang conforme au niveau (80 et 85) | ✔ | ✔ | ✔ | ✔ |
-| 3. Petits tournois jamais avantageux | ✔ | ✘ 3 saisons lues sur 4 | ✘ saison 30 seulement | ✘ saison 10 seulement |
-| 4. Victoires de 90 à 110 % de l'attendu, et hausse de 25 % au plus | ✘ | ✘ hausse +28 % et +21 % | ✘ hausse **+7 % et +9 %** | ✘ hausse +12 % et +11 % |
-| 5. Circuit stable | ✔ | ✔ | ✔ | ✔ |
-| **Total** | 3 sur 5 | 2 sur 5 | 2 sur 5 | 2 sur 5 |
+| Points des Contender divisés par deux | ✔ | ✔ | ✔ | Non |
+| WTT 250 et 500 : tours intermédiaires mieux payés, titres inchangés | ✔ | ✔ | ✔, défaites d'entrée moins payées | Non |
+| Contender 50, 75 et 100 fermés aux 80, 60 et 45 premiers | ✔ | ✔ | ✔ | Non |
+| Adversaires payés avec le même barème que le joueur | ✔ | ✔ | ✔ | Non |
+| Points des Futures réduits de 15 % | ✔ | ✔ | ✔ | Non |
+| WTT 250 fermés aux 25 premiers | ✔ | ✔ | ✔ | Non |
+| Un peu plus d'énergie récupérée chaque jour (+0,8) | | ✔ | ✔ | **Oui** |
+| Bonus du staff en match réduits de 30 % | | ✔ | ✔ | **Oui** |
+| Adversaires plus forts en WTT 250 et 500 | | | ✔ | Non, mais les tableaux changent |
 
-Les deux hausses du critère 4 sont celles des niveaux 80 et 85.
+Codes utilisés dans les données : allégée = `B+C5+D+E+O+T+Y`, P = `B+C5+D+E+O+N1+P+T+Y`, Q = `B+C5+D2+E+V+O+N1+P+T+Y`, règles éteintes seules = `B`, jeu actuel = `A`.
 
-**Le total trompe un peu.** Le jeu actuel remplit trois critères, mais ses échecs sont très forts : la moitié des saisons des débutants sont dans le Top 100 avec plus de défaites que de victoires. Les solutions échouent de peu, sauf sur les points signalés plus bas.
+## Les cinq critères
 
-**L'exploration donnait quatre critères à la solution 1. La confirmation l'a démenti.** C'est pour cela qu'elle existe : elle est plus longue et utilise de nouveaux tirages.
+30 saisons par carrière, tirages jamais utilisés auparavant. Dix carrières par type de joueur, cinq pour les règles éteintes (première partie, autres tirages).
+
+| Critère | Jeu actuel | Règles éteintes | **Allégée** | P | Q |
+|---|---|---|---|---|---|
+| 1a. Débutants dans le Top 100 avec un bilan négatif : 1 % des saisons au plus | ✘ 51 % | ✘ 1,1 % | ✔ 0,7 % | ✔ 0,2 % | ✔ 0,6 % |
+| 1b. Débutant de référence jamais dans le Top 100 dès la saison 3 | ✘ 15e | ✘ 87e | ✔ 102e | ✘ 93e | ✘ 92e |
+| 2. Rang conforme au niveau (80 et 85) | ✔ | ✔ | ✔ | ✔ | ✔ |
+| 3. Petits tournois jamais avantageux | ✔ | ✘ | ✔ | ✔ | ✘ saison 5 |
+| 4a. Victoires entre 90 et 110 % de l'attendu | ✘ 25 à 117 % | ✘ | ✘ **89 à 114 %** | ✔ 92 à 109 % | ✔ 92 à 108 % |
+| 4b. Hausse des victoires de 25 % au plus (niveaux 80 et 85) | Référence | ✘ +28 et +21 % | ✔ +12 et −11 % | ✔ +13 et −9 % | ✔ +16 et −10 % |
+| 5. Circuit stable | ✔ | ✔ | ✔ | ✔ | ✔ |
+| **Critères remplis** | **3** | **2** | **4** | **4** | **3** |
+
+Le jeu actuel remplit trois critères, mais ses échecs sont très forts : le débutant de référence y est 15e à 27e mondial en perdant cinq matchs sur six.
+
+### Les critères 1 et 4 s'opposent
+
+C'est le principal enseignement. Aider les joueurs fatigués (P et Q) remplit le critère 4, mais fait entrer le débutant mal géré dans le Top 100. Ne pas les aider (allégée) fait l'inverse.
+
+- **Avec P**, le débutant de référence entre dans le Top 100 pendant 20 saisons sur 280, entre la 93e et la 100e place, à partir de la saison 16. Il est alors passé d'un niveau 49 à environ 74 et gagne 69 matchs sur 96. Ce n'est plus le faux classement d'origine, mais le critère écrit compte bien un échec.
+- **Avec l'allégée**, l'écart du critère 4 est de 1 point environ en bas et de 4 points en haut. Il vient de la gestion : fatigue pour les uns, staff complet pour l'autre. Il ne vient pas des petits tournois.
+
+Ces explications ne changent ni les critères ni le verdict.
 
 ### Critère 3 en détail, niveau 65
 
-Rang médian, grands / petits tournois :
+Rang médian, joueur des grands tournois / joueur limité aux petits :
 
-| Réglage | S3 | S5 | S10 | S20 | S30 | Écart moyen |
+| Réglage | S5 | S10 | S20 | S30 | Écart moyen | Saisons où les petits gagnent plus de 5 places |
 |---|---|---|---|---|---|---|
-| Jeu actuel | 98 / 119 | 27 / 119 | 19 / 116 | 29 / 106 | 24 / 93 | petits moins bien classés de 80 places |
-| Règles en attente | 104 / 83 | 84 / 53 | 44 / 31 | 45 / 41 | 85 / 70 | petits **mieux** classés de 15 places |
-| **Solution 1** | 85 / 96 | 85 / 81 | 75 / 88 | 75 / 70 | 95 / 84 | petits moins bien classés de 7 places |
-| Solution 2 | 97 / 87 | 92 / 93 | 66 / 54 | 73 / 68 | 79 / 88 | petits moins bien classés de 3 places |
+| Jeu actuel | 28 / 118 | 20 / 113 | 29 / 108 | 20 / 93 | petits 80 places plus bas | 0 sur 28 |
+| Règles éteintes | 84 / 53 | 44 / 31 | 45 / 41 | 85 / 70 | petits **15 places plus haut** | 18 sur 28 |
+| **Allégée** | 101 / 104 | 70 / 91 | 54 / 90 | 85 / 94 | petits 21 places plus bas | **0 sur 28** |
+| P | 102 / 100 | 72 / 84 | 52 / 79 | 86 / 93 | petits 19 places plus bas | **0 sur 28** |
+| Q | 103 / 96 | 74 / 81 | 72 / 84 | 82 / 94 | petits 9 places plus bas | 6 sur 28 |
 
-Les saisons lues par le critère sont 5, 10, 20 et 30. Sur les 28 saisons de la 3e à la 30e, les petits tournois gardent plus de 5 places d'avance dans 18 saisons avec les règles en attente, **3 avec la solution 1** (saisons 4, 6 et 30) et 11 avec la solution 2.
+L'écart va dans le même sens dans les dix carrières, pour les trois solutions. Pour mesurer la part du hasard, j'ai retiré au sort dix carrières parmi les dix, 4 000 fois : le critère reste rempli dans 96 % des cas avec l'allégée, et 80 % avec P.
 
-L'écart moyen de la solution 1 va dans le même sens pour les cinq tirages (de 4 à 12 places). L'échec de la saison 30 repose sur la médiane de cinq carrières, donc une part de hasard est possible. Je ne l'ai pas mesurée, et le critère reste non rempli.
+Au niveau 85, les grands tournois restent toujours préférables, de 40 à 48 places.
 
-Au niveau 85, les grands tournois restent toujours préférables, avec tous les réglages.
-
-Le joueur de niveau 65 qui **mélange** petits et grands reste mieux classé que celui qui ne joue que les grands : 11 places en moyenne avec la solution 1, contre 24 avec les règles en attente. Cela me paraît sain : bien choisir ses tournois doit être récompensé.
-
-### Pourquoi les critères 1 et 4 échouent encore
-
-- **Critère 1, cas de référence :** il entre dans le Top 100 vers les saisons 13 à 20, entre la 88e et la 100e place. Il a alors progressé d'un niveau d'environ 50 à plus de 70, et il gagne deux matchs sur trois. Le critère écrit le compte comme un échec, mais ce n'est plus le faux classement d'origine.
-- **Critère 1, débutant moyen :** 7 saisons sur 435 dans le Top 100 avec un bilan légèrement négatif (4 autorisées) pour la solution 1.
-- **Critère 4 :** la hausse des victoires est désormais dans la limite. Il échoue parce que les deux joueurs mal gérés gagnent 88 et 89 % des matchs attendus (il en faut 90) et le débutant bien géré 111 % (110 au plus). Cela vient de la fatigue et du stress, donc de la qualité de gestion, et pas des petits tournois.
-
-Ces deux explications ne changent ni les critères, ni le verdict.
+**Mélanger petits et grands reste un bon choix.** Avec la solution allégée, un joueur de niveau 65 qui mélange les deux est classé en moyenne 6 places devant celui qui ne joue que les grands (7 avec P, 6 avec Q). Dans le jeu actuel, il est 3 places derrière. Cela me paraît sain : bien choisir ses tournois doit être récompensé.
 
 ## Effets selon les joueurs
 
 Rang médian aux saisons 5 / 10 / 20 / 30 :
 
-| Joueur | Jeu actuel | Règles en attente | Solution 1 | Solution 2 |
+| Joueur | Jeu actuel | **Allégée** | P | Q |
 |---|---|---|---|---|
-| Débutant mal géré | 499 / 500 / 500 / 500 | 500 / 158 / 112 / 121 | 498 / 206 / 109 / 120 | 498 / 268 / 105 / 115 |
-| Débutant moyen | 370 / 20 / 30 / 21 | 151 / 87 / 62 / 90 | 176 / 93 / 83 / 97 | 164 / 86 / 78 / 94 |
-| Débutant bien géré | 27 / 19 / 27 / 19 | 109 / 88 / 54 / 67 | 104 / 81 / 73 / 82 | 102 / 84 / 76 / 76 |
-| Niveau 65 | 27 / 19 / 29 / 24 | 84 / 44 / 45 / 85 | 85 / 75 / 75 / 95 | 92 / 66 / 73 / 79 |
-| Niveau 75 | 27 / 22 / 28 / 23 | 56 / 21 / 24 / 76 | 72 / 22 / 24 / 82 | 66 / 21 / 25 / 72 |
-| Niveau 80 | 26 / 20 / 26 / 17 | 34 / 18 / 20 / 44 | 54 / 19 / 20 / 75 | 42 / 18 / 22 / 74 |
-| Niveau 85 | 25 / 16 / 17 / 6 | 22 / 13 / 13 / 38 | 21 / 14 / 10 / 71 | 30 / 14 / 14 / 78 |
-| Niveau 90 | 16 / 15 / 3 / 1 | 9 / 6 / 3 / 23 | 11 / 10 / 7 / 20 | 9 / 10 / 9 / 27 |
+| Débutant mal géré | 500 / 499 / 500 / 500 | 501 / 258 / 110 / 119 | 498 / 120 / 104 / 111 | 501 / 121 / 109 / 116 |
+| Débutant de référence | 22 / 17 / 24 / 19 | 501 / 262 / 108 / 119 | 501 / 160 / 106 / 112 | 500 / 128 / 107 / 115 |
+| Débutant moyen | 454 / 267 / 26 / 22 | 126 / 104 / 92 / 94 | 123 / 100 / 83 / 94 | 120 / 102 / 92 / 96 |
+| Débutant bien géré | 66 / 18 / 26 / 20 | 109 / 70 / 45 / 53 | 110 / 94 / 72 / 88 | 110 / 86 / 74 / 88 |
+| Niveau 65 | 28 / 20 / 29 / 20 | 101 / 70 / 54 / 85 | 102 / 72 / 52 / 86 | 103 / 74 / 72 / 82 |
+| Niveau 75 | 26 / 20 / 27 / 22 | 77 / 28 / 31 / 84 | 77 / 26 / 30 / 84 | 81 / 45 / 44 / 94 |
+| Niveau 80 | 26 / 20 / 24 / 19 | 34 / 21 / 26 / 81 | 37 / 23 / 24 / 84 | 68 / 28 / 30 / 89 |
+| Niveau 85 | 24 / 19 / 16 / 10 | 26 / 16 / 22 / 79 | 24 / 20 / 19 / 64 | 26 / 18 / 14 / 74 |
+| Niveau 90 | 16 / 13 / 4 / 2 | 14 / 13 / 11 / 52 | 12 / 11 / 3 / 24 | 18 / 13 / 10 / 58 |
 
-- **Débutants :** peu de différence avec les règles en attente. Le débutant bien géré entre dans le Top 100 en saison 6 dans les cinq carrières de la solution 1, donc dans l'objectif (saisons 4 à 6). Il n'atteint le Top 10 avec aucun réglage.
-- **Intermédiaires :** le niveau 65 perd environ 30 places en saisons 10 et 20 par rapport aux règles en attente. C'est le prix des adversaires plus forts et des accès fermés.
-- **Haut niveau :** presque rien ne change jusqu'à la saison 20. En saison 30, la chute est plus forte pour les niveaux 80 et 85.
+Titres par saison / part des saisons dans le Top 100 avec plus de défaites que de victoires :
 
-## Nouveau défaut observé
+| Joueur | Jeu actuel | Règles éteintes | **Allégée** | P | Q |
+|---|---|---|---|---|---|
+| Débutant bien géré | 0,1 / 76 % | 2,9 / 6 % | 3,4 / 6 % | 3,7 / 8 % | 4,6 / 6 % |
+| Niveau 65 | 0,3 / 91 % | 3,0 / 6 % | 4,1 / 6 % | 4,0 / 7 % | 5,0 / 6 % |
+| Niveau 75 | 2,0 / 66 % | 1,9 / 6 % | 2,7 / 9 % | 2,6 / 8 % | 3,6 / 4 % |
+| Niveau 80 | 3,0 / 30 % | 1,7 / 6 % | 1,8 / 3 % | 1,8 / 6 % | 2,7 / 6 % |
+| Niveau 85 | 3,9 / 8 % | 1,9 / 3 % | **1,2** / 4 % | 1,1 / 6 % | 1,5 / 7 % |
+| Niveau 90 | 6,2 / 0 % | 3,4 / 0 % | **1,5** / 1 % | 1,5 / 2 % | 1,7 / 3 % |
 
-Part des saisons dans le Top 100 avec plus de défaites que de victoires. Aucun critère ne la mesure pour ces joueurs :
-
-| Joueur | Jeu actuel | Règles en attente | Solution 1 | Solution 2 |
-|---|---|---|---|---|
-| Débutant bien géré | 86 % | 5 % | 18 % | 22 % |
-| Niveau 65 | 89 % | 6 % | 19 % | 23 % |
-| Niveau 75 | 67 % | 5 % | 28 % | 22 % |
-| Niveau 80 | 28 % | 6 % | 19 % | 22 % |
-| Niveau 85 | 8 % | 3 % | 11 % | 13 % |
-
-Les solutions réduisent donc une partie du progrès apporté par les règles en attente. Le jeu actuel reste bien pire jusqu'au niveau 80. Au niveau 85, il est un peu meilleur que les solutions.
+- **Débutants :** un joueur mal géré n'est plus propulsé dans l'élite. Le débutant bien géré entre dans le Top 100 entre les saisons 6 et 10 (7 ou 8 le plus souvent) avec l'allégée. L'objectif indicatif était 4 à 6. Il n'atteint le Top 10 avec aucun réglage.
+- **Intermédiaires :** la progression est plus lente et plus lisible. Le classement correspond enfin à des victoires.
+- **Haut niveau :** le rang tient jusqu'à la saison 20, puis baisse avec l'âge. **Les titres deviennent rares** : 1,5 par saison au niveau 90, contre 6,2 aujourd'hui. Les règles éteintes en font déjà perdre près de la moitié. Le niveau 90 devient encore numéro 1 dans 7 carrières sur 10 (10 sur 10 aujourd'hui).
 
 ## Carrières existantes
 
-45 carrières : cinq saisons avec les règles actuelles, puis sept avec les nouvelles. Toutes sont allées au bout sans erreur. Rang médian avec la solution 1 :
+Cinq saisons avec les règles actuelles, puis sept avec les nouvelles. Trois carrières par joueur, toutes terminées sans erreur. Rang médian :
 
-| Joueur | Saison 5 (avant) | Saison 6 | Saison 8 | Saison 12 | Saison 12, jeu actuel |
+| Joueur | Saison 5, avant | Saison 6 | Saison 8 | Saison 12 | Saison 12 avec le jeu actuel |
 |---|---|---|---|---|---|
-| Débutant moyen | 397 | 197 | 106 | 82 | 445 |
-| Débutant bien géré | 382 | 118 | 96 | 75 | 18 |
-| Niveau 65 | 28 | **116** | 90 | 82 | 20 |
-| Niveau 80 | 26 | 61 | 20 | 17 | 18 |
-| Niveau 85 | 25 | 30 | 16 | 13 | 17 |
+| Débutant moyen | 420 | 185 | 115 | 102 | 421 |
+| Débutant bien géré | 382 | 119 | 98 | 76 | 418 |
+| Niveau 65 | 26 | **117** | 88 | 67 | 21 |
+| Niveau 75 | 25 | **106** | 40 | 25 | 24 |
+| Niveau 80 | 25 | 79 | 24 | 29 | 21 |
+| Niveau 85 | 24 | 26 | 21 | 16 | 16 |
+| Niveau 90 | 16 | 19 | 14 | 9 | 9 |
 
-**Un joueur de niveau 65 déjà bien classé perdrait environ 90 places en une saison** et ne les retrouverait pas en sept saisons. Les niveaux 80 et 85 retrouvent leur rang en deux saisons environ. Le résultat est presque le même avec la solution 2. Ce choc doit être annoncé au joueur ou étalé si des règles sont un jour activées.
+Valeurs de la solution allégée. P et Q donnent des résultats proches : le niveau 65 y tombe aux 118e et 119e places en saison 6. Les niveaux 75 et 80 retrouvent à peu près leur rang en deux à cinq saisons.
+
+**Un joueur de niveau 65 bien classé perd environ 90 places la première saison** et n'en retrouve que la moitié environ en sept saisons. Ce n'est pas un bug : son rang actuel vient de points gagnés en perdant. Mais il le vivra comme une punition. Une activation devrait donc être annoncée, et si possible réservée aux nouvelles carrières ou étalée. Cet étalement n'a pas été simulé.
 
 ## Avantages et inconvénients
 
 | | Avantages | Inconvénients |
 |---|---|---|
-| **Solution 1** | Supprime l'avantage moyen des petits tournois ; hausse des victoires la plus faible ; débutant bien géré dans l'objectif | Critères 1, 3 et 4 manqués ; plus de bilans négatifs ; niveaux 80 et 85 plus bas en fin de carrière ; joueur limité aux petits tournois classé vers la 75e place au niveau 85 |
-| Solution 2 | Contender moins pénalisés ; un peu moins de faux classements chez les débutants | Critères 1, 3 et 4 manqués ; avantage des petits tournois encore visible dans 11 saisons sur 28 ; bilans négatifs aussi fréquents |
-| Règles en attente | Le moins de bilans négatifs ; meilleures fins de carrière | Avantage des petits tournois net ; trop de victoires au niveau 80 |
+| **Allégée** | 4 critères ; petits tournois jamais avantageux ; aucun débutant mal géré dans le Top 100 ; force en match intacte ; la plus simple | Critère 4 manqué ; choc pour les carrières en cours ; peu de titres à haut niveau |
+| P | 4 critères ; victoires les plus proches de l'attendu ; meilleur rang pour le niveau 90 | Critère 1 manqué ; **modifie la force en match** ; même choc, mêmes titres rares ; bonne gestion moins récompensée |
+| Q | Un peu plus de titres | 3 critères seulement ; petits tournois encore avantageux dans 6 saisons ; modifie la force en match |
+| Règles éteintes seules | Plus de titres à haut niveau | 2 critères ; petits tournois nettement avantageux |
+| Jeu actuel | Aucun choc ; beaucoup de titres | Joueurs perdants dans le Top 30 ; classement peu crédible |
 
 ## Recommandation
 
-1. **Ne rien intégrer maintenant.** La règle fixée à l'avance demande les cinq critères.
-2. **Garder la solution 1 comme base de travail.** C'est celle qui répond le mieux à la question posée.
-3. **Si vous voulez continuer**, une étude courte pourrait :
-   - adoucir les adversaires des WTT 250 et 500, cause probable des bilans négatifs (l'exploration sans ce changement donnait plus de victoires) ;
-   - simuler dix carrières par profil au lieu de cinq, pour réduire la part du hasard ;
-   - décider **avant les calculs** si le critère 1 doit accepter un débutant qui a vraiment progressé, et si le critère 4 doit exclure les joueurs mal gérés. Ce choix vous appartient.
+1. **Ne rien intégrer pour l'instant.** Aucune solution ne remplit les cinq critères.
+2. **Retenir la solution allégée comme base**, plutôt que P. Elle répond à la question posée sans toucher à la force en match, ce que vous avez toujours demandé.
+3. **Ne pas chercher un sixième lot de réglages.** Les critères 1 et 4 tirent en sens contraire. Continuer reviendrait surtout à régler le jeu pour satisfaire un chiffre.
+4. **La décision vous appartient :** acceptez-vous qu'un joueur mal géré gagne 11 % de matchs de moins que prévu, et un joueur bien géré 14 % de plus ? Je trouve cet écart sain, car il récompense la bonne gestion. Mais c'est une exception au critère 4, pas un critère rempli.
+5. **Si vous l'acceptez**, il faudrait avant toute activation : écrire ces réglages dans une branche séparée, éteints ; protéger les carrières en cours ; tester la rareté des titres à haut niveau.
+
+## Les réglages essayés un par un
+
+Première partie, 120 carrières de 12 saisons. Rang médian du niveau 65, grands / petits tournois :
+
+| Changement ajouté aux règles éteintes | Saison 5 | Saison 10 | Avis |
+|---|---|---|---|
+| Aucun | 88 / 62 | 73 / 28 | Défaut net |
+| Points des Contender −30 % | 84 / 51 | 67 / 37 | Peu d'effet |
+| Points des Contender −50 % | 95 / 87 | 74 / 51 | Aide |
+| Tours intermédiaires mieux payés | 75 / 62 | 71 / 28 | Aide au début seulement |
+| Accès aux Contender fermé plus tôt | 83 / 97 | 69 / 69 | **Le plus efficace seul** |
+| Adversaires des Contender plus forts | 88 / 80 | 80 / 56 | Aide partielle |
+| Au plus 4 Contender comptés | 91 / 76 | 69 / 51 | Crée un défaut au niveau 85 |
+| Adversaires des WTT 250 et 500 plus forts | 86 / 62 | 71 / 28 | Aucun effet ici |
+
+Seconde partie, essais courts puis combinaisons sur 30 saisons :
+
+| Réglage | Résultat |
+|---|---|
+| Même barème pour les adversaires | **Aide partout**, retenu |
+| Futures −15 % | Aide le critère 3, retenu |
+| WTT 250 fermés aux 25 premiers | Ramène la hausse des victoires du niveau 80 dans la limite, retenu |
+| Énergie +0,8 par jour, staff −30 % | Remplissent le critère 4, mais font échouer le critère 1 |
+| Points des Contender −60 % | Pas mieux que −50 % |
+| Au plus 8 Contender comptés | Aucun effet, abandonné |
+| Futures 15 et 25 fermés aux 160 et 110 premiers | Bloque les débutants vers la 108e place, abandonné |
+
+**Première confirmation (240 carrières) :** les deux meilleures solutions de la première partie n'ont rempli que deux critères sur cinq. C'est pourquoi l'étude a continué.
 
 ## Contrôles
 
 | Contrôle | Résultat |
 |---|---|
-| Banc de simulation : 3 carrières de l'étude précédente rejouées | Résultats identiques, 3 sur 3 |
-| Limite de quatre Contender réellement active | Vérifié sur 1 carrière |
-| Fichiers de confirmation complets (30 saisons) | 240 sur 240 |
-| Fichiers de reprise complets (12 saisons) | 45 sur 45 |
-| Dossier `app` identique à celui de `release/v10.6.0` | Oui, même empreinte |
-| Tests du jeu | @@TESTS@@ |
+| Tests du jeu | 673 réussis sur 673 (341 + 332), lancés sur le même dossier `app` |
+| Dossier `app` identique à celui de `release/v10.6.0` | Oui |
+| Banc de simulation, première partie : 3 carrières connues rejouées | Identiques, 3 sur 3 |
+| Banc de simulation, seconde partie : 1 carrière connue rejouée | Identique |
+| Carrières de confirmation complètes (30 saisons) | 240 sur 240, puis 360 sur 360 |
+| Mesure de la solution allégée | 120 sur 120 |
+| Reprises de carrières complètes (12 saisons) | 45 sur 45, puis 84 sur 84 |
+| `main` et demandes de fusion n° 2 et 3 | Inchangés |
+
+Pas d'essai sur un vrai iPhone : l'étude ne touche pas l'affichage.
 
 ## Nombre de simulations
 
 | Étape | Carrières |
 |---|---|
-| Contrôle du banc | 4 |
-| Solutions une par une | 120 |
-| Exploration | 182 (plus 10 reprises de l'étape précédente) |
-| Confirmation | 240 |
-| Carrières existantes | 45 |
-| **Total** | **591 carrières, @@SAISONS@@ saisons** |
+| Première partie : contrôle, tri, exploration, confirmation, reprises | 4 + 120 + 182 + 240 + 45 = 591 |
+| Seconde partie : contrôle et essais courts | 1 + 52 = 53 |
+| Seconde partie : explorations | 136 + 319 = 455 |
+| Seconde partie : confirmation et reprises | 360 + 63 = 423 |
+| Mesure de la solution allégée | 110 + 31 = 141 |
+| **Total** | **1 663 carrières** |
+
+Les fichiers de données reprennent parfois une même carrière dans deux étapes. Elle n'est comptée ici qu'une fois.
 
 ## Temps : prévu et réel
 
-@@TEMPS@@
+| Partie | Estimation | Réel | Écart |
+|---|---|---|---|
+| Première partie | 2 h 45 (de 2 h 15 à 3 h 30) | 2 h 35 | −10 min |
+| Seconde partie, ajoutée pour approfondir | 5 h 30 (de 4 h 30 à 7 h) | environ 7 h 10 | +1 h 40 |
+| **Total** | **8 h 15** | **environ 9 h 45** | **+1 h 30** |
 
-## Problèmes rencontrés
+Début le 30 décembre à 17 h 29 UTC, fin le 31 décembre vers 3 h 15 UTC. Le dépassement vient d'une exploration supplémentaire et de la mesure de la solution allégée. Les calculs ont occupé la plus grande partie du temps.
 
-- La première copie de simulation était incomplète : le jeu attribue les points à deux endroits (fin de tournoi et abandon). Corrigé avant tout calcul de l'étude.
-- Un contrôle affichait « identique » sur des fichiers vides. Il exige maintenant des fichiers remplis.
-- Les Contender 75 n'apparaissent presque pas dans les choix des joueurs simulés. Leur réglage est donc peu testé.
-- Les adversaires simulés gagnent leurs points avec l'ancienne formule, et pas avec les nouveaux barèmes. Cela existait déjà dans l'étude précédente et peut influencer les rangs.
-- Les joueurs sont simulés par un robot. Un vrai joueur peut choisir autrement.
+## Problèmes rencontrés et limites
+
+- **La solution allégée a été mesurée après lecture des résultats de P**, sur les mêmes tirages. Elle n'a pas été choisie parmi plusieurs sur ces tirages, mais elle n'était pas prévue au départ. Une vérification sur des tirages neufs serait prudente avant toute intégration.
+- **J'ai ajouté une exploration après avoir annoncé que la précédente était la dernière.** C'est noté au protocole, avant les calculs.
+- La première confirmation a démenti l'exploration : 12 saisons et deux tirages ne suffisaient pas.
+- La première copie de simulation oubliait un des deux endroits où le jeu attribue les points. Corrigé avant tout calcul.
+- Un contrôle affichait « identique » sur des fichiers vides. Corrigé.
+- Les calculs longs ont été coupés à la limite automatique de deux heures, puis repris sans perte.
+- Les Contender 75 sont presque absents des choix des joueurs simulés. Leur réglage est peu testé.
+- Les reprises ne comptent que trois carrières par joueur.
+- Les joueurs sont simulés par un robot. Un vrai joueur choisira autrement.
 
 ## Tâches restantes
 
-- Votre décision sur la suite de l'étude.
-- Toute intégration demande votre accord explicite. Rien n'est prêt à être activé.
+- Votre décision sur le critère 4 et la solution allégée.
+- Si vous l'acceptez : vérification sur des tirages neufs, protection des carrières en cours, puis écriture éteinte dans une branche séparée. Chaque étape demande votre accord.
+- Tutoriel : non commencé, comme demandé.
