@@ -161,3 +161,5 @@ La solution P remplit quatre critères en confirmation. Elle contient deux régl
 - **P sans N1 ni P**, soit B+C5+D+E+O+T+Y : 11 profils, 30 saisons, graines 801 à 810, donc comparable carrière par carrière. 110 carrières.
 
 Cette mesure sert seulement à informer. Elle ne remplace ni P, ni Q, et ne change pas le verdict de la confirmation.
+
+**Résultat et complément (écrit avant les calculs du complément).** Sans N1 ni P, les critères 1, 2, 3 et 5 sont remplis et seul le 4 échoue. Cette solution mérite donc les mêmes contrôles que P et Q : carrières existantes (7 profils, graines 901 à 903, 12 saisons) et profil 65m (graines 801 à 810, 30 saisons), soit 31 carrières. Elle a été mesurée après lecture des résultats de P, sur les mêmes graines : le rapport le signale.
