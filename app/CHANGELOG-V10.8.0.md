@@ -18,6 +18,9 @@ Non publiée : en attente de l'accord du propriétaire.
 - Une étiquette n'apparaît en haut **que si la sauvegarde a un problème** (copie de secours, refus, conflit). Les messages d'alerte existants sont inchangés.
 - Sur ordinateur, la barre reste : elle porte les onglets.
 
+## Aide (`src/aide.js`)
+- Carte « Besoin d'aide ? » en haut des Options : guide, règles, classement, énergie, sauvegarde. Remplace l'encadré « Guide du jeu », sans rien retirer. Les règles citées sont vérifiées contre le moteur (`tests/aide.test.mjs`).
+
 ## Non fait
 - Aucun paiement réel : il faut un hébergement autorisant la vente, un compte éditeur et une vérification des achats.
 - Tests : `tests/boutique.test.mjs`. Aucun test existant affaibli ; seuls les numéros de version ont changé.

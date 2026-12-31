@@ -61,7 +61,7 @@ test('match amical : vrai calcul des points, joueur d’origine intact, réglage
 });
 
 test('accès au guide : création, Options, hors ligne', () => {
-  assert.match(app, /closest\('#openGuide'\)\)\{tutorial\.menu\(\)/); assert.match(app, /id="openGuide"/); assert.doesNotMatch(html, /id="tutorial"/);
+  assert.match(app, /closest\('#openAide'\)\)\{ouvrirAide\(\{guide:\(\)=>tutorial\.menu\(\)\}\)/); assert.match(app, /\$\{carteAide\(\)\}/); assert.doesNotMatch(html, /id="tutorial"/);
   assert.match(html, /id="createCareer"[^>]*>Créer mon joueur<\/button>/);
   const sw = read('sw.js'); for (const f of ['tutorial', 'tutorial-match']) assert.ok(sw.includes(`'./src/${f}.js'`));
   const css = read('cartoon.css'); assert.match(css, /prefers-reduced-motion:reduce\)\{[^}]*\.tuto-box/);

@@ -1,7 +1,7 @@
 const CACHE='wtc-v1080-career-cache';
 const PRECACHE=[
   './','./index.html','./styles.css','./cartoon.css','./fonts/lilita-one.woff2','./fonts/baloo-600.woff2','./fonts/baloo-800.woff2',
-  './src/app.js','./src/engine.js','./src/career-memory.js','./src/match-screen.js','./src/point-animation.js','./src/cartoon-court.js','./src/visage.js','./src/tutorial.js','./src/sous-onglets.js','./src/boutique.js','./src/pub.js','./src/tutorial-match.js','./src/icons.js',
+  './src/app.js','./src/engine.js','./src/career-memory.js','./src/match-screen.js','./src/point-animation.js','./src/cartoon-court.js','./src/visage.js','./src/tutorial.js','./src/sous-onglets.js','./src/boutique.js','./src/pub.js','./src/aide.js','./src/tutorial-match.js','./src/icons.js',
   './src/save-codec.js','./src/save-guard.js','./src/save-store.js','./src/rescue.js','./src/match-report.js','./src/season-review.js','./src/legacy.js','./src/rules.js','./src/career-status.js',
   './manifest.webmanifest','./og.jpg',
   './icons/icon.svg','./icons/icon-180.png','./icons/icon-192.png','./icons/icon-512.png','./icons/icon-512-maskable.png',
