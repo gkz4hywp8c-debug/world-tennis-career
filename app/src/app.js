@@ -1,6 +1,7 @@
 import {renderMatchScreen,aimZoneToTactics,flashLabelForPoint,crowdReactionForPoint,playPlanToTactics,selectedPlayPlan,momentumLean} from './match-screen.js';
 import {ico,btnIcon,STAFF_ICON} from './icons.js';
 import { visage, humeur } from './visage.js';
+import {createTutorial} from './tutorial.js';
 import {buildPointSequence,courtSideX,PointAnimationController} from './point-animation.js';
 import {wantsCloseUp} from './cartoon-court.js';
 import {ensureCareerMemory,recordCompletedMatch,recordRankingMilestones,addTournamentTrophy,headToHead,preMatchRivalryLine} from './career-memory.js';
@@ -204,11 +205,12 @@ function init(){
  if(!state){$('#setup').hidden=false;$('#app').hidden=true;}else{$('#setup').hidden=true;$('#app').hidden=false;refresh();
   if(match?.coachTalk) matchPaused=true;
   settleFinishedMatchIfNeeded();
+  if(!document.querySelector('.notice'))tutorial.resume();
   // pendingMatchContinue is resumed once from renderView (via refresh) — do not call twice.
  }
  $('#createCareer').onclick=createCareer;
  document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>navigate(b.dataset.view));
- $('#tutorial').onclick=()=>alert('Bienvenue ! Créez votre joueur, choisissez un tournoi, préparez-vous puis jouez les matchs. Les résultats alimentent votre classement, vos finances et votre historique.');
+ $('#tutorial').onclick=()=>{if(state)tutorial.menu();};
  $('#setupLegal')?.addEventListener('click',()=>{view='legal';$('#setup').hidden=true;$('#app').hidden=false;renderView();});
 }
 function createCareer(){
@@ -224,9 +226,11 @@ function createCareer(){
  const p=makePlayer({firstName:first,lastName:last,country:$('#country').value,birthYear:birth,style:$('#style').value,hand,backhandType,height,weight});
  p.age=Math.max(0,2027-Number(p.birthYear||2005));p.pointHistory=[];p.racePointHistory=[];p.seasonStats={played:0,wins:0,losses:0,titles:0};state={version:SAVE_VERSION,settings:{sound:true,haptics:true,matchPace:'auto',instantPlay:true,matchSpeed:1,highlightsOnly:true,coachTalk:true},preMatchPrep:null,nextMatchStrategy:null,pressHistory:[],staff:{coach:null,agent:null,fitness:null,physio:null,mental:null,nutrition:null},sponsors:[],records:{},racePoints:0,rivalries:{},financeLedger:[],seasonArchive:[],weeklyHistory:[],randomEvents:[],seasonObjectives:null,careerObjectives:null,travel:{lastCountry:$('#country').value,consecutiveWeeksAway:0},season:1,week:1,dayIndex:0,dayOfYear:1,lastSimulatedDay:0,lastPlayerMatchDay:-1,firstMatchGuidanceDismissed:false,tournamentStatusSeason:1,player:p,opponents:Array.from({length:500},(_,i)=>makeOpponent(i)),tournaments:TOURNAMENTS.map(t=>({...t,status:'À venir',worldMatches:0,statusSeason:1})),calendar:[],events:[],worldResults:[],academy:[],archive:[],createdAt:Date.now()};
  applyRules(state,{fresh:true});rankPlayers(p,state.opponents,state.dayIndex);persist();$('#setup').hidden=true;$('#app').hidden=false;refresh();
- const firstOffer=weeklyTournamentOffers(state.tournaments,state.week,p.ranking,1)[0];
- if(firstOffer)enterTournament(firstOffer.id);else navigate('home');
+ // Aucun tournoi imposé : ni inscription, ni voyage payé. Le guide est proposé, puis le joueur choisit.
+ navigate('home');tutorial.offer();
 }
+/** Le guide ne reçoit que des copies : il ne peut pas modifier la carrière. */
+const tutorial=createTutorial({navigate,esc,sounds:{hit:kind=>playHitSound(kind)},info:()=>({player:JSON.parse(JSON.stringify(player())),rank:player().ranking,busy:!!(match&&!match.finished)||tournamentAwaitingNextMatch()||tournamentWeekLocked()||isRetired(state),settings:{...(state.settings||{})}})});
 
 function circuitTier(ranking){
  const r=Number(ranking)||9999;
@@ -342,7 +346,7 @@ ${statusPanel()}${exportReminderPanel()}
  else if(view==='legacy') { navigate('honors'); return; }
  else if(view==='travel') { navigate('training'); return; }
  else if(view==='objectives') { const goals=state.seasonObjectives?.goals||[]; const career=state.careerObjectives||[]; const trophies=p.trophyHistory||[]; html=shell('Objectifs','Des ambitions adaptées à votre progression.',`<section class="panel"><h3>Objectifs de saison ${state.season}</h3>${goals.map(g=>{const val=seasonObjectiveValue(p,g.id);const done=val>=g.target;return `<div class="staff-row"><span>${esc(g.label)}<small>Récompense : ${money(g.reward||0)}</small></span><b>${g.claimed?'✓ Récompensé':done?'Atteint':val+' / '+esc(g.target)}</b></div>`}).join('')}</section><section class="panel"><h3>Objectifs de carrière</h3>${career.map(g=>{const done=g.id==='top100'?bestRank(p)<=100:g.id==='top10'?bestRank(p)<=10:g.id==='challenger'?trophies.some(h=>/Contender|Challenger/i.test(h.level||h.tournament||'')):g.id==='slam'?trophies.some(h=>/Majeur|Grand Chelem/i.test(h.level||h.tournament||'')):false;return `<div class="staff-row"><span>${esc(g.label)}</span><b>${done?'✓ Accompli':'À accomplir'}</b></div>`}).join('')}</section>`); }
- else if(view==='settings') { const s=state.settings||{}; html=shell('Options','Réglages de match et d’accessibilité.',`<section class="panel legal-block"><h3>Préférences de match</h3><div class="feedback-settings"><button type="button" data-feedback-setting="sound" aria-pressed="${s.sound!==false}">Son ${s.sound===false?'off':'on'}</button><button type="button" data-feedback-setting="haptics" aria-pressed="${s.haptics!==false}">Vibration ${s.haptics===false?'off':'on'}</button><button type="button" data-feedback-setting="coachTalk" aria-pressed="${s.coachTalk!==false}">Causerie ${s.coachTalk===false?'off':'on'}</button><button type="button" data-feedback-setting="highlightsOnly" aria-pressed="${s.highlightsOnly!==false}">Moments forts ${s.highlightsOnly===false?'off':'on'}</button></div><p class="muted">Causerie off : le match enchaîne automatiquement entre les sets. Moments forts accélère les points ordinaires.</p></section>${savePanel()}`); }
+ else if(view==='settings') { const s=state.settings||{}; html=shell('Options','Réglages de match et d’accessibilité.',`<section class="panel legal-block"><h3>Préférences de match</h3><div class="feedback-settings"><button type="button" data-feedback-setting="sound" aria-pressed="${s.sound!==false}">Son ${s.sound===false?'off':'on'}</button><button type="button" data-feedback-setting="haptics" aria-pressed="${s.haptics!==false}">Vibration ${s.haptics===false?'off':'on'}</button><button type="button" data-feedback-setting="coachTalk" aria-pressed="${s.coachTalk!==false}">Causerie ${s.coachTalk===false?'off':'on'}</button><button type="button" data-feedback-setting="highlightsOnly" aria-pressed="${s.highlightsOnly!==false}">Moments forts ${s.highlightsOnly===false?'off':'on'}</button></div><p class="muted">Causerie off : le match enchaîne automatiquement entre les sets. Moments forts accélère les points ordinaires.</p></section><section class="panel legal-block"><h3>Guide du jeu</h3><p class="muted">Revoyez les menus, un match amical ou les règles de la carrière. Rien n’est modifié dans votre partie.</p><button type="button" class="primary" id="openGuide">Ouvrir le guide</button></section>${savePanel()}`); }
  else if(view==='legal') { html=shell('Mentions légales','Informations légales, confidentialité et conditions.',legalBlocks()); }
  else html=shell('Historique','Archives de votre carrière.',`<section class="panel"><h3>Moments marquants</h3>${(state.careerMoments||[]).length?longList('moments',state.careerMoments,m=>`<div class="history-line career-moment"><span><b>${esc(m.title)}</b><small>${esc(m.context||'')}</small></span></div>`):'<p class="muted">Vos moments marquants apparaîtront ici.</p>'}</section><section class="panel"><h3>Historique des saisons</h3>${(state.seasonArchive||[]).map(a=>`<div class="staff-row"><span>Saison ${esc(a.season)}<small>Classement #${esc(a.ranking)} · ${esc(a.wins)}-${esc(a.losses)} · ${esc(a.titles)} titres</small></span><b>${money(a.money)}</b></div>`).join('')||'<p class="muted">Les saisons terminées seront archivées ici.</p>'}${(state.weeklyHistory||[]).length?`<h3>Historique hebdomadaire récent</h3>${(state.weeklyHistory||[]).slice(0,10).map(w=>`<div class="staff-row"><span>S${esc(w.season)} · S${esc(w.week)}<small>Rang #${esc(w.ranking)} · ${esc(w.points)} pts${w.event?' · Imprévu : '+esc(w.event):''}</small></span><b>${money(w.money)}</b></div>`).join('')}`:'<p class="muted">Pas encore d’historique hebdomadaire.</p>'}</section><section class="panel"><h3>Journal de carrière</h3><p class="muted">Saison ${state.season} · Semaine ${state.week}</p>${longList('events',state.events,e=>`<div class="history-line"><b>•</b><span>${esc(e.text)}<small>${esc(e.date)}</small></span></div>`)||'<p class="muted">Votre histoire reste à écrire.</p>'}</section>`);
  if(state.lastMatchCelebration&&view!=='match'){const v=state.lastMatchCelebration;html=`<section class="match-celebration victory-toast" role="status">${ico(v.title===true?'trophy':'ball','celebrate-svg')}<div><b>${v.title===true?'TOURNOI GAGNÉ':'MATCH GAGNÉ'} · ${esc(v.tournament||'Match')}</b><p>${v.title===true?'Finale remportée contre':'Vous avez battu'} ${esc(v.opponent||'votre adversaire')} · ${esc(v.score||'')}</p></div><button id="dismissVictory" aria-label="Fermer la célébration">${ico('close','tool-svg')}</button></section>`+html;}
@@ -399,6 +403,7 @@ document.addEventListener('click',e=>{
   }
   return;
  }
+ if(e.target.closest('#openGuide')){tutorial.menu();return;}
  if(e.target.closest('#toggleHighlights')){state.settings||={};state.settings.highlightsOnly=!state.settings.highlightsOnly;persist();const b=$('#toggleHighlights');if(b){const on=!!state.settings.highlightsOnly;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',on?'Moments forts':'Complet');b.textContent=on?'Moments forts':'Complet';}else renderView();return;}
  if(e.target.closest('[data-coach-plan]')&&match){
   e.stopPropagation();

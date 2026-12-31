@@ -26,3 +26,14 @@ Non publiée : en attente de l'accord du propriétaire. Contient aussi l'animati
 - Tests : `tests/theme-cartoon.test.mjs`.
 
 - Suite complète : 686/686, dont 5 nouveaux. Contrastes contrôlés sur téléphones simulés et ordinateur ; pas d'essai sur un vrai iPhone.
+
+## Tutoriel « Le guide » et fin du premier match imposé
+
+- **Plus de match obligatoire** : créer un joueur n'inscrit plus à un tournoi, ne paie plus de voyage (125 €) et ne lance plus de match. On arrive sur l'Accueil. Bouton renommé « Créer mon joueur ». L'inscription manuelle et « Prochain match » ne changent pas.
+- **Le guide** (`src/tutorial.js`) : une balle montre chaque bouton sur les vrais écrans, en 7 étapes. Le reste est assombri et bloqué : aucune action de carrière n'est possible par erreur. « Retour », « Passer », « Continuer plus tard », reprise après fermeture.
+- **Match amical** (`src/tutorial-match.js`) : vrai calcul des points sur des copies. Ni points, ni argent, ni XP, ni fatigue, ni réglage modifié. Le résultat n'est pas truqué. Facultatif (« Sans match »).
+- **Revoir** : bouton « ? » et Options, en entier ou par partie.
+- **Progression** : clé séparée `wtc-tutorial-v1`, hors sauvegarde et hors export. Une carrière existante n'est jamais interrompue par le guide.
+- **Test modifié, avec accord du propriétaire** : `mobile-experience.test.mjs`, les deux seules lignes qui exigeaient l'inscription automatique vérifient maintenant l'absence d'inscription, de débit et de match. Nouveau fichier `tests/tutoriel.test.mjs`.
+- **Ancien défaut corrigé** : en paysage, le menu mobile géant ne recouvre plus le match.
+- Moteur, points, classement, primes et format de sauvegarde inchangés.

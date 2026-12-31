@@ -15,9 +15,12 @@ test('création : trois champs obligatoires seulement et personnalisation avanc�
   assert.doesNotMatch(setup,/id="firstName"|id="lastName"/);
 });
 
-test('création : un nouveau joueur est automatiquement inscrit au premier tournoi accessible',()=>{
-  assert.match(app,/const firstOffer=weeklyTournamentOffers\(state\.tournaments,state\.week,p\.ranking,1\)\[0\]/);
-  assert.match(app,/if\(firstOffer\)enterTournament\(firstOffer\.id\)/);
+test('création : aucun tournoi imposé, et le premier tournoi accessible reste jouable',()=>{
+  // Décision du propriétaire : ni inscription, ni débit, ni match lancé à la création ; arrivée sur l'Accueil.
+  const create=app.slice(app.indexOf('function createCareer(){'),app.indexOf('const tutorial=createTutorial('));
+  assert.ok(create.length>500);
+  assert.doesNotMatch(create,/enterTournament|weeklyTournamentOffers|createMatch|activeTournament|navigate\('match'\)|player\(\)\.money|p\.money/);
+  assert.match(create,/navigate\('home'\);tutorial\.offer\(\);/);
   const p=makePlayer({firstName:'Alex',lastName:'Martin',birthYear:2005});
   const opponents=Array.from({length:500},(_,i)=>makeOpponent(i));
   rankPlayers(p,opponents,0);
