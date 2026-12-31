@@ -9,7 +9,7 @@ Non publiée : en attente de l'accord du propriétaire.
 - Clé séparée `wtc-boutique-v1`, propre à l'appareil : conservée avec une nouvelle carrière, absente de la sauvegarde et de l'export. Un contenu abîmé est mis de côté sous `wtc-boutique-v1:abime`.
 
 ## Publicité (`src/pub.js`)
-- Panneaux du fond du court : le sponsor du joueur dans sa carrière s'affiche. Emplacement prêt pour deux vraies marques (`PARTENAIRES`, vide).
+- Panneaux de sponsors autour du court : essayés puis retirés à la demande du propriétaire. Le fond du court est celui de la V10.7.0.
 - Vidéo facultative contre des pièces (5 par jour au plus) : code prêt, **aucune régie branchée**. Sans régie, aucun bouton n'apparaît et rien n'est chargé depuis internet.
 - La version d'essai du propriétaire (`meta wtc-essai`) montre de fausses pubs et de faux packs, annoncés comme exemples.
 

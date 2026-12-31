@@ -3,7 +3,7 @@
 Simulation de carrière de tennis professionnel (PWA, français).
 
 ## Nouveautés V10.8.0
-Boutique de style payée en pièces gagnées en jouant, et emplacements de publicité prêts mais non branchés. Aucun effet sur les matchs. Détail : CHANGELOG-V10.8.0.md.
+Boutique de style payée en pièces gagnées en jouant, et vidéo publicitaire facultative prête mais non branchée. Aucun effet sur les matchs. Détail : CHANGELOG-V10.8.0.md.
 
 ## Nouveautés V10.7.0
 Style cartoon sur toute l'application (`cartoon.css`) et match en plein écran, avec l'animation « Cartoon dynamique » de la V10.6.1. Tutoriel « Le guide », sous-onglets à la place du menu « ••• », et plus de premier match imposé. Moteur et règles inchangés. Détail : CHANGELOG-V10.7.0.md et CHANGELOG-V10.6.1.md.

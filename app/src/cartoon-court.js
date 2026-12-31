@@ -147,9 +147,9 @@ const LINES=[[-5.485,11.885,5.485,11.885],[-5.485,-11.885,5.485,-11.885],[-5.485
 const PEOPLE=(()=>{let s=7;const r=()=>{s=s*16807%2147483647;return s/2147483647;},a=[];
  for(let e=-1;e<2;e+=2)for(let q=0;q<13;q++)for(let i=0;i<54;i++){if(r()<.9)a.push([(i-26.5)*.78+r()*.2,1.9+q*.72,e*(21+q*.95),r(),r()]);if(r()<.9)a.push([e*(13+q*.95),1.9+q*.72,(i-26.5)*.8,r(),r()]);}return a;})();
 
-/** Tenue du joueur, stade et panneaux choisis : dessin seulement, aucun effet sur le point. */
-const BASE=LOOK[0];let DECOR={joueur:BASE,stade:null,panneaux:[],id:''};
-export function habiller({joueur={},stade=null,panneaux=[],id=''}={}){DECOR={joueur:{...BASE,...joueur},stade,panneaux,id:id+panneaux.map(p=>p.texte).join('|')};}
+/** Tenue du joueur et stade choisis : dessin seulement, aucun effet sur le point. */
+const BASE=LOOK[0];let DECOR={joueur:BASE,stade:null,id:''};
+export function habiller({joueur={},stade=null,id=''}={}){DECOR={joueur:{...BASE,...joueur},stade,id};}
 export class CartoonCourt{
  constructor(){this.canvas=null;this.g=null;this.key='';this.scene=null;this.bg=new Map();this.W=this.H=0;this.quality=2;this.cost=0;this.fadeFrom=null;this.surface='hard';this.fatigue=[100,100];
   this.reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion:reduce)').matches;}
@@ -206,7 +206,7 @@ export class CartoonCourt{
    const s=q.s,col=CROWD[a*CROWD.length|0];this.dot(q.x,q.y,s*.27,s*.33,col);this.dot(q.x,q.y-s*.42,s*.17,s*.17,SKIN[b*4|0]);
    if(cheer&&b>.4){g.strokeStyle=col;g.lineWidth=s*.12;g.beginPath();g.moveTo(q.x-s*.2,q.y-s*.1);g.lineTo(q.x-s*.36,q.y-s*.85);g.moveTo(q.x+s*.2,q.y-s*.1);g.lineTo(q.x+s*.36,q.y-s*.85);g.stroke();}}
   for(const e of [-1,1]){if(e*cam.f[2]>.2){this.poly([[-12.4,0,e*20.3],[12.4,0,e*20.3],[12.4,1.7,e*20.3],[-12.4,1.7,e*20.3]],C.w);
-    for(const X of [-7.2,7.2]){const q=this.pr([X,.6,e*20.3]),pub=DECOR.panneaux[X*e<0?0:1];if(pub){this.poly([[X-4.7,.12,e*20.29],[X+4.7,.12,e*20.29],[X+4.7,1.58,e*20.29],[X-4.7,1.58,e*20.29]],pub.fond,INK,Math.max(1,q.s*.09));const t=q.s*Math.min(1,14.5/Math.max(1,pub.texte.length));g.fillStyle=INK;g.font=`${t}px "Lilita One",Inter,system-ui,sans-serif`;g.textAlign='center';g.textBaseline='middle';const m=this.pr([X,.85,e*20.29]);g.fillText(pub.texte,m.x,m.y);g.textBaseline='alphabetic';continue;}g.fillStyle='#fff';g.font=`${q.s*.66}px "Lilita One",Inter,system-ui,sans-serif`;g.textAlign='center';g.fillText('WORLD TENNIS CAREER',q.x,q.y);}}
+    for(const X of [-7.2,7.2]){const q=this.pr([X,.6,e*20.3]);g.fillStyle='#fff';g.font=`${q.s*.66}px "Lilita One",Inter,system-ui,sans-serif`;g.textAlign='center';g.fillText('WORLD TENNIS CAREER',q.x,q.y);}}
    this.poly([[e*12.3,0,-20.3],[e*12.3,0,27],[e*12.3,1.7,27],[e*12.3,1.7,-20.3]],C.w2);}
   const rect=(x,z,z2,col)=>this.poly([[-x,0,z],[x,0,z],[x,0,z2],[-x,0,z2]],col);rect(12.4,-20.3,34,C.apron);rect(5.485,-11.885,11.885,C.court);for(let i=0;i<8;i+=2)rect(5.485,-11.885+i*2.971,-11.885+(i+1)*2.971,C.band);
   for(const [x1,z1,x2,z2] of LINES){const d=nrm([x2-x1,0,z2-z1]),n=[d[2]*.065,0,-d[0]*.065],a=[x1,0,z1],b=[x2,0,z2];this.poly([add(a,n),add(b,n),add(b,n,-1),add(a,n,-1)],'#fff');}

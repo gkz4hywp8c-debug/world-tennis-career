@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {ARTICLES, RAYONS, BOUTIQUE_KEY, GAINS, VIDEOS_PAR_JOUR, lire, gagnerMatch, gagnerVideo, videosRestantes, acheter, porter, apparence, pageBoutique} from '../src/boutique.js';
-import {PARTENAIRES, panneaux, videoPossible, montrerVideo} from '../src/pub.js';
+import {videoPossible, montrerVideo} from '../src/pub.js';
 import {visage} from '../src/visage.js';
 import {SURFACES, habiller} from '../src/cartoon-court.js';
 
@@ -46,8 +46,8 @@ test('vidéos : doublement une fois par match, limite par jour', () => {
 });
 
 test('version publique : aucune régie, aucune vidéo, aucun prix en euros, aucune adresse extérieure', async () => {
-  assert.deepEqual(PARTENAIRES, []); assert.equal(videoPossible(), false); assert.equal(await montrerVideo(), false);
-  assert.deepEqual(panneaux(''), []); assert.deepEqual(panneaux('Courtline Academy').map(p => p.texte), ['COURTLINE ACADEMY']);
+  assert.equal(videoPossible(), false); assert.equal(await montrerVideo(), false);
+  for (const f of ['src/pub.js', 'src/cartoon-court.js', 'src/app.js']) assert.doesNotMatch(read(f), /panneaux/i, 'panneaux publicitaires retirés à la demande du propriétaire');
   const page = pageBoutique({}, boite()); assert.doesNotMatch(page, /€|data-video|data-pack/); assert.equal((page.match(/class="article /g) || []).length, ARTICLES.length); assert.doesNotMatch(page, /undefined|NaN/);
   assert.doesNotMatch(read('index.html'), /wtc-essai/); for (const f of ['src/pub.js', 'src/boutique.js']) assert.doesNotMatch(read(f), /https?:|fetch\(|<script/);
 });

@@ -4,19 +4,9 @@
  * après avoir recueilli l'accord du joueur (consentement) et adapté la politique de confidentialité.
  */
 let regie = null;
-/** Vraies marques affichées autour du court, à remplir après signature : {texte, fond}. Deux au plus. */
-export const PARTENAIRES = [];
-
-/** Version d'essai du propriétaire : fausses vidéos et faux panneaux, toujours annoncés comme exemples. */
+/** Version d'essai du propriétaire : fausses vidéos, toujours annoncées comme exemples. */
 export const demo = () => typeof document !== 'undefined' && document.querySelector?.('meta[name="wtc-essai"]')?.content === 'pub';
 export const videoPossible = () => !!regie || demo();
-
-/** Panneaux du fond du court : vraies marques, sinon le sponsor du joueur dans sa carrière. */
-export function panneaux(sponsor = '') {
-  if (PARTENAIRES.length) return PARTENAIRES.slice(0, 2);
-  if (demo()) return [{texte: 'VOTRE MARQUE', fond: '#ffd93b'}, {texte: 'PUB EXEMPLE', fond: '#c8f13a'}];
-  return sponsor ? [{texte: String(sponsor).toUpperCase().slice(0, 22), fond: '#ffd93b'}] : [];
-}
 
 function fenetre(html) {
   const v = document.createElement('div'); v.className = 'pub-voile'; v.innerHTML = `<div class="pub-carte" role="dialog" aria-modal="true" tabindex="-1">${html}</div>`;

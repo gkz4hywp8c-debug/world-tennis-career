@@ -6,7 +6,7 @@ import {createTutorial} from './tutorial.js';
 import {buildPointSequence,courtSideX,PointAnimationController} from './point-animation.js';
 import {wantsCloseUp,habiller} from './cartoon-court.js';
 import {pageBoutique,gagnerMatch,gagnerVideo,videosRestantes,acheter,porter,apparence,lire as lireBoutique,piece} from './boutique.js';
-import {panneaux,videoPossible,proposerVideo,montrerVideo,demo as demoPub} from './pub.js';
+import {videoPossible,proposerVideo,montrerVideo,demo as demoPub} from './pub.js';
 import {ensureCareerMemory,recordCompletedMatch,recordRankingMilestones,addTournamentTrophy,headToHead,preMatchRivalryLine} from './career-memory.js';
 import {seasonReview,seasonReviewHtml,personalRecords} from './season-review.js';
 import {isRetired,canRetire,retiredPage,retirePanel,legendsHtml} from './legacy.js';
@@ -267,8 +267,8 @@ function negotiateSponsor(action){
  }
 }
 
-/** Apparence choisie dans la boutique et panneaux du court. Dessin seulement. */
-function mettreTenue(){habiller({...apparence(),panneaux:panneaux(state?.player?.sponsorContract?.remainingWeeks>0?state.player.sponsorContract.name:'')});}
+/** Apparence choisie dans la boutique. Dessin seulement. */
+function mettreTenue(){habiller(apparence());}
 /** Vidéo facultative : récompense versée seulement si elle est vue en entier. */
 async function videoRecompense(match){const vue=await montrerVideo();const n=vue?gagnerVideo({match}):0;if(n)showToast(`+${n} pièces`);if(view==='boutique'||n)renderView();}
 async function proposerDoublement(){
