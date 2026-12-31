@@ -44,7 +44,7 @@ export const STEPS = [
   {s: 5, view: 'home', at: ['.hero-cta'], text: i => i.busy ? 'Ce gros bouton te mène toujours à la <b>suite de ta carrière</b>.' : '<b>Prochain match</b> t’inscrit au tournoi conseillé et paie le voyage. <b>Semaine suivante</b> fait avancer le temps.'},
   {s: 6, view: 'home', id: 'end', big: true, joy: true, next: 'Accéder à ma carrière', text: () => '<b>C’est ton moment.</b><br>Ta carrière commence maintenant. À toi d’écrire ton histoire !'}
 ];
-/** Parties relançables depuis « ? » et les Options. */
+/** Parties relançables depuis les Options. */
 export const PARTS = [['tout', 'Revoir tout le guide', [1, 2, 3, 4, 5, 6]], ['menus', 'Découvrir les menus', [2]], ['match', 'Apprendre à jouer', [3]], ['carriere', 'Comprendre la carrière', [1, 4, 5]]];
 
 export function readNote(store = globalThis.localStorage) {
@@ -108,7 +108,7 @@ export function createTutorial({navigate, info, sounds = {}, esc = String}) {
   }
   function reveal(el) {
     const main = document.querySelector('main'), r = el.getBoundingClientRect(); if (el.closest('.mobile-nav,.top-nav')) return;
-    const top = (document.querySelector('.top-nav')?.getBoundingClientRect().bottom || 60) + 14;
+    const top = (document.querySelector('.top-nav')?.getBoundingClientRect().bottom || 0) + 14;
     if (main && main.scrollHeight > main.clientHeight + 2) main.scrollTop += r.top - top; else window.scrollBy(0, r.top - top);
   }
   /** Cadre lumineux et bulle suivent la position réelle de l'élément (défilement, rotation, encoche). */
@@ -150,7 +150,7 @@ export function createTutorial({navigate, info, sounds = {}, esc = String}) {
   }
   function askSkip() {
     if (!root) return; if (practice && !practice.paused) practice.press('togglePause');
-    draw('<div class="tuto-voile"></div>' + card(`<p><b>On s’arrête ici ?</b><br>Tu peux relancer le guide avec le bouton « ? ».</p><div class="tuto-actions">${btn('resume', 'Reprendre le guide')}${replay ? '' : btn('later', 'Continuer plus tard', 'blanc')}${btn('pass', replay ? 'Fermer le guide' : 'Passer le tutoriel', 'blanc')}</div>`));
+    draw('<div class="tuto-voile"></div>' + card(`<p><b>On s’arrête ici ?</b><br>Tu peux relancer le guide dans <b>Accueil</b>, puis <b>Options</b>.</p><div class="tuto-actions">${btn('resume', 'Reprendre le guide')}${replay ? '' : btn('later', 'Continuer plus tard', 'blanc')}${btn('pass', replay ? 'Fermer le guide' : 'Passer le tutoriel', 'blanc')}</div>`));
   }
   const go = d => { at += d; show(); };
   function click(e) {
@@ -181,7 +181,7 @@ export function createTutorial({navigate, info, sounds = {}, esc = String}) {
       replay = false; list = STEPS.map((_, i) => i); at = n.pas; open();
       draw('<div class="tuto-voile"></div>' + card(`<p><b>Te revoilà !</b><br>On reprend le guide où tu l’avais laissé ?</p><div class="tuto-actions">${btn('resume', 'Reprendre le guide')}${btn('pass', 'Passer le tutoriel', 'blanc')}</div>`, {big: true, joy: true})); return true;
     },
-    /** Bouton « ? » et Options. */
+    /** Depuis les Options. */
     menu() { if (root) return; navigate('home'); open(); list = []; draw('<div class="tuto-voile"></div>' + card(`<p><b>Besoin d’aide ?</b><br>Choisis ce que tu veux revoir.</p><div class="tuto-actions">${PARTS.map(([id, t], i) => `<button type="button" class="tuto-btn ${i ? 'blanc' : ''}" data-t="part" data-part="${id}">${t}</button>`).join('')}${btn('close', 'Fermer', 'lien')}</div>`, {big: true, joy: true})); },
     begin,
     get active() { return !!root; }

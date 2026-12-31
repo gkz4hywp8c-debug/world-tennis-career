@@ -60,8 +60,8 @@ test('match amical : vrai calcul des points, joueur d’origine intact, réglage
   assert.ok(won > 0 && lost > 0, `résultat non truqué : ${won} gagnés, ${lost} perdus`);
 });
 
-test('accès au guide : création, « ? », Options, hors ligne', () => {
-  assert.match(app, /\$\('#tutorial'\)\.onclick=\(\)=>\{if\(state\)tutorial\.menu\(\);\}/); assert.match(app, /id="openGuide"/);
+test('accès au guide : création, Options, hors ligne', () => {
+  assert.match(app, /closest\('#openGuide'\)\)\{tutorial\.menu\(\)/); assert.match(app, /id="openGuide"/); assert.doesNotMatch(html, /id="tutorial"/);
   assert.match(html, /id="createCareer"[^>]*>Créer mon joueur<\/button>/);
   const sw = read('sw.js'); for (const f of ['tutorial', 'tutorial-match']) assert.ok(sw.includes(`'./src/${f}.js'`));
   const css = read('cartoon.css'); assert.match(css, /prefers-reduced-motion:reduce\)\{[^}]*\.tuto-box/);

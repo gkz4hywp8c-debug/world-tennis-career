@@ -13,6 +13,11 @@ Non publiée : en attente de l'accord du propriétaire.
 - Vidéo facultative contre des pièces (5 par jour au plus) : code prêt, **aucune régie branchée**. Sans régie, aucun bouton n'apparaît et rien n'est chargé depuis internet.
 - La version d'essai du propriétaire (`meta wtc-essai`) montre de fausses pubs et de faux packs, annoncés comme exemples.
 
+## Barre du haut retirée (téléphone)
+- Logo, numéro de version, « Sauvegardé » et « ? » ne s'affichent plus en haut. La version est en bas d'Options, le guide dans Options.
+- Une étiquette n'apparaît en haut **que si la sauvegarde a un problème** (copie de secours, refus, conflit). Les messages d'alerte existants sont inchangés.
+- Sur ordinateur, la barre reste : elle porte les onglets.
+
 ## Non fait
 - Aucun paiement réel : il faut un hébergement autorisant la vente, un compte éditeur et une vérification des achats.
 - Tests : `tests/boutique.test.mjs`. Aucun test existant affaibli ; seuls les numéros de version ont changé.
