@@ -153,3 +153,11 @@ Règle appliquée : critères remplis, puis échecs au critère 3, puis bilans n
 P et Q passent en confirmation avec le jeu actuel : graines 801 à 810, 30 saisons, 11 profils et 65m, soit 360 carrières. Puis carrières existantes : A, P et Q, profils gere, moyen, 65, 75, 80, 85 et 90, graines 901 à 903, 12 saisons, soit 63 carrières.
 
 Attention notée à l'avance : le critère 1 demande que le cas de référence reste hors du Top 100 dans **toutes** les saisons. Avec dix carrières au lieu de cinq, il est donc plus difficile à remplir. Il ne change pas pour autant.
+
+## Mesure complémentaire (écrite après lecture de la confirmation, avant ses calculs)
+
+La solution P remplit quatre critères en confirmation. Elle contient deux réglages qui agissent sur la force du joueur en match : N1 et P. Leur refus est possible, donc leur effet doit être connu.
+
+- **P sans N1 ni P**, soit B+C5+D+E+O+T+Y : 11 profils, 30 saisons, graines 801 à 810, donc comparable carrière par carrière. 110 carrières.
+
+Cette mesure sert seulement à informer. Elle ne remplace ni P, ni Q, et ne change pas le verdict de la confirmation.
