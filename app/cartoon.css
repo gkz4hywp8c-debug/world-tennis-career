@@ -479,3 +479,18 @@ font-family:var(--display)!important;font-weight:400!important;font-style:normal
 :is(html,#t) .carte-joueur .hero-stats{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(33%,auto)!important}
 :is(html,#t) .finance-strip{grid-template-columns:minmax(33%,auto) minmax(0,1fr) minmax(0,1fr)!important}
 :is(html,#t) .podium-monde[hidden]+#rankList{margin-top:12px!important}
+/* Recrutement : le choix se voit tout de suite */
+:is(html,#t) .pick label{-webkit-tap-highlight-color:transparent;touch-action:manipulation;min-height:48px}
+:is(html,#t) .pick label:active{background:#dcd6f5!important}
+:is(html,#t) .pick label:has(:checked){background:var(--lim)!important;box-shadow:0 4px 0 var(--k)!important}
+:is(html,#t) .pick label:has(:focus-visible){outline:3px solid var(--sky);outline-offset:2px}
+:is(html,#t) .pick.offres label::before{content:"";flex:none;width:24px;height:24px;border:2.5px solid var(--k);border-radius:50%;background:#fff;display:grid;place-items:center;font:800 15px/1 var(--body);color:#fff}
+:is(html,#t) .pick.offres label:has(:checked)::before{content:"✓";background:var(--k)}
+:is(html,#t) .pick.offres label>span{flex:1;min-width:0}:is(html,#t) .pick.offres small{display:block;color:#575077}:is(html,#t) .pick.offres label:has(:checked) small{color:var(--k)}
+:is(html,#t) .pick.weeks label:has(:checked) span::before{content:"✓ ";font-family:var(--body);font-size:.8em}
+:is(html,#t) .pick legend{color:var(--k);font-weight:800;font-size:.9rem}
+:is(html,#t) .staff-aide{margin:6px 0 0;font-size:.88rem;color:#575077}
+:is(html,#t) .contrat-resume{display:grid;gap:2px;margin:10px 0;padding:9px 12px;border:2.5px dashed var(--k);border-radius:14px;background:#fff;font-size:.92rem;color:var(--k)}
+:is(html,#t) .hire-inline{margin-top:12px}:is(html,#t) .staff-salary small{display:block;font-size:.78rem;font-weight:700}
+:is(html,#t) .pick.offres label>em{flex:none}:is(html,#t) .pick.offres em small{font-weight:700}
+@media(max-width:360px){:is(html,#t) .pick.offres label{gap:8px;padding:9px!important}:is(html,#t) .pick.offres label>span,:is(html,#t) .pick.offres label>em{font-size:.86rem}:is(html,#t) .pick.offres small{font-size:.76rem}}

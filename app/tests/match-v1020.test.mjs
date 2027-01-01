@@ -192,7 +192,7 @@ test('8 : prize money par tour + label Dotation totale',()=>{
 
 test('9 : négociation sponsor échouée retire l’offre',()=>{
   assert.match(app,/sponsorOfferWithdrawn=true/);
-  assert.match(app,/Offre retirée après négociation/);
+  assert.match(app,/Plus d’offre cette semaine/);
   assert.match(app,/if\(state\.sponsorOfferWithdrawn\)\{alert\('Aucune offre disponible/);
 });
 
