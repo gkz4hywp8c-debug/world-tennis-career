@@ -85,7 +85,9 @@ font-family:var(--display)!important;font-weight:400!important;font-style:normal
 :is(html,#t) .rk{background:#fff!important;border:2.5px solid var(--k)!important;border-radius:14px!important;margin-bottom:6px}
 :is(html,#t) .rk-hero{background:var(--yel)!important;border:3px solid var(--k)!important;border-radius:20px!important;box-shadow:0 5px 0 var(--k)!important;color:var(--k)!important;--ink:#1b1640;--mute:#1b1640}
 :is(html,#t) .rk-hero *{color:var(--k)!important}
-:is(html,#t) .list-gap{color:#fff}
+:is(html,#t) .list-gap{color:var(--mute)}
+:is(html,#t) .rk i,:is(html,#t) .rk.you i{color:#575077}
+:is(html,#t) .rk i.up,:is(html,#t) .rk.you i.up{color:#0a6b3d!important}:is(html,#t) .rk i.down,:is(html,#t) .rk.you i.down{color:#a8123a!important}
 :is(html,#t) .circuit-ladder .ladder-step{color:var(--k)}:is(html,#t) .ladder-step.on,:is(html,#t) .ladder-step.current{background:var(--lim)!important;color:var(--k)!important}
 :is(html,#t) .ladder-bar>span{background:var(--lim)!important}:is(html,#t) .ladder-bar{background:#fff;border:2.5px solid var(--k)}
 :is(html,#t) .prep-card,:is(html,#t) .prep-card[data-prep="rest"]{background:#fff!important}:is(html,#t) .prep-card.on,:is(html,#t) .prep-card.selected,:is(html,#t) .prep-card[aria-pressed="true"]{background:var(--lim)!important}:is(html,#t) .prep-card *{color:var(--k)!important}
@@ -312,3 +314,39 @@ font-family:var(--display)!important;font-weight:400!important;font-style:normal
 @media(min-width:821px){:is(html,#t) .aide-voile{align-items:center}:is(html,#t) .aide-feuille{border-bottom:4px solid var(--k);border-radius:28px}:is(html,#t) .carte-aide{max-width:560px}}
 @keyframes aide-monte{from{transform:translateY(60px)}to{transform:none}}
 @media(prefers-reduced-motion:reduce){:is(html,#t) .aide-feuille{animation:none}}
+
+/* ===== Corrections d'interface : résultat, annonce de la semaine, bandeau de victoire ===== */
+:is(html,#t) .notice>.result-card{max-height:92vh;max-height:calc(100dvh - 24px)}
+:is(html,#t) .notice .result-continue{position:sticky;bottom:0;z-index:1}
+:is(html,#t) .result-card{--fond:#fff}:is(html,#t) .result-win{--fond:#eafbb0}:is(html,#t) .result-loss{--fond:#ffe3e9}
+:is(html,#t) .result-card .result-continue{box-shadow:0 5px 0 var(--k),0 14px 0 12px var(--fond)!important}
+:is(html,#t) .game-toast{width:max-content}
+:is(html,#t) .score-entier{white-space:nowrap}
+/* Sur le titre de la page, jamais sur les boutons « S'inscrire ». */
+:is(html,#t) .game-toast.semaine{top:calc(78px + env(safe-area-inset-top));bottom:auto;z-index:39}
+:is(html,#t) #dismissVictory{flex:none;width:44px;height:44px;min-height:44px;margin:-6px -6px -6px auto;padding:0;display:grid;place-items:center;background:#fff;border:3px solid var(--k);border-radius:50%}
+
+/* ===== Match en paysage sur téléphone : le court occupe tout l'écran, score à gauche, commandes en bas ===== */
+@media(orientation:landscape) and (max-height:500px){
+:is(html,#t) body.view-match .top-nav{position:absolute!important;inset:0 0 auto!important;height:0!important;min-height:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;z-index:30}
+:is(html,#t) body.view-match .top-nav .brand,:is(html,#t) body.view-match .top-nav .season-chip,:is(html,#t) body.view-match .mobile-nav{display:none!important}
+/* L'alerte d'échec de sauvegarde reste visible pendant le match. */
+:is(html,#t) body.view-match #saveStatus{position:fixed!important;left:50%!important;right:auto!important;top:calc(8px + env(safe-area-inset-top))!important;transform:translateX(-50%);width:max-content;max-width:44vw!important;white-space:normal!important;overflow:visible!important;background:#fff;color:#a30f34!important;border:3px solid var(--k);border-radius:14px;padding:4px 12px;font-weight:800;font-size:.8rem!important;text-align:center}
+:is(html,#t) body.view-match #app main{position:fixed!important;inset:0!important;width:auto!important;max-width:none!important;height:auto!important;padding:0!important;margin:0!important;overflow:hidden!important;transform:none!important}
+:is(html,#t) body.view-match .content{position:static!important;padding:0!important;margin:0!important;height:100%!important;max-width:none!important}
+:is(html,#t) body.view-match .match-screen{position:absolute!important;inset:0!important;display:block!important;padding:0!important;margin:0!important;width:auto!important;max-width:none!important;height:auto!important}
+:is(html,#t) body.view-match .match-court-wrap{position:absolute!important;inset:0!important;width:auto!important;height:auto!important;max-height:none!important;min-height:0!important;margin:0!important;border:0!important;border-radius:0!important;z-index:1}
+:is(html,#t) body.view-match .match-court-wrap:not(.view-2d){padding:0!important}
+:is(html,#t) body.view-match .point-court{scroll-padding:10px 0 68px}
+:is(html,#t) body.view-match .match-court-wrap.view-2d{padding:8px 0 68px!important;background:#17a08f}
+:is(html,#t) body.view-match .match-scoreboard{position:absolute!important;inset:0 0 auto!important;width:auto!important;z-index:3;margin:0!important;padding:10px calc(12px + env(safe-area-inset-right)) 0 calc(12px + env(safe-area-inset-left))!important;pointer-events:none}
+:is(html,#t) body.view-match .match-scoreboard button{pointer-events:auto}
+:is(html,#t) body.view-match .sb-tools-row{padding:0!important;margin:0 0 6px!important;border:0!important;min-height:44px;height:44px!important}
+:is(html,#t) body.view-match .sb-grid{width:244px!important;grid-template-columns:20px minmax(0,1fr) 30px 30px 44px!important;padding:2px 8px 4px!important;row-gap:0!important}
+:is(html,#t) body.view-match .sb-name,:is(html,#t) body.view-match .sb-sets,:is(html,#t) body.view-match .sb-games,:is(html,#t) body.view-match .sb-points{font-size:1rem!important}
+:is(html,#t) body.view-match .momentum-rail{width:200px!important;margin:8px 6px 0!important}
+:is(html,#t) body.view-match .match-action-bar{position:absolute!important;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));width:min(480px,calc(100% - 24px))!important;margin:0 auto!important;padding:0!important;z-index:3;background:none!important;border:0!important;box-shadow:none!important;gap:8px!important}
+:is(html,#t) body.view-match .match-banners{position:absolute!important;inset:auto 0 72px!important;height:auto!important;min-height:0!important;margin:0!important;z-index:3;pointer-events:none}
+:is(html,#t) body.view-match .coach-talk{top:auto!important;bottom:10px!important;max-height:calc(100dvh - 20px)!important;overflow:auto;z-index:5}
+:is(html,#t) body.view-match .game-toast{bottom:76px}
+}

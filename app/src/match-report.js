@@ -15,6 +15,14 @@ const ADVICE = {
   surface: s => `Cette surface vous convenait moins. Elle s’appuie sur : ${SURFACE_HELP[s] || SURFACE_HELP.hard}.`,
   tactics: () => 'Votre tactique convenait mal à cet adversaire. Essayez une autre stratégie.'
 };
+/** Après une victoire, ces causes demandent un encouragement, pas un tournoi plus facile. */
+const ADVICE_WIN = {
+  level: () => 'Belle victoire : le niveau de votre adversaire était supérieur. Continuez à progresser par l’entraînement et vos XP.',
+  form: () => 'Vous gagnez malgré une forme en retrait. Gardez votre énergie au-dessus de 70 % pour la faire remonter.',
+  confidence: () => 'Vous gagnez malgré une confiance fragile. Cette victoire la fait remonter.',
+  results: () => 'Cette victoire inverse la tendance de vos derniers résultats. Continuez ainsi.',
+  tactics: () => 'Vous gagnez malgré une tactique mal adaptée à cet adversaire. Une autre stratégie rendra le prochain match plus simple.'
+};
 const condition = p => ['energy', 'stress', 'confidence', 'form'].map(k => Math.round(Number(p[k]) || 0));
 export {condition};
 
@@ -43,7 +51,7 @@ export function shortReport(row) {
   if (minus.length) lines.push(`Contre vous : ${names(minus)}.`);
   const cause = minus.find(([k]) => ADVICE[k]);
   const lucky = row.win && total <= -NOTABLE ? 'Vous avez gagné alors que l’adversaire était favori.' : !row.win && total >= NOTABLE ? 'Vous étiez favori : cette fois, les points se sont mal enchaînés.' : '';
-  return {lines, note: lucky, advice: cause ? ADVICE[cause[0]](row.surface) : row.win ? 'Rien à corriger : continuez ainsi.' : 'Aucun point faible net : gardez votre préparation.'};
+  return {lines, note: lucky, advice: cause ? (row.win && ADVICE_WIN[cause[0]] || ADVICE[cause[0]])(row.surface) : row.win ? 'Rien à corriger : continuez ainsi.' : 'Aucun point faible net : gardez votre préparation.'};
 }
 
 const signed = v => `${v >= 5 ? '+' : v <= -5 ? '−' : ''}${(Math.abs(v) / 100).toFixed(1).replace('.', ',')}`;
