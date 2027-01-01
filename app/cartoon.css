@@ -494,3 +494,43 @@ font-family:var(--display)!important;font-weight:400!important;font-style:normal
 :is(html,#t) .hire-inline{margin-top:12px}:is(html,#t) .staff-salary small{display:block;font-size:.78rem;font-weight:700}
 :is(html,#t) .pick.offres label>em{flex:none}:is(html,#t) .pick.offres em small{font-weight:700}
 @media(max-width:360px){:is(html,#t) .pick.offres label{gap:8px;padding:9px!important}:is(html,#t) .pick.offres label>span,:is(html,#t) .pick.offres label>em{font-size:.86rem}:is(html,#t) .pick.offres small{font-size:.76rem}}
+/* Passe graphique : tous les onglets */
+/* Pas de faux gras : il bavait sur la police des titres */
+:is(html,#t) body{font-synthesis-weight:none}
+/* Victoire / défaite : pastille en face du nom, même quand le bilan est ouvert */
+:is(html,#t) .history-line{align-items:flex-start}
+:is(html,#t) .history-line>b.win,:is(html,#t) .history-line>b.loss{flex:none;width:28px;height:28px;display:grid;place-items:center;border:2.5px solid var(--k);border-radius:50%;background:var(--lim);color:var(--k)!important;font-size:.85rem;line-height:1}
+:is(html,#t) .history-line>b.loss{background:#ff8fa3}
+:is(html,#t) :is(.history-line,.staff-row,.rank-line,.statline,.attribute):last-child{border-bottom:0}
+/* Barres : une seule couleur pour les qualités */
+:is(html,#t) .meter i{background:var(--sky)!important}
+:is(html,#t) .status-gauge.good strong{color:#2c6b00!important}:is(html,#t) .status-gauge.bad strong{color:#b0123a!important}
+/* En-tête : le titre prend toute la largeur, le classement est centré dans sa pastille */
+:is(html,#t) .head-rank{align-items:center!important;text-align:center}
+@media(max-width:820px){:is(html,#t) .page-head:has(.head-rank){display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center!important}:is(html,#t) .page-head:has(.head-rank)>div:first-child{display:contents}:is(html,#t) .page-head:has(.muted) h1{grid-column:1/-1}:is(html,#t) .page-head:has(.head-rank) h1{font-size:clamp(1.7rem,8.2vw,2.1rem)}:is(html,#t) .page-head .muted{margin:0}
+/* Chiffres clés deux par deux, au lieu d'une longue colonne */
+:is(html,#t) .content>.grid.three{grid-template-columns:repeat(2,minmax(0,1fr))!important}:is(html,#t) .content>.grid.three>*{min-width:0}:is(html,#t) .content>.grid.three>:last-child:nth-child(odd){grid-column:1/-1}
+/* Bas de page dégagé de la raquette */
+:is(html,#t) body:not(.view-match) #app main{padding-bottom:calc(116px + env(safe-area-inset-bottom))!important}
+:is(html,#t) .mobile-nav button.active:not(.tab-match)::before{inset:0 0 -3px}:is(html,#t) .mobile-nav button small{font-size:clamp(.62rem,2.75vw,.76rem)!important}}
+/* Entraînement : aucune séance n'a l'air déjà choisie, tous les titres se ressemblent */
+:is(html,#t) .train-actions .train-row button:not(:disabled){background:#fff!important}
+:is(html,#t) .train-name,:is(html,#t) .train-actions .train-row button{font:400 1.02rem/1.25 var(--display)!important;text-transform:none!important;letter-spacing:0!important}
+:is(html,#t) .small-btn{font-size:1rem!important}
+/* Listes déroulantes : flèche du jeu, loin du bord */
+:is(html,#t) :is(select,.prep-strategy select,.point-choice-grid select){-webkit-appearance:none!important;appearance:none!important;padding-right:42px!important;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http%3A//www.w3.org/2000/svg' viewBox='0 0 16 10'%3E%3Cpath d='M2 2l6 6 6-6' fill='none' stroke='%231b1640' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 14px center/15px auto!important;text-overflow:ellipsis}
+@media(min-width:601px) and (max-width:900px){:is(html,#t) .prep-strategy select{font-size:.86rem;padding-left:8px!important;padding-right:30px!important;background-position:right 9px center!important}}
+:is(html,#t) .plus-filtres>summary{padding-right:6px}
+/* Trophées à conquérir : une ligne chacun */
+:is(html,#t) .trophy-level:has(.trophy-empty){display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0}:is(html,#t) .trophy-level:has(.trophy-empty) h4{margin:0}:is(html,#t) .trophy-level .trophy-empty{padding:0}
+/* Accueil */
+:is(html,#t) .player-status details>summary{text-decoration:underline;text-underline-offset:3px}:is(html,#t) .player-status .effets{margin-bottom:12px}
+:is(html,#t) .match-celebration .celebrate-svg{width:36px;height:36px}:is(html,#t) .match-celebration b{font-size:1.15rem!important;line-height:1.15;text-transform:none!important}
+:is(html,#t) .fete-gains .piece circle{fill:#ff9d42}:is(html,#t) .fete-gains .piece{width:22px;height:22px;display:inline-block;vertical-align:middle}
+/* Icônes du match et du haut trop petites */
+:is(html,#t) body.view-match .match-screen .icon-btn svg,:is(html,#t) body.view-match :is(#toggleSound,#togglePause) svg{width:21px;height:21px}
+:is(html,#t) .score-entier,:is(html,#t) .entier,:is(html,#t) .score-entier i{font-style:normal}:is(html,#t) .entier,:is(html,#t) .score-entier i{white-space:nowrap}
+:is(html,#t) .press-taps button:not(:disabled){background:#fff!important}
+:is(html,#t) .sous-onglets small{letter-spacing:-.02em}
+@media(max-width:350px){:is(html,#t) .carte-joueur .season-pill{font-size:.68rem;white-space:nowrap;padding-inline:7px}:is(html,#t) .carte-joueur h1{font-size:1.12rem!important}}
+@media(max-width:350px){:is(html,#t) .finance-strip small{font-size:.72rem;white-space:normal;overflow-wrap:normal}:is(html,#t) .finance-strip>div{padding-inline:5px!important}}

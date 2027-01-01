@@ -1,3 +1,4 @@
+import {piece} from './boutique.js';
 /** Images du thème Cartoon : court d'un tournoi, drapeau, dessin des qualités, écran de victoire. Décor seulement, aucune règle du jeu. */
 const INK = '#1b1640';
 const COURTS = {hard: ['#2f8bff', '#17b39c'], clay: ['#ff8a45', '#2fae5f'], grass: ['#57c93f', '#1f8a4c'], indoor: ['#1fb5c9', '#4b3bb0']};
@@ -30,7 +31,7 @@ export function ecranVictoire({message, title, opponent, report}, {esc, visage})
     const [, nom, v] = /^(Score|Gains|Boutique|Classement) : (.+)$/.exec(l) || [];
     if (/^VICTOIRE !$/.test(l) || !l.trim()) continue;
     if (nom === 'Score') score = v;
-    else if (nom) cases.push([{Gains: '💰', Boutique: '🪙', Classement: '📈'}[nom], nom === 'Classement' ? v : '+' + v.replace(/^\+/, '').replace(/ pièces$/, ''), {Gains: 'Gains', Boutique: 'Pièces', Classement: 'Classement'}[nom]]);
+    else if (nom) cases.push([{Gains: '💰', Boutique: piece(), Classement: '📈'}[nom], nom === 'Classement' ? v : '+' + v.replace(/^\+/, '').replace(/ pièces$/, ''), {Gains: 'Gains', Boutique: 'Pièces', Classement: 'Classement'}[nom]]);
     else infos.push(l);
   }
   const ordre = ['Gains', 'Pièces', 'Classement']; cases.sort((a, b) => ordre.indexOf(a[2]) - ordre.indexOf(b[2]));
