@@ -69,3 +69,12 @@ test('couleurs : moments marquants et courbe lisibles', () => {
   assert.match(css, /\.career-moment b\{color:var\(--k\)\}/);
   assert.match(css, /\.rk-hero polyline\{stroke:var\(--k\)/);
 });
+
+test('semaine avec imprévu : deux messages courts, l’un après l’autre', async () => {
+  const t = await open(); t.go('tournaments');
+  t.window.alert('Nouvelle semaine !\nSemaine 2 · Classement #501\nIMPRÉVU : Alerte — Une gêne.\n2 tournois à choisir');
+  const toast = () => t.$('.game-toast');
+  assert.match(toast().textContent, /Semaine 2/); assert.match(toast().textContent, /2 tournois/); assert.doesNotMatch(toast().textContent, /IMPRÉVU/);
+  await new Promise(r => setTimeout(r, 3100));
+  assert.equal(t.$$('.game-toast').length, 1); assert.equal(toast().textContent, 'IMPRÉVU : Alerte — Une gêne.'); assert.ok(toast().classList.contains('semaine'));
+});
