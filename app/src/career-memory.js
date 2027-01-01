@@ -6,7 +6,7 @@ const uniqueBy = (items, keyOf) => {
 };
 
 /** Compétitions par équipes : trophée conservé, mais ni titre ni finale individuels. */
-const isTeam = x => x?.category === 'team' || x?.level === 'Compétition par équipes';
+export const isTeam = x => x?.category === 'team' || x?.level === 'Compétition par équipes';
 
 export function ensureCareerMemory(state) {
   const p = state.player;
