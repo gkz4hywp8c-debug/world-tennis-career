@@ -131,7 +131,7 @@ test('displayed event points match real title awards', () => {
   assert.ok(displayEventPoints(f15) >= 12 && displayEventPoints(f15) <= 18);
   assert.ok(displayEventPoints(f25) >= 20 && displayEventPoints(f25) <= 28);
   assert.ok(displayEventPoints(c50) > displayEventPoints(f25) * 2);
-  assert.match(app, /displayEventPoints\(next\)/);
+  assert.match(app, /displayEventPoints\(affiche\)/);
   assert.match(app, /displayEventPoints\(t\)/);
 });
 

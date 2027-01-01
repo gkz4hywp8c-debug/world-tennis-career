@@ -20,7 +20,7 @@ const gauge = (tab, id) => tab.document.querySelector(`[data-gauge="${id}"]`);
 // ---- L05 et A1 ----
 test('L05 — l’accueil montre l’énergie réelle, et plus la fatigue parmi les chiffres clés', async () => {
   const tab = await open(s => { s.player.energy = 52; s.player.fatigueLoad = 91; }); show(tab, 'home');
-  assert.match(text(tab, '.hero-stats'), /52%\s*Énergie/); assert.doesNotMatch(text(tab, '.hero-stats'), /Fatigue|91/);
+  assert.equal(gauge(tab, 'energy').querySelector('b').textContent, '52%'); assert.doesNotMatch(text(tab, '.hero-stats'), /Fatigue|91/);
 });
 test('A1 — énergie, stress, confiance et forme affichés avec leurs vraies valeurs', async () => {
   const tab = await open(s => Object.assign(s.player, {energy: 28, stress: 88, confidence: 15, form: 71})); show(tab, 'home');

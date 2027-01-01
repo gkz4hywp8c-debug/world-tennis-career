@@ -99,7 +99,7 @@ test('Home logo stays on setup; Accueil no longer paints logo behind the name', 
 });
 
 test('cta-play has single play triangle (no second btn icon)', () => {
-  assert.match(app, /class="primary cta-play"[^>]*>Prochain match</);
+  assert.match(app, /class="primary cta-play"[^>]*>Jouer</);
   assert.doesNotMatch(app, /cta-play"[^>]*>\$\{btnIcon/);
   assert.match(css, /cta-play::before/);
   assert.match(css, /cta-play \.btn-ico\{display:none/);

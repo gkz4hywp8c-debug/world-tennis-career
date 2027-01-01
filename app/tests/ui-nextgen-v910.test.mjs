@@ -91,10 +91,10 @@ test('sauvegarde accessible depuis Carrière et le menu Plus',()=>{
 });
 
 test('écrans allégés : Accueil CTA, calendrier S’inscrire, entraînement attributs',()=>{
-  assert.match(app,/Prochain match/);
+  assert.match(app,/PROCHAIN TOURNOI/);assert.match(app,/cta-play"[^>]*>Jouer</);
   assert.match(app,/Semaine suivante/);
   assert.match(app,/S'inscrire/);
-  assert.match(app,/Calendrier & tournois/);
+  assert.match(app,/<h1>Tournois<\/h1>/);
   assert.match(app,/status-trio/);
   assert.match(app,/Carrière & finances/);
   assert.match(app,/Signer un sponsor/);

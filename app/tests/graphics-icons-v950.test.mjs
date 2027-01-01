@@ -37,7 +37,7 @@ test('icônes SVG homogènes pour nav, Match et actions',()=>{
   assert.match(html,/data-ico="calendar"/);
   assert.match(html,/data-ico="match"/);
   assert.match(app,/from '\.\/icons\.js'/);
-  assert.match(app,/btnIcon\('nextWeek'\)|btnIcon\("nextWeek"\)/);
+  assert.match(app,/btnIcon\('register'\)/);
   assert.match(css,/cta-play::before/);
   assert.match(app,/hydrateIcons/);
   assert.doesNotMatch(html,/nav-icon">[⌂▦◎↗♙🏆🏁]/);

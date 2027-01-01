@@ -19,7 +19,7 @@ test('MATCH GAGNÉ à chaque tour, TOURNOI GAGNÉ seulement après la finale', a
   for (;;) {
     finish(t); matches++;
     if (!t.api.state.activeTournament) break;
-    assert.equal(badge(t), 'MATCH GAGNÉ');
+    assert.equal(badge(t), 'VICTOIRE !');
     assert.equal(t.document.querySelector('.notice-title'), null);
     assert.ok(!t.api.state.lastMatchCelebration.title);
     next(t);

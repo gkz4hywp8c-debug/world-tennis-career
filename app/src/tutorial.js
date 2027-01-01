@@ -7,42 +7,42 @@ import {PLAY_PLANS} from './match-screen.js';
 import {ico} from './icons.js';
 
 export const TUTORIAL_KEY = 'wtc-tutorial-v1';
-export const STAGES = ['Bienvenue', 'Ton joueur', 'Les onglets', 'Match amical', 'L’énergie', 'La saison', 'C’est parti'];
+export const STAGES = ['Bienvenue', 'Votre joueur', 'Les onglets', 'Match amical', 'L’énergie', 'La saison', 'C’est parti'];
 const nav = v => [`.mobile-nav [data-view="${v}"]`, `.primary-nav [data-view="${v}"]`];
 /**
  * s : étape · view : écran · at : élément éclairé · tap : le joueur doit toucher cet élément · m : match amical en cours
  * Chaque texte est court et décrit une règle réelle du jeu.
  */
 export const STEPS = [
-  {s: 0, view: 'home', id: 'welcome', big: true, joy: true, text: i => `<b>Salut ${i.first} !</b><br>Je suis ton guide. Je te montre comment devenir le meilleur joueur du monde ?`},
-  {s: 1, view: 'home', at: ['.hero-stats'], text: i => `Ta carte d’identité. Tu pars <b>n° ${i.rank}</b> mondial. Ici, tu vois aussi tes points, ton énergie et ton argent.`},
-  {s: 1, view: 'home', at: ['.status-gauges'], text: () => 'Ces 4 jauges changent ton niveau en match. Avec beaucoup d’<b>énergie</b> et peu de <b>stress</b>, tu joues mieux.'},
-  {s: 2, view: 'home', at: nav('tournaments'), tap: 'tournaments', text: () => 'Où sont les tournois ? Touche <mark>Calendrier</mark>.'},
-  {s: 2, view: 'tournaments', joy: true, at: ['.tournament'], text: () => 'Bien joué ! Chaque carte est un tournoi : <b>surface</b>, <b>argent</b> et <b>points</b> à gagner. « S’inscrire » te fait entrer dedans.'},
-  {s: 2, view: 'tournaments', at: ['.sous-onglets [data-view="ranking"]'], tap: 'ranking', text: () => 'En haut de l’écran, il y a d’autres pages. Touche <mark>Classement</mark>.'},
+  {s: 0, view: 'home', id: 'welcome', big: true, joy: true, text: i => `<b>Salut ${i.first} !</b><br>Je suis votre guide. Je vous montre comment devenir le meilleur joueur du monde ?`},
+  {s: 1, view: 'home', at: ['.hero-stats'], text: i => `Votre carte d’identité. Vous êtes <b>n° ${i.rank}</b> mondial. Ici, vous voyez aussi vos points et votre argent.`},
+  {s: 1, view: 'home', at: ['.status-gauges'], text: () => 'Ces 4 jauges changent votre niveau en match. Avec beaucoup d’<b>énergie</b> et peu de <b>stress</b>, vous jouez mieux.'},
+  {s: 2, view: 'home', at: nav('tournaments'), tap: 'tournaments', text: () => 'Où sont les tournois ? Touchez <mark>Calendrier</mark>.'},
+  {s: 2, view: 'tournaments', joy: true, at: ['.tournament'], text: () => 'Bien joué ! Chaque carte est un tournoi : <b>surface</b>, <b>argent</b> et <b>points</b> à gagner. « S’inscrire » vous fait entrer dedans.'},
+  {s: 2, view: 'tournaments', at: ['.sous-onglets [data-view="ranking"]'], tap: 'ranking', text: () => 'En haut de l’écran, il y a d’autres pages. Touchez <mark>Classement</mark>.'},
   {s: 2, view: 'ranking', at: ['.sous-onglets'], joy: true, text: () => 'Voilà ! <b>Classement</b>, <b>Race</b> et <b>Rivalités</b> sont toujours rangés ici.'},
-  {s: 2, view: 'ranking', at: nav('training'), tap: 'training', text: () => 'Pour progresser, touche <mark>Entraînement</mark>.'},
+  {s: 2, view: 'ranking', at: nav('training'), tap: 'training', text: () => 'Pour progresser, touchez <mark>Entraînement</mark>.'},
   {s: 2, view: 'training', at: ['.train-actions .train-row'], text: () => 'Une séance améliore une qualité. Elle coûte de l’<b>argent</b> et de l’<b>énergie</b>.'},
-  {s: 2, view: 'training', at: nav('team'), tap: 'team', text: () => 'Et l’argent ? Touche <mark>Carrière</mark>.'},
-  {s: 2, view: 'team', at: ['.finance-strip'], text: () => 'Ton argent est ici. Plus bas : ton <b>sponsor</b>, ton <b>équipe</b> et ta <b>sauvegarde</b>.'},
-  {s: 2, view: 'team', at: ['.sous-onglets'], text: () => 'Ici aussi, regarde en haut : ta <b>fiche joueur</b>, tes <b>stats</b>, ton <b>palmarès</b> et ton <b>historique</b>.'},
-  {s: 2, view: 'home', at: ['.sous-onglets'], text: () => 'Et sur l’Accueil : tes <b>objectifs</b>, les <b>actualités</b>, la <b>boutique</b> et les <b>options</b>.'},
-  {s: 3, view: 'home', at: nav('match'), tap: 'practice', id: 'practice', skip: 'Sans match', text: () => 'On essaie un <b>match amical</b> ? Il ne compte pas : ni points, ni argent, ni fatigue. Touche <mark>Match</mark>.'},
+  {s: 2, view: 'training', at: nav('team'), tap: 'team', text: () => 'Et l’argent ? Touchez <mark>Carrière</mark>.'},
+  {s: 2, view: 'team', at: ['.finance-strip'], text: () => 'Votre argent est ici. Plus bas : votre <b>sponsor</b>, votre <b>équipe</b> et votre <b>sauvegarde</b>.'},
+  {s: 2, view: 'team', at: ['.sous-onglets'], text: () => 'Ici aussi, regardez en haut : votre <b>fiche joueur</b>, vos <b>stats</b>, votre <b>palmarès</b> et votre <b>historique</b>.'},
+  {s: 2, view: 'home', at: ['.sous-onglets'], text: () => 'Et sur l’Accueil : vos <b>objectifs</b>, les <b>actualités</b>, la <b>boutique</b> et les <b>options</b>.'},
+  {s: 3, view: 'home', at: nav('match'), tap: 'practice', id: 'practice', skip: 'Sans match', text: () => 'On essaie un <b>match amical</b> ? Il ne compte pas : ni points, ni argent, ni fatigue. Touchez <mark>Match</mark>.'},
   {s: 3, m: 'ready', at: ['.sb-grid'], joy: true, text: () => 'Le score : <b>sets</b>, <b>jeux</b>, <b>points</b>. La petite balle jaune montre qui sert.'},
-  {s: 3, m: 'ready', id: 'watch', next: 'Voir un échange', text: () => 'Les joueurs jouent <b>tout seuls</b>. Toi, tu diriges. Regarde ce point !'},
-  {s: 3, m: 'run', at: ['#togglePause'], tap: 'press', low: true, text: i => `${i.point === 0 ? 'Point pour toi !' : i.point === 1 ? 'Point pour l’autre. Ça arrive !' : 'Voilà !'} Besoin de souffler ? Touche <mark>Pause</mark>.`},
-  {s: 3, m: 'paused', at: ['#togglePause'], tap: 'press', low: true, joy: true, text: () => 'Parfait ! Touche encore pour <mark>reprendre</mark>.'},
+  {s: 3, m: 'ready', id: 'watch', next: 'Voir un échange', text: () => 'Les joueurs jouent <b>tout seuls</b>. Vous, vous dirigez. Regardez ce point !'},
+  {s: 3, m: 'run', at: ['#togglePause'], tap: 'press', low: true, text: i => `${i.point === 0 ? 'Point pour vous !' : i.point === 1 ? 'Point pour l’autre. Ça arrive !' : 'Voilà !'} Besoin de souffler ? Touchez <mark>Pause</mark>.`},
+  {s: 3, m: 'paused', at: ['#togglePause'], tap: 'press', low: true, joy: true, text: () => 'Parfait ! Touchez encore pour <mark>reprendre</mark>.'},
   {s: 3, m: 'run', at: ['#cycleSpeed'], tap: 'press', text: () => 'Trop lent ? Ce bouton <mark>accélère</mark> : ×1, ×2, ×3.'},
-  {s: 3, m: 'run', at: ['#toggleCam'], tap: 'press', low: true, text: () => 'Tu veux voir le court d’en haut ? Touche <mark>2D</mark>.'},
-  {s: 3, m: 'run', at: ['#toggleCam'], tap: 'press', low: true, text: () => 'Voilà la vue du dessus. Touche <mark>3D</mark> pour revenir.'},
-  {s: 3, m: 'paused', id: 'plan', text: () => 'Entre deux sets, tu choisis un <b>plan de jeu</b>. Lequel pour ce match ?'},
-  {s: 3, m: 'paused', at: ['.match-action-bar'], id: 'free', next: 'Finir le set', text: () => '<b>Moments forts</b> ne montre que les points importants. <b>Finir</b> termine tout de suite. À toi : tu mènes 5 jeux à 4 !'},
-  {s: 3, m: 'over', id: 'result', joy: true, text: i => i.result?.won ? `<b>Set gagné ${i.result.games.join('-')} !</b> Tu sais diriger un match.` : `Set perdu ${(i.result?.games || []).join('-')}. Pas grave, <b>rien n’est compté</b> ! Tu sais diriger un match.`},
-  {s: 4, view: 'training', at: ['.travel-compact .quick-actions', '.travel-compact'], text: () => 'Les matchs fatiguent. Sous 90 % d’énergie, tu perds des points. <b>Repose-toi ici</b> : le repos fait passer des jours.'},
-  {s: 5, view: 'ranking', at: ['.rk-hero'], text: () => 'Plus tu gagnes de <b>points</b>, plus tu montes. Chaque point compte <b>un an</b>, puis disparaît.'},
-  {s: 5, view: 'tournaments', at: ['.defend'], text: () => 'Ici, tu vois les points qui vont bientôt disparaître. À toi de les <b>défendre</b> en gagnant à nouveau !'},
-  {s: 5, view: 'home', at: ['.hero-cta'], text: i => i.busy ? 'Ce gros bouton te mène toujours à la <b>suite de ta carrière</b>.' : '<b>Prochain match</b> t’inscrit au tournoi conseillé et paie le voyage. <b>Semaine suivante</b> fait avancer le temps.'},
-  {s: 6, view: 'home', id: 'end', big: true, joy: true, next: 'Accéder à ma carrière', text: () => '<b>C’est ton moment.</b><br>Ta carrière commence maintenant. À toi d’écrire ton histoire !'}
+  {s: 3, m: 'run', at: ['#toggleCam'], tap: 'press', low: true, text: () => 'Vous voulez voir le court d’en haut ? Touchez <mark>2D</mark>.'},
+  {s: 3, m: 'run', at: ['#toggleCam'], tap: 'press', low: true, text: () => 'Voilà la vue du dessus. Touchez <mark>3D</mark> pour revenir.'},
+  {s: 3, m: 'paused', id: 'plan', text: () => 'Entre deux sets, vous choisissez un <b>plan de jeu</b>. Lequel pour ce match ?'},
+  {s: 3, m: 'paused', at: ['.match-action-bar'], id: 'free', next: 'Finir le set', text: () => '<b>Moments forts</b> ne montre que les points importants. <b>Finir</b> termine tout de suite. À vous : vous menez 5 jeux à 4 !'},
+  {s: 3, m: 'over', id: 'result', joy: true, text: i => i.result?.won ? `<b>Set gagné ${i.result.games.join('-')} !</b> Vous savez diriger un match.` : `Set perdu ${(i.result?.games || []).join('-')}. Pas grave, <b>rien n’est compté</b> ! Vous savez diriger un match.`},
+  {s: 4, view: 'training', at: ['.travel-compact .quick-actions', '.travel-compact'], text: () => 'Les matchs fatiguent. Sous 90 % d’énergie, vous perdez des points. <b>Reposez-vous ici</b> : le repos fait passer des jours.'},
+  {s: 5, view: 'ranking', at: ['.rk-hero'], text: () => 'Plus vous gagnez de <b>points</b>, plus vous montez. Chaque point compte <b>un an</b>, puis disparaît.'},
+  {s: 5, view: 'tournaments', at: ['.defend'], text: () => 'Ici, vous voyez les points qui vont bientôt disparaître. À vous de les <b>défendre</b> en gagnant à nouveau !'},
+  {s: 5, view: 'home', at: ['.hero-cta'], text: i => i.busy ? 'Ce gros bouton vous mène toujours à la <b>suite de votre carrière</b>.' : '<b>Jouer</b> vous inscrit au tournoi conseillé et paie le voyage. Le lien en dessous passe à la <b>semaine suivante</b>.'},
+  {s: 6, view: 'home', id: 'end', big: true, joy: true, next: 'Accéder à ma carrière', text: () => '<b>C’est votre moment.</b><br>Votre carrière commence maintenant. À vous d’écrire votre histoire !'}
 ];
 /** Parties relançables depuis les Options. */
 export const PARTS = [['tout', 'Revoir tout le guide', [1, 2, 3, 4, 5, 6]], ['menus', 'Découvrir les menus', [2]], ['match', 'Apprendre à jouer', [3]], ['carriere', 'Comprendre la carrière', [1, 4, 5]]];
@@ -150,7 +150,7 @@ export function createTutorial({navigate, info, sounds = {}, esc = String}) {
   }
   function askSkip() {
     if (!root) return; if (practice && !practice.paused) practice.press('togglePause');
-    draw('<div class="tuto-voile"></div>' + card(`<p><b>On s’arrête ici ?</b><br>Tu peux relancer le guide dans <b>Accueil</b>, puis <b>Options</b>.</p><div class="tuto-actions">${btn('resume', 'Reprendre le guide')}${replay ? '' : btn('later', 'Continuer plus tard', 'blanc')}${btn('pass', replay ? 'Fermer le guide' : 'Passer le tutoriel', 'blanc')}</div>`));
+    draw('<div class="tuto-voile"></div>' + card(`<p><b>On s’arrête ici ?</b><br>Vous pouvez relancer le guide dans <b>Accueil</b>, puis <b>Options</b>.</p><div class="tuto-actions">${btn('resume', 'Reprendre le guide')}${replay ? '' : btn('later', 'Continuer plus tard', 'blanc')}${btn('pass', replay ? 'Fermer le guide' : 'Passer le tutoriel', 'blanc')}</div>`));
   }
   const go = d => { at += d; show(); };
   function click(e) {
@@ -179,10 +179,10 @@ export function createTutorial({navigate, info, sounds = {}, esc = String}) {
     resume() {
       const n = readNote(); if (!n || !['cours', 'plus-tard'].includes(n.etat)) return false;
       replay = false; list = STEPS.map((_, i) => i); at = n.pas; open();
-      draw('<div class="tuto-voile"></div>' + card(`<p><b>Te revoilà !</b><br>On reprend le guide où tu l’avais laissé ?</p><div class="tuto-actions">${btn('resume', 'Reprendre le guide')}${btn('pass', 'Passer le tutoriel', 'blanc')}</div>`, {big: true, joy: true})); return true;
+      draw('<div class="tuto-voile"></div>' + card(`<p><b>Vous revoilà !</b><br>On reprend le guide où vous l’aviez laissé ?</p><div class="tuto-actions">${btn('resume', 'Reprendre le guide')}${btn('pass', 'Passer le tutoriel', 'blanc')}</div>`, {big: true, joy: true})); return true;
     },
     /** Depuis les Options. */
-    menu() { if (root) return; navigate('home'); open(); list = []; draw('<div class="tuto-voile"></div>' + card(`<p><b>Besoin d’aide ?</b><br>Choisis ce que tu veux revoir.</p><div class="tuto-actions">${PARTS.map(([id, t], i) => `<button type="button" class="tuto-btn ${i ? 'blanc' : ''}" data-t="part" data-part="${id}">${t}</button>`).join('')}${btn('close', 'Fermer', 'lien')}</div>`, {big: true, joy: true})); },
+    menu() { if (root) return; navigate('home'); open(); list = []; draw('<div class="tuto-voile"></div>' + card(`<p><b>Besoin d’aide ?</b><br>Choisissez ce que vous voulez revoir.</p><div class="tuto-actions">${PARTS.map(([id, t], i) => `<button type="button" class="tuto-btn ${i ? 'blanc' : ''}" data-t="part" data-part="${id}">${t}</button>`).join('')}${btn('close', 'Fermer', 'lien')}</div>`, {big: true, joy: true})); },
     begin,
     get active() { return !!root; }
   };
