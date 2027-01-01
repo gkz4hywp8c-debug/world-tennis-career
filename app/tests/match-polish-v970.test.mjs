@@ -63,7 +63,7 @@ test('entraînement : gain bouton = gain moteur (+2)',()=>{
   assert.match(app,/return 2/);
   assert.match(app,/trainingEnergyCost/);
   assert.match(app,/attr==='speed'\)return 14/);
-  assert.match(app,/'Soins récupération','\+28% énergie'/); assert.match(app,/trainBtn\('secondary','recovery',250/);
+  assert.match(app,/seance\('recovery',250,'Soins','\+28% énergie'/);
 });
 
 test('balle bornée + adversaire agrandi + projecteurs inclinés',()=>{

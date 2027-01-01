@@ -18,11 +18,11 @@ export const STEPS = [
   {s: 1, view: 'home', at: ['.hero-stats'], text: i => `Votre carte d’identité. Vous êtes <b>n° ${i.rank}</b> mondial. Ici, vous voyez aussi vos points et votre argent.`},
   {s: 1, view: 'home', at: ['.status-gauges'], text: () => 'Ces 4 jauges changent votre niveau en match. Avec beaucoup d’<b>énergie</b> et peu de <b>stress</b>, vous jouez mieux.'},
   {s: 2, view: 'home', at: nav('tournaments'), tap: 'tournaments', text: () => 'Où sont les tournois ? Touchez <mark>Calendrier</mark>.'},
-  {s: 2, view: 'tournaments', joy: true, at: ['.tournament'], text: () => 'Bien joué ! Chaque carte est un tournoi : <b>surface</b>, <b>argent</b> et <b>points</b> à gagner. « S’inscrire » vous fait entrer dedans.'},
+  {s: 2, view: 'tournaments', joy: true, at: ['.tournament-panel'], text: () => 'Bien joué ! Touchez une ville sur la carte pour voir son tournoi : <b>surface</b>, <b>argent</b> et <b>points</b>. « S’inscrire » vous fait entrer dedans.'},
   {s: 2, view: 'tournaments', at: ['.sous-onglets [data-view="ranking"]'], tap: 'ranking', text: () => 'En haut de l’écran, il y a d’autres pages. Touchez <mark>Classement</mark>.'},
   {s: 2, view: 'ranking', at: ['.sous-onglets'], joy: true, text: () => 'Voilà ! <b>Classement</b>, <b>Race</b> et <b>Rivalités</b> sont toujours rangés ici.'},
   {s: 2, view: 'ranking', at: nav('training'), tap: 'training', text: () => 'Pour progresser, touchez <mark>Entraînement</mark>.'},
-  {s: 2, view: 'training', at: ['.train-actions .train-row'], text: () => 'Une séance améliore une qualité. Elle coûte de l’<b>argent</b> et de l’<b>énergie</b>.'},
+  {s: 2, view: 'training', at: ['.train-actions .train-option'], text: () => 'Une séance améliore une qualité. Elle coûte de l’<b>argent</b> et de l’<b>énergie</b>.'},
   {s: 2, view: 'training', at: nav('team'), tap: 'team', text: () => 'Et l’argent ? Touchez <mark>Carrière</mark>.'},
   {s: 2, view: 'team', at: ['.finance-strip'], text: () => 'Votre argent est ici. Plus bas : votre <b>sponsor</b>, votre <b>équipe</b> et votre <b>sauvegarde</b>.'},
   {s: 2, view: 'team', at: ['.sous-onglets'], text: () => 'Ici aussi, regardez en haut : votre <b>fiche joueur</b>, vos <b>stats</b>, votre <b>palmarès</b> et votre <b>historique</b>.'},
@@ -38,7 +38,7 @@ export const STEPS = [
   {s: 3, m: 'paused', id: 'plan', text: () => 'Entre deux sets, vous choisissez un <b>plan de jeu</b>. Lequel pour ce match ?'},
   {s: 3, m: 'paused', at: ['.match-action-bar'], id: 'free', next: 'Finir le set', text: () => '<b>Moments forts</b> ne montre que les points importants. <b>Finir</b> termine tout de suite. À vous : vous menez 5 jeux à 4 !'},
   {s: 3, m: 'over', id: 'result', joy: true, text: i => i.result?.won ? `<b>Set gagné ${i.result.games.join('-')} !</b> Vous savez diriger un match.` : `Set perdu ${(i.result?.games || []).join('-')}. Pas grave, <b>rien n’est compté</b> ! Vous savez diriger un match.`},
-  {s: 4, view: 'training', at: ['.travel-compact .quick-actions', '.travel-compact'], text: () => 'Les matchs fatiguent. Sous 90 % d’énergie, vous perdez des points. <b>Reposez-vous ici</b> : le repos fait passer des jours.'},
+  {s: 4, view: 'training', at: ['[data-rest="1"]'], text: () => 'Les matchs fatiguent. Sous 90 % d’énergie, vous perdez des points. <b>Reposez-vous ici</b> : le repos fait passer des jours.'},
   {s: 5, view: 'ranking', at: ['.rk-hero'], text: () => 'Plus vous gagnez de <b>points</b>, plus vous montez. Chaque point compte <b>un an</b>, puis disparaît.'},
   {s: 5, view: 'tournaments', at: ['.defend'], text: () => 'Ici, vous voyez les points qui vont bientôt disparaître. À vous de les <b>défendre</b> en gagnant à nouveau !'},
   {s: 5, view: 'home', at: ['.hero-cta'], text: i => i.busy ? 'Ce gros bouton vous mène toujours à la <b>suite de votre carrière</b>.' : '<b>Jouer</b> vous inscrit au tournoi conseillé et paie le voyage. Le lien en dessous passe à la <b>semaine suivante</b>.'},
@@ -117,7 +117,7 @@ export function createTutorial({navigate, info, sounds = {}, esc = String}) {
     const W = innerWidth, H = innerHeight, st = STEPS[list[at]]; let y;
     if (hole) {
       const el = find(st?.at); if (!el) return;
-      const r = el.getBoundingClientRect(), p = 7, round = Math.abs(r.width - r.height) < 6 && r.width < 60, top = Math.max(3, r.top - p), h = Math.min(r.bottom + p, H - 3) - top, h2 = st.tap ? h : Math.min(h, Math.max(64, H - top - box.offsetHeight - 26)), left = Math.max(3, r.left - p), w = Math.min(W - 3, r.right + p) - left;
+      const r = el.getBoundingClientRect(), p = 7, round = Math.abs(r.width - r.height) < 6 && r.width < 60, top = Math.max(3, r.top - p), h = Math.min(r.bottom + p, H - 3) - top, h2 = st.tap || top - box.offsetHeight > 24 ? h : Math.min(h, Math.max(64, H - top - box.offsetHeight - 26)), left = Math.max(3, r.left - p), w = Math.min(W - 3, r.right + p) - left;
       const need = box.offsetHeight + 14, below = H - (top + h2), k = [left, top, w, h2, need, W, H].map(Math.round).join(); if (k === lastBox) return; lastBox = k;
       Object.assign(hole.style, {left: left + 'px', top: top + 'px', width: w + 'px', height: h2 + 'px', borderRadius: round ? '50%' : '20px'}); hole.classList.toggle('bas', r.bottom > H - 100);
       y = below >= need || below > top ? top + h2 + (st.tap ? 58 : 12) : top - need - (st.tap ? 30 : 0);

@@ -102,12 +102,10 @@ test('repos +16% / avance le jour / désactivable à 100%',()=>{
   assert.match(app,/energyGain=d===1\?16:d\*12/);
   assert.match(app,/for\(let i=0;i<d;i\+\+\)\{const weekBefore=state\.week/);
   assert.match(app,/advanceWorldDay\(state,\{hold:i===d-1\}\)/); // lot 4 : le dernier jour laisse le joueur s'inscrire
-  assert.match(app,/\+16% énergie · −12 fatigue/);
-  assert.match(app,/restWhy\?'disabled'/);
-  assert.match(app,/'Service',gainLabel\('serve'\),'−12% énergie'/);
-  assert.match(app,/trainBtn\('secondary','serve',450/);
-  assert.match(app,/'Vitesse',gainLabel\('speed'\),'−14% énergie'/);
-  assert.match(app,/trainBtn\('primary','speed',500/);
+  assert.match(app,/repos\('data-rest="1"','Repos · 1 jour','\+16% énergie',12,9\)/);
+  assert.match(app,/stressAfterRest\(p,stress\)\)\}<\/span>`,restWhy\)/);
+  assert.match(app,/seance\('serve',450,'Service',gainLabel\('serve'\),'−12% énergie'\)/);
+  assert.match(app,/seance\('speed',500,'Vitesse',gainLabel\('speed'\),'−14% énergie'\)/);
 });
 
 test('bande match iPhone sans 64px, projecteurs propres, meet, icônes',()=>{
