@@ -1,0 +1,132 @@
+name: Build, test and package V10.5.6
+
+on:
+  push:
+    branches:
+      - fix/v10.5.6-persist-and-deterministic-test
+    paths:
+      - scripts/prepare-v10.5.6.py
+      - .github/workflows/prepare-v10.5.6.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: wtc-v1056-branch-build
+  cancel-in-progress: true
+
+jobs:
+  build-test-package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout corrective branch
+        uses: actions/checkout@v4
+        with:
+          ref: fix/v10.5.6-persist-and-deterministic-test
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build V10.5.6 source archive
+        run: python3 scripts/prepare-v10.5.6.py
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Extract application and install visual-test dependency
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/wtc-v1056"
+          unzip -q archives/world-tennis-career/world-tennis-career-v10.5.6.zip -d "$RUNNER_TEMP/wtc-v1056"
+          echo "APP_ROOT=$RUNNER_TEMP/wtc-v1056/world-tennis-career-v10.5.6" >> "$GITHUB_ENV"
+          python3 -m pip install --user Pillow
+
+      - name: Install npm packages and run focused corrective tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$APP_ROOT"
+          npm ci --no-audit --no-fund
+          npm run test:v1056
+
+      - name: Run complete test suite
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$APP_ROOT"
+          npm test 2>&1 | tee "$RUNNER_TEMP/wtc-v1056-full-tests.log"
+          grep -E '^# (tests|pass|fail|duration_ms)' "$RUNNER_TEMP/wtc-v1056-full-tests.log" | tee "$RUNNER_TEMP/wtc-v1056-test-summary.txt"
+
+      - name: Verify JavaScript syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$APP_ROOT"
+          find src tests -type f \( -name '*.js' -o -name '*.mjs' \) -print0 | xargs -0 -n1 node --check
+          node --check sw.js
+
+      - name: Record test results in audit and rebuild archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import os
+          root = Path(os.environ["APP_ROOT"])
+          summary = Path(os.environ["RUNNER_TEMP"]) / "wtc-v1056-test-summary.txt"
+          stats = summary.read_text().strip() if summary.exists() else "Résumé indisponible"
+          audit = root / "AUDIT-V10.5.6.md"
+          text = audit.read_text()
+          text = text.replace(
+              "À compléter après exécution du workflow de préparation V10.5.6.",
+              "Résultats CI validés :\n- Tests correctifs ciblés V10.5.6 : réussis.\n- Suite complète :\n" + "\n".join("- " + line for line in stats.splitlines()) + "\n- Syntaxe de tous les fichiers JavaScript contrôlée sans erreur."
+          )
+          audit.write_text(text)
+          PY
+          python3 - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile, ZIP_DEFLATED
+          import os
+          root = Path(os.environ["APP_ROOT"])
+          dest = Path("archives/world-tennis-career/world-tennis-career-v10.5.6.zip")
+          with ZipFile(dest, "w", ZIP_DEFLATED, compresslevel=9) as z:
+              for p in sorted(root.rglob("*")):
+                  relative = p.relative_to(root)
+                  if p.is_file() and "node_modules" not in relative.parts and ".git" not in relative.parts and p.name != ".DS_Store":
+                      z.write(p, Path("world-tennis-career-v10.5.6") / relative)
+          print("Packaged tested V10.5.6: " + str(dest.stat().st_size) + " bytes")
+          PY
+
+      - name: Upload audited V10.5.6 archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: world-tennis-career-v10.5.6
+          path: archives/world-tennis-career/world-tennis-career-v10.5.6.zip
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Commit tested V10.5.6 archive to corrective branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          ARCHIVE="archives/world-tennis-career/world-tennis-career-v10.5.6.zip"
+          TEMP_ARCHIVE="$RUNNER_TEMP/world-tennis-career-v10.5.6.zip"
+          cp "$ARCHIVE" "$TEMP_ARCHIVE"
+          git fetch origin fix/v10.5.6-persist-and-deterministic-test
+          git reset --hard FETCH_HEAD
+          mkdir -p "$(dirname "$ARCHIVE")"
+          cp "$TEMP_ARCHIVE" "$ARCHIVE"
+          git add "$ARCHIVE"
+          if git diff --cached --quiet; then
+            echo "Archive V10.5.6 déjà à jour sur la branche."
+          else
+            git commit -m "Build tested WORLD TENNIS CAREER V10.5.6"
+            git push origin fix/v10.5.6-persist-and-deterministic-test
+          fi
