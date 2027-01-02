@@ -18,7 +18,7 @@ const clic = (t, q) => t.$(q).dispatchEvent(new t.window.Event('click', {bubbles
 test('accueil : « Jouer » disparaît quand l’inscription serait refusée, avec la raison et une issue', async () => {
   const cas = [
     [p => { blesse(p); p.energy = 60; }, /blessé : encore 9 jours/, /Se reposer/],
-    [p => { blesse(p); p.energy = 100; p.fatigueLoad = 0; }, /blessé/, /semaine suivante/],
+    [p => { blesse(p); p.energy = 100; p.fatigueLoad = 0; }, /blessé/, /Se reposer/], // un blessé peut toujours se reposer
     [p => { p.energy = 12; }, /Énergie trop basse/, /Se reposer/],
     [p => { p.money = 0; }, /Déplacement trop cher/, /Voir les tournois/]
   ];

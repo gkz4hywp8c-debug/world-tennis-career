@@ -2,7 +2,7 @@
  * Lecture seule : tout ce que l'écran explique sur l'état du joueur, ses points et ses exports.
  * Aucune fonction d'ici ne modifie la carrière ; chaque règle citée est celle du moteur.
  */
-import {clamp, rules} from './engine.js';
+import {clamp, rankingPoints, rules} from './engine.js';
 
 const num = (v, fallback) => Number.isFinite(Number(v ?? fallback)) ? Number(v ?? fallback) : fallback;
 const level = (value, steps) => steps.find(([min]) => value >= min).slice(1);
@@ -26,7 +26,8 @@ export function playerStatus(p) {
   ];
 }
 
-export const restBlocked = p => num(p.energy, 100) >= 100 && num(p.fatigueLoad, 0) <= 0 && !(rules.mental && num(p.stress, 20) > 20);
+/** Un joueur blessé peut toujours se reposer : chaque jour rapproche la guérison. */
+export const restBlocked = p => !p.injury && num(p.energy, 100) >= 100 && num(p.fatigueLoad, 0) <= 0 && !(rules.mental && num(p.stress, 20) > 20);
 
 /** Un seul conseil : l'action utile maintenant. */
 export function statusAdvice(p) {
@@ -56,15 +57,12 @@ export const PRESS_EFFECTS = {humble: {popularity: 2, image: 5, stress: 2}, ambi
 export const signed = n => `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(n)}`;
 
 /**
- * Points gagnés il y a un an et encore comptés, par périodes de sept jours à partir d'aujourd'hui. Ils expirent au jour près,
- * remplacés par le résultat de la même semaine s'il y en a un.
+ * Points que le total perdra vraiment, par périodes de sept jours à partir d'aujourd'hui, sans nouveau résultat.
+ * Même calcul que le classement : un résultat qui ne fait pas partie des 19 meilleurs expire sans rien coûter.
  */
 export function pointsToDefend(player, dayIndex, weeks = 4) {
-  const now = Math.floor(dayIndex / 7), list = Array.from({length: weeks}, (_, i) => ({week: (now + i) % 52 + 1, points: 0}));
-  for (const e of Array.isArray(player.pointHistory) ? player.pointHistory : []) {
-    const slot = Math.floor((e.dayIndex + 364 - dayIndex) / 7); // comptés jusqu'au 364e jour, absents le lendemain
-    if (slot >= 0 && slot < weeks && e.dayIndex >= dayIndex - 364 && e.dayIndex <= dayIndex) list[slot].points += Number(e.points) || 0;
-  }
+  const now = Math.floor(dayIndex / 7), won = {pointHistory: (Array.isArray(player.pointHistory) ? player.pointHistory : []).filter(e => e.dayIndex <= dayIndex)};
+  const list = Array.from({length: weeks}, (_, i) => ({week: (now + i) % 52 + 1, points: rankingPoints(won, dayIndex + 7 * i) - rankingPoints(won, dayIndex + 7 * (i + 1))}));
   return {list, total: list.reduce((n, x) => n + x.points, 0)};
 }
 

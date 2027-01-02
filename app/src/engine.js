@@ -1044,7 +1044,8 @@ export function recommendedStrategy(opponent, surface='hard') {
 
 const COUNTRY_ZONE = {
   France:'EU', Belgique:'EU', Suisse:'EU', Espagne:'EU', Italie:'EU', Allemagne:'EU', Portugal:'EU', Tchéquie:'EU', 'Royaume-Uni':'EU', Turquie:'EU',
-  Australie:'OC', Canada:'NA', 'États-Unis':'NA', Japon:'AS', Autre:'EU'
+  Autriche:'EU', 'Pays-Bas':'EU', Monaco:'EU', Suède:'EU', Russie:'EU',
+  Australie:'OC', Canada:'NA', 'États-Unis':'NA', Argentine:'SA', Japon:'AS', Chine:'AS', Émirats:'ME', Autre:'EU'
 };
 export function travelDistanceBetween(from, to) {
   if (!from || !to || from === to) return 1;
@@ -1929,6 +1930,8 @@ export function advanceWorldDay(state, {hold = false} = {}) {
   return { advanced: true, results, event: event?.name || null, date: dateText };
 }
 
+/** Ce que l'agent ajoute à chaque paiement du sponsor ; rien s'il est suspendu. */
+export const agentBonus = p => { const agent = p?.staff?.agent; return agent && !agent.suspended && p.sponsorContract ? Math.round((p.sponsorContract.weekly || 0) * (agent.rating || 2) * .1) : 0; };
 /** Pay sponsor once when due — shared by advanceWorldWeek and rest day week-crossings. */
 export function processSponsorPayment(state, ledgerWeek = state.week) {
   const ledgerSeason = ledgerWeek > state.week ? state.season - 1 : state.season; // semaine 52 payée en semaine 1
@@ -1936,9 +1939,7 @@ export function processSponsorPayment(state, ledgerWeek = state.week) {
   if (!p?.sponsorContract?.weekly) return false;
   if ((p.sponsorContract.remainingWeeks ?? 1) <= 0) return false;
   if (state.dayIndex < (p.sponsorContract.nextPaymentDayIndex ?? state.dayIndex + 7)) return false;
-  const agent = p.staff?.agent;
-  const extra = agent && !agent.suspended ? Math.round(p.sponsorContract.weekly * (agent.rating || 2) * .1) : 0;
-  const payment = p.sponsorContract.weekly + extra;
+  const payment = p.sponsorContract.weekly + agentBonus(p);
   p.money += payment;
   p.sponsorContract.remainingWeeks = Math.max(0, (p.sponsorContract.remainingWeeks ?? 1) - 1);
   p.sponsorContract.nextPaymentDayIndex = (p.sponsorContract.nextPaymentDayIndex ?? state.dayIndex) + 7;
@@ -1955,12 +1956,16 @@ export function processSponsorPayment(state, ledgerWeek = state.week) {
 export function advanceWorldWeek(state) {
   const startWeek = state.week || 1;
   const startSeason = state.season || 1; // la semaine 52 se termine dans la saison suivante
-  state._weekStartSeason = startSeason;
   const results = [];
   for (let i = 0; i < 7; i++) {
     const result = advanceWorldDay(state);
     if (result?.results?.length) results.push(...result.results);
   }
+  const surprise = closeWeek(state, startWeek, startSeason);
+  return {advanced:true,startWeek,week:state.week,days:7,results,surprise};
+}
+/** Fin d'une semaine, que le joueur l'ait passée d'un coup ou en se reposant : circuit, sponsor, imprévu et historique. Rend l'imprévu. */
+export function closeWeek(state, startWeek, startSeason) {
   const p = state.player;
   state.rivalries ||= {}; state.financeLedger ||= []; state.seasonArchive ||= [];
   state.weeklyHistory ||= []; state.randomEvents ||= [];
@@ -2020,11 +2025,9 @@ export function advanceWorldWeek(state) {
   // Objectifs saisonniers et de carrière persistants.
   state.seasonObjectives ||= createSeasonObjectives(state.season||1);
   state.careerObjectives ||= [{id:'top100',label:'Atteindre le top 100',done:false},{id:'challenger',label:'Remporter un Contender',done:false},{id:'top10',label:'Atteindre le top 10',done:false},{id:'slam',label:'Remporter un Majeur',done:false}];
-  // Use the season that owned startWeek (before a possible season rollover mid-loop).
-  const historySeason=Number.isFinite(Number(state._weekStartSeason))?Number(state._weekStartSeason):state.season;
-  delete state._weekStartSeason;
-  state.weeklyHistory.unshift({season:historySeason,week:startWeek,ranking:p.ranking||9999,points:p.points||0,money:p.money||0,energy:p.energy||0,form:p.form||0,event:surprise?.type||null});
+  // La saison de la semaine terminée, même si la suivante vient de commencer.
+  state.weeklyHistory.unshift({season:startSeason,week:startWeek,ranking:p.ranking||9999,points:p.points||0,money:p.money||0,energy:p.energy||0,form:p.form||0,event:surprise?.type||null});
   state.weeklyHistory=state.weeklyHistory.slice(0,520);
   state.events=(state.events||[]).slice(0,100); state.financeLedger=(state.financeLedger||[]).slice(0,200);
-  return {advanced:true,startWeek,week:state.week,days:7,results,surprise};
+  return surprise;
 }

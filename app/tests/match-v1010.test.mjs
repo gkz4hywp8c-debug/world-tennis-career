@@ -80,7 +80,7 @@ test('bug3 : un seul tournoi par semaine',()=>{
 });
 
 test('bug4 : repos traverse les semaines → staff + sponsor une fois',()=>{
-  assert.match(app,/processSponsorPayment\(state,weekBefore\)/);
+  assert.match(app,/closeWeek\(state,weekBefore,seasonBefore\)/);
   assert.match(app,/processStaffContracts\(seasonBefore,weekBefore\)/); // lot 4 : salaire daté de la semaine finie
   assert.match(eng,/export function processSponsorPayment/);
   // restDays must call both on week boundary

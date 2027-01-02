@@ -32,6 +32,7 @@ for (const [spent, days] of [[4, 3], [5, 3], [6, 1], [6, 3]]) test(`B10 — ${sp
 test('B10 — Confirmer : abandon daté de la semaine du tournoi, points gardés une seule fois, jours de repos appliqués', async () => {
   const tab = await inFutures(), {api, document} = tab; throughQualifying(tab); finish(tab, true); next(tab); finish(tab, true); clear(tab);
   for (let i = 0; i < 5; i++) { rest(tab, 1); clear(tab); }
+  api.state.eventCooldownUntil = START + 2; // pas d'imprévu au hasard : il pourrait verser une prime
   const p = api.state.player, day = api.state.dayIndex, points = p.points, stats = structuredClone(p.stats), money = p.money;
   const due = E.racePointsForFinish(tab.t, {won: false, roundReached: api.state.activeTournament.round});
   rest(tab, 3); await tick(); button(document, 'Confirmer').click(); await tick();
