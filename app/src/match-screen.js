@@ -88,8 +88,15 @@ export function selectedAimZone(match) {
   return 'cross';
 }
 
-export function flashLabelForPoint(last) {
+/** Le point vient-il de donner le set à l'adversaire, sans finir le match ? */
+function setPerdu(match, last) {
+  const s = match?.sets?.at(-1);
+  return !!s && !match.finished && last.winner === 1 && match.sets.length > 1 && !s.tie && s.games.every(g => !g) && s.points.every(x => !x);
+}
+
+export function flashLabelForPoint(last, match = null) {
   if (!last) return '';
+  if (setPerdu(match, last)) return 'SET PERDU';
   // Decisive labels always win — including when kind is still double-fault.
   if (last.label === 'BREAK !' || last.label === 'SET !' || last.label === 'MATCH !' || last.label === 'JEU, SET ET MATCH !' || last.label === 'SAUVÉE !') return last.label;
   if (last.kind === 'double-fault') return Number(last.server) === 1 ? 'DOUBLE FAUTE ADVERSE' : 'DOUBLE FAUTE';
@@ -284,6 +291,7 @@ function stadiumCourt(match, pointAnimating, settings={}) {
       ${surface==='hard'||surface==='indoor'?`<path class="court-texture hard-sheen" d="M${trap.tl.x} ${trap.tl.y} L${trap.tr.x} ${trap.tr.y} L${trap.br.x} ${trap.br.y} L${trap.bl.x} ${trap.bl.y} Z" fill="url(#hardSheen)"/>`:''}
       ${grassBands}
       ${clayMarks}
+      ${is2d?(()=>{const a=proj(20,20),b=proj(80,140);return `<path class="hors-court" fill-rule="evenodd" d="M${trap.tl.x} ${trap.tl.y}H${trap.br.x}V${trap.br.y}H${trap.tl.x}ZM${a.x} ${a.y}V${b.y}H${b.x}V${a.y}Z"/>`;})():''}
       <g class="court-lines" fill="none">
         <path d="M${trap.tl.x} ${trap.tl.y} L${trap.tr.x} ${trap.tr.y} L${trap.br.x} ${trap.br.y} L${trap.bl.x} ${trap.bl.y} Z"/>
         ${(() => {

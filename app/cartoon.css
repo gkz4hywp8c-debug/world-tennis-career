@@ -182,6 +182,8 @@ font-family:var(--display)!important;font-weight:400!important;font-style:normal
 /* Vue 2D : mêmes couleurs franches que la 3D, court entier visible. */
 :is(html,#t) .match-court-wrap.view-2d .point-court{background:#17b39c!important}
 :is(html,#t) .cam-2d .stadium-sky,:is(html,#t) .cam-2d .court-apron{fill:#17b39c!important;opacity:1!important}
+/* En 2D, le terrain de jeu ressort : une balle dehors se voit. */
+:is(html,#t) .point-court.cam-2d svg .hors-court{fill:#1b1640;fill-opacity:.36;stroke:none}
 :is(html,#t) .cam-2d #hardGrad stop{stop-color:#2f8bff}:is(html,#t) .cam-2d #clayGrad stop{stop-color:#ff9d45}:is(html,#t) .cam-2d #grassGrad stop{stop-color:#57c93f}:is(html,#t) .cam-2d #indoorGrad stop{stop-color:#23b7cf}
 :is(html,#t) body.view-match .view-2d .point-court svg{width:100%!important;height:100%!important}
 /* Un résultat affiché prend la place de la bannière au lieu de la chevaucher. */

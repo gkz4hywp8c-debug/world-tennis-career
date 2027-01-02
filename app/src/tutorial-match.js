@@ -38,7 +38,7 @@ export class PracticeMatch {
   callbacks() {
     return {
       onHit: () => this.hit('racket'), onBounce: () => this.hit('bounce'),
-      onResult: () => { if (this.closed) return; this.flash = flashLabelForPoint(this.match.lastPoint) || ''; if (!this.flash) return;
+      onResult: () => { if (this.closed) return; this.flash = flashLabelForPoint(this.match.lastPoint, this.match) || ''; if (!this.flash) return;
         const d = document.createElement('div'); d.className = 'point-flash flash-net ' + (this.match.lastPoint?.winner === 0 ? 'flash-win' : 'flash-loss'); d.innerHTML = '<span class="flash-badge"></span>'; d.firstChild.textContent = this.flash; this.host.querySelector('.match-court-wrap')?.append(d); },
       onFinish: () => { this.anim.cancel(); this.busy = false; clearTimeout(this.timer); this.timer = setTimeout(() => this.settle(), 420); }
     };

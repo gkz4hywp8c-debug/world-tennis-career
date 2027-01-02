@@ -10,7 +10,7 @@ function cases(){return Array.from({length:1000},(_,i)=>{const server=kinds[i%7]
  const seq=build({},last);return {last,seq,hands,tl:buildTimeline(seq,{hands})};});}
 const all=cases(),d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 test('1000 séquences : traînée courte, aucun changement de direction en vol, rebond continu',()=>{for(const {seq,tl} of all){assert.ok(pointSequenceIsBounded(seq));
- for(let k=1;k<seq.length-1;k++)if(seq[k].role==='bounce'){const a=seq[k-1],b=seq[k],c=seq[k+1],cross=(b.x-a.x)*(c.y-b.y)-(b.y-a.y)*(c.x-b.x);assert.ok(Math.abs(cross)/(d(a,b)*d(b,c))<.02,'direction');assert.ok(b.x>=20&&b.x<=80&&b.y>=20&&b.y<=140);}
+ for(let k=1;k<seq.length-1;k++)if(seq[k].role==='bounce'){const a=seq[k-1],b=seq[k],c=seq[k+1],cross=(b.x-a.x)*(c.y-b.y)-(b.y-a.y)*(c.x-b.x);assert.ok(Math.abs(cross)/(d(a,b)*d(b,c))<.02,'direction');const dedans=b.x>=20&&b.x<=80&&b.y>=20&&b.y<=140;assert.equal(dedans,seq.at(-1).role!=='miss'||k!==seq.length-2);}
  for(let t=0;t<tl.total;t+=1/30){const f=frameAt(tl,t);if(f.trail)assert.ok(Math.hypot(f.trail.x2-f.trail.x1,f.trail.y2-f.trail.y1)<=TRAIL_MAX+1e-6);}}});
 test('un seul élément balle dans le rendu',()=>{const p=makePlayer({firstName:'T',lastName:'J'}),o=makeOpponent(1),m=createMatch(p,o,'clay',3);const h=renderMatchScreen({match:m,opponentName:o.name,pointAnimating:true,surface:'x',round:'x',tournament:'x',playerName:'x'});assert.equal(h.match(/data-point-ball/g).length,1);});
 test('service dans le carré diagonal',()=>{for(const {last,seq} of all){if(seq[1].role!=='bounce')continue;const b=seq[1];assert.ok(last.server===0?b.y>=60&&b.y<=80:b.y>=80&&b.y<=100);assert.equal(b.x<50,seq[0].x>50);}});

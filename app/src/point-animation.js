@@ -45,12 +45,10 @@ export function buildPointSequence(match,last=match?.lastPoint){
  let shots=clamp(Math.round(n(last?.shots,4)),1,12);
  if(kind.startsWith('ace')||kind==='double-fault'||kind==='serve-fault') shots=1;
  else {
-  // Ensure the final stroke belongs to lastHitter (parity with server).
-  for(let guard=0;guard<3&&(server+shots-1)%2!==lastHitter;guard++) shots+=shots>1?-1:1;
-  if((server+shots-1)%2!==lastHitter) shots+=1;
-  const surfKey=(match?.surface==='indoor'?'hard':(match?.surface||'hard'));
-  if(surfKey==='clay') shots=clamp(shots+1,2,12);
-  else if(surfKey==='grass') shots=clamp(shots-1,1,8);
+  // La surface allonge ou raccourcit l'échange d'abord ; la parité vient en dernier, sinon le mauvais joueur joue le dernier coup.
+  const surfKey=match?.surface||'hard',min=surfKey==='clay'?2:1;
+  shots=clamp(shots+(surfKey==='clay'?1:surfKey==='grass'?-1:0),min,surfKey==='grass'?8:12);
+  if((server+shots-1)%2!==lastHitter) shots+=shots>min?-1:1;
  }
  const deuce=youX===34,sx=(server===0)===deuce?57:43,sy=server===0?142:18;
  const pts=[{x:sx+(server===0?4:-4),y:sy,role:'racket',hit:true,h:12,v:165,stroke:'serve',intent,target}];
@@ -93,6 +91,10 @@ export function buildPointSequence(match,last=match?.lastPoint){
    const role=kind.startsWith('ace')?'out':(error?'miss':(kind==='winner'||kind==='rally-winner'||kind==='point-won')?'winner':'miss');
    const ey=rec===0?154:6,ex=clamp(bx+(ey-by)*(bx-h.x)/(by-h.y),12,88),ry=h.y+(ey-h.y)*(ex-h.x)/(bx-h.x||1e-6)*((by-h.y)/(ey-h.y));
    const exact=Math.abs(bx-h.x)<.01||(ex>12&&ex<88)?ey:clamp(ry,6,154);
+   if(role==='miss'){ // une faute rebondit derrière la ligne (fond : 20 et 140, côtés : 20 et 80), sur la même trajectoire
+    const b=pts.at(-1),uy=exact===by?1:((rec===0?147:13)-by)/(exact-by),ux=ex===bx?1:((ex>bx?83:17)-bx)/(ex-bx),u=Math.min(...[uy,ux].filter(k=>k>0&&k<1),.96);
+    b.x=lerp(bx,ex,u);b.y=lerp(by,exact,u);
+   }
    pts.push({x:ex,y:exact,role,h:2});break;
   }
   pts.push({x:cx,y:yc,role:'racket',hit:true,h:3});
