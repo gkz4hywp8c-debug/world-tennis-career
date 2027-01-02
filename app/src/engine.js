@@ -382,7 +382,7 @@ export function pointSituation(match) {
   if(set.tie) {
     if(matchPoint) return {type:'match-point',label:'BALLE DE MATCH · TIE-BREAK',highPressure:true,breakPoint:false,matchPoint:true,setPoint:true,against:false};
     if(matchPointAgainst) return {type:'match-point-against',label:'BALLE DE MATCH ADVERSE · TIE-BREAK',highPressure:true,breakPoint:false,matchPoint:false,setPoint:false,against:true};
-    return {type:'tie-break',label:`TIE-BREAK · ${set.tiePoints[0]}–${set.tiePoints[1]}`,highPressure:true,breakPoint:false,matchPoint:false,setPoint:false,against:false};
+    return {type:'tie-break',label:setPoint?'BALLE DE SET · TIE-BREAK':setPointAgainst?'BALLE DE SET ADVERSE · TIE-BREAK':`TIE-BREAK · ${set.tiePoints[0]}–${set.tiePoints[1]}`,highPressure:true,breakPoint:false,matchPoint:false,setPoint,against:setPointAgainst};
   }
   if(matchPoint) return {type:'match-point',label:'BALLE DE MATCH',highPressure:true,breakPoint,matchPoint:true,setPoint:true,against:false};
   if(matchPointAgainst) return {type:'match-point-against',label:'BALLE DE MATCH ADVERSE',highPressure:true,breakPoint:false,matchPoint:false,setPoint:false,against:true};
@@ -523,8 +523,8 @@ export function playPoint(player, opponent, match, tactics={}, opts={}) {
       else if(situation.matchPointAgainst&&dfWinner===1) label='MATCH !';
       else if(situation.matchPoint&&dfWinner===1) label='SAUVÉE !';
       else if(situation.matchPointAgainst&&dfWinner===0) label='SAUVÉE !';
-      else if(situation.breakPoint&&dfWinner===0&&server===1) label='BREAK !';
       else if(situation.setPoint&&dfWinner===0) label='SET !';
+      else if(situation.breakPoint&&dfWinner===0&&server===1) label='BREAK !';
       if(label==='MATCH !' && !match.finished) label='SAUVÉE !';
       if(label==='JEU, SET ET MATCH !' && !match.finished) label=situation.breakPoint?'BREAK !':situation.setPoint?'SET !':(server===0?'DOUBLE FAUTE':'DOUBLE FAUTE ADVERSE');
       match.lastPoint={winner:dfWinner,kind:'double-fault',label,shots:1,trajectory:makeTrajectory(1),strategy,situation:situation.type,pressure:situation.highPressure,choices:{...choices},after:after.type,server,courtSideX:courtSideBefore,serveAttempt:attemptUsed,at:Date.now()};
@@ -549,8 +549,8 @@ export function playPoint(player, opponent, match, tactics={}, opts={}) {
   else if(situation.matchPointAgainst&&winner===1) label='MATCH !';
   else if(situation.matchPoint&&winner===1) label='SAUVÉE !';
   else if(situation.matchPointAgainst&&winner===0) label='SAUVÉE !';
-  else if(situation.breakPoint&&winner===0&&server===1) label='BREAK !';
   else if(situation.setPoint&&winner===0) label='SET !';
+  else if(situation.breakPoint&&winner===0&&server===1) label='BREAK !';
   const surfRally=surfaceParams(match.surface||'hard').rally;
   let shots=kind.startsWith('ace')||kind==='double-fault'?1:2+Math.floor(rand()*7);
   if(shots>1) shots=Math.max(2, Math.min(12, Math.round(shots*surfRally))); // clay stretches, grass shortens
@@ -1923,8 +1923,6 @@ export function advanceWorldDay(state, {hold = false} = {}) {
   if (results.length) {
     const upset = results.find(r => state.opponents.find(o=>o.name===r.winner)?.ranking > state.opponents.find(o=>o.name===r.loser)?.ranking);
     state.events.unshift({date:dateText,text:`${results.length} tournoi${results.length>1?'s':''} du circuit simulé${results.length>1?'s':''}, dont ${event.name}. ${upset ? `Surprise : ${upset.winner} élimine ${upset.loser}.` : `${results[0].winner} bat ${results[0].loser}.`}`});
-  } else {
-    state.events.unshift({date:dateText,text:'Journée de préparation : récupération et évolution de la forme du circuit.'});
   }
   state.events = state.events.slice(0,100);
   return { advanced: true, results, event: event?.name || null, date: dateText };
@@ -1981,6 +1979,7 @@ export function closeWeek(state, startWeek, startSeason) {
     o.matchesThisWeek = 0; o.career.peakLevel = Math.max(o.career.peakLevel, o.level);
   }
   // Les salaires du staff sont prélevés uniquement par processStaffContracts (app.js).
+  const sponsored = p.sponsorContract && (p.sponsorContract.remainingWeeks ?? 1) > 0; // contrat encore en cours cette semaine
   processSponsorPayment(state, startWeek);
   // Déplacement international uniquement si un tournoi est réellement actif.
   if (state.activeTournament?.country && state.activeTournament.country !== state.travel.lastCountry) {
@@ -2012,7 +2011,7 @@ export function closeWeek(state, startWeek, startSeason) {
     } else if (eventRoll < .86) {
       surprise={type:'Contretemps de voyage',text:'Un léger retard de transport fatigue un peu le joueur, sans annuler le tournoi.',choice:'travel'};
       p.energy=clamp(p.energy-3,0,100);
-    } else if (p.sponsorContract) {
+    } else if (sponsored) {
       surprise={type:'Visibilité sponsor',text:'Une bonne exposition médiatique déclenche un bonus de 100 €.',choice:'sponsor'};
       p.money=(p.money||0)+100; state.financeLedger.unshift({season:startSeason,week:startWeek,type:'Bonus sponsor',amount:100,reason:p.sponsorContract.name});
     }
